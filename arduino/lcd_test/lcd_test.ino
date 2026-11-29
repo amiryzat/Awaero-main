@@ -29,7 +29,7 @@ void setup() {
   lcd.init();
   lcd.backlight();
   lcd.setCursor(0, 0);
-  lcd.print("Smart Power FYP");
+  lcd.print("Nigga");
   lcd.setCursor(0, 1);
   lcd.print("LCD works!");
 }

@@ -76,3 +76,4 @@ time,expected,got,correct,mode,online,decide_latency_ms,actuate_latency_ms,vlm_l
 2026-11-15T21:25:52+08:00,fist,fist,True,ACTIVE,True,21.5,,
 2026-11-15T21:25:57+08:00,peace,peace,True,ACTIVE,True,22.1,0.1,
 2026-11-15T21:26:01+08:00,fist,fist,True,ACTIVE,True,30.0,0.1,
+2026-11-17T13:18:53+08:00,T,T,True,PASSIVE,True,106.7,0.2,1.5

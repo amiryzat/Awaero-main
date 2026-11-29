@@ -102,6 +102,37 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
   Build with `npm run build`; the server serves `dist/`, never the dev server.
 - `archive/` - logs and frames of every test run (evidence for Chapter 4).
 
+## Response time per transition (PROVISIONAL, computed 2026-11-29 from `live_log.csv`)
+**Not final.** `live_log.csv` spans 2026-11-15 to 2026-11-21 and mixes code
+versions (3 appliances, then 5, before and after the sticky gestures and
+exclusive cooling). Only 146 rows record lamp/ac. Redo from one clean run on the
+current system before quoting any of this.
+
+Time from the first VLM read that shows the new posture to the profile commit,
+plus decide + actuate time at the commit. Log timestamps have 1 s resolution, so
+each figure is +/- 1 s. 45 transitions, one run.
+
+| Transition | n | Median (s) | Max (s) | Decide + actuate (ms) |
+|---|---|---|---|---|
+| A to B | 6 | 5.0 | 6 | 78 |
+| A to T | 8 | 5.0 | 6 | 85 |
+| B to A | 5 | 6.0 | 6 | 68 |
+| B to T | 3 | 5.0 | 6 | 60 |
+| C to T | 4 | 2.5 | 4 | 73 |
+| T to A | 14 | 4.5 | 6 | 82 |
+| T to B | 1 | 5.0 | 5 | 38 |
+| T to C | 3 | 13.0 | 15 | 30 |
+| A to C | 1 | 14.0 | 14 | 13 |
+
+- Occupied transitions: median 5.0 s, mean 5.3 s. One VLM read is 1.9 s mean
+  (p95 2.9 s, max 4.3 s, 1635 reads); the 2-read debounce adds the rest. Decide +
+  actuate is under 0.1 s, so the VLM and the debounce dominate.
+- Leaving (to C): 13 to 14 s, from the deliberate `EMPTY_SECONDS` hysteresis.
+- T to B and A to C have n=1: not a distribution, do not quote as one.
+- **Limit:** this starts at the VLM's first correct read, not at the moment the
+  person moves. True human-to-LED time needs a timed run (film or stopwatch,
+  about 10 transitions per type). Not done.
+
 ## Known limitations (be ready for Q&A)
 - **2D pose cannot read posture here.** Leaning over a desk compresses the torso
   exactly like lying feet-to-camera; sitting and standing body-extent ratios
@@ -253,8 +284,9 @@ library 1.4.7, Adafruit Unified Sensor.
 - Fast DC motor swap for the physical fan (DC motor + fan blade + IRF520 module).
 - The three live-run fixes are DONE + validated. RO3 postures AND gestures now have
   >=10 trials each (A 11, T 12, B 10, C 10, open_palm 12, peace 12, fist 10).
-- End-to-end camera->LED response time table per transition: per-trial `vlm_latency_s`
-  + decide/actuate are now logged; still want the wall-clock per-transition table.
+- End-to-end response time per transition: table DONE (see "Response time per
+  transition"), measured from the first correct VLM read. Optional: a timed
+  human-to-LED run for the true wall-clock figure.
 - Known limitations to document (not bugs): ~20 s to confirm unoccupied is deliberate
   `EMPTY_SECONDS` hysteresis; a person bent over the desk can read as A (sitting) then
   self-correct to T - the standing-vs-sitting-when-bent case is genuinely ambiguous.
