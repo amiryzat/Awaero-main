@@ -17,17 +17,21 @@ Firmware: arduino/room_node.ino, protocol "light,fan,tv,lamp,ac\n".
 
 | Appliance   | Pin | Signal in | Resistor    | Wire to LED + | LED - (ground) |
 |-------------|:---:|:---------:|:-----------:|:-------------:|----------------|
-| Light green | 9   | a5        | b5 -> b10   | a10           | blue (-) rail  |  DONE, tested
+| Light white | 9   | a5        | b5 -> b10   | a10           | blue (-) rail  |  DONE, tested
 | Fan yellow  | 10  | a15       | b15 -> b20  | a20           | blue (-) rail  |  DONE, tested
 | TV red      | 11  | a25       | b25 -> b30  | a30           | blue (-) rail  |  DONE, tested
 | Desk lamp green | 8 | a35     | b35 -> b40  | a40           | blue (-) rail  |  DONE, tested
-| AC yellow   | 7   | a45       | b45 -> b50  | a50           | blue (-) rail  |  DONE, tested
+| AC blue     | 7   | a45       | b45 -> b50  | a50           | blue (-) rail  |  DONE, tested
 
-LED colours (confirmed by Amir 2026-11-30): two green and two yellow, one red.
-The pairs are told apart by their pin, not by colour:
-  green  = light (pin 9) and desk lamp (pin 8)
-  yellow = fan (pin 10) and AC (pin 7)
+LED colours (changed by Amir 2026-11-30): every appliance now has its own colour.
+  white  = main light (pin 9)   [was green]
+  yellow = fan (pin 10)
   red    = TV (pin 11), plus the OLED screen as the TV display
+  green  = desk lamp (pin 8)
+  blue   = aircond (pin 7)      [was yellow]
+Earlier the same day two greens and two yellows shared colours and could only be
+told apart by pin. The white and blue LEDs replaced the green light and yellow AC.
+Wiring and pins are unchanged, only the LED colour was swapped.
 
 One-time: male-male wire Arduino GND (POWER row) -> blue (-) rail.
 

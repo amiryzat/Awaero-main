@@ -61,7 +61,8 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
 ## Hardware (rebuilt 2026-11-21: 5 appliances + LCD + OLED on ONE Uno)
 - Board: Arduino UNO, port `/dev/cu.usbmodem1101`, FQBN `arduino:avr:uno`.
 - Toolchain: `arduino-cli` (no IDE); Rosetta 2 required for the AVR toolchain.
-- 5 LEDs: pin 9 light, 10 fan, 11 tv, 8 desk lamp, 7 aircond. Each pin -> 1 kOhm
+- 5 LEDs, one colour each (2026-11-30): pin 9 light WHITE, 10 fan YELLOW, 11 tv
+  RED, 8 desk lamp GREEN, 7 aircond BLUE. Each pin -> 1 kOhm
   -> LED long leg; short leg -> breadboard blue (-) rail -> one wire to Arduino GND.
   (One shared ground rail because 5 LEDs + LCD exceed the 3 Arduino GND holes.)
 - LCD: 16x2 I2C at 0x27, on hardware I2C (SDA->A4, SCL->A5, direct to Arduino).

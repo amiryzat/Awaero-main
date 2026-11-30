@@ -60,7 +60,8 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   `python camera.py probe`. Name-matching via system_profiler was unreliable.
   It refuses to fall back to the Mac webcam.
 - **Five appliances (revised 2026-11-16):** pin 9 light, 10 fan, 11 tv, 8 desk
-  lamp, 7 aircond. The LCD runs on the SAME Arduino (`arduino/room_node.ino`, 0x27),
+  lamp, 7 aircond. LED colours (2026-11-30): light white, fan yellow, tv red,
+  desk lamp green, aircond blue. The LCD runs on the SAME Arduino (`arduino/room_node.ino`, 0x27),
   no second board. A **0.96" SH1106 OLED** (added 2026-11-21) on software I2C
   (pins 12/13) represents the TV: shows content when TV=1, blank when TV=0. The
   LCD stays on hardware I2C (A4/A5). Both screens + 5 LEDs on one Uno, tested.

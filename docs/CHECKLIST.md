@@ -39,8 +39,9 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
       (pose guessing made the LEDs switch twice per event)
 - [x] Presence hysteresis: `EMPTY_SECONDS=8` (leaning forward no longer drops
       the room to unoccupied)
-- [x] **Five appliance LEDs** (2026-11-16) - pin 9 light, 10 fan, 11 tv,
-      8 desk lamp, 7 aircond; `FUSED_APP` maps T/A/B/C to 5-tuples. Firmware is
+- [x] **Five appliance LEDs** (2026-11-16; recoloured 2026-11-30: light white,
+      fan yellow, tv red, desk lamp green, aircond blue) - pin 9 light, 10 fan,
+      11 tv, 8 desk lamp, 7 aircond; `FUSED_APP` maps T/A/B/C to 5-tuples. Firmware is
       `arduino/room_node.ino` (variadic CSV), uploaded. Holes in `docs/WIRING.md`
 - [x] **Revised decision policy** (2026-11-16) from
       `FYP_Room_Activity_and_Appliance_Decision_Profiles.md`: sitting no longer
