@@ -1,0 +1,470 @@
+{
+  "awaero-app/app.json": {
+    "mtime": 1794843427.308849,
+    "seen": 1795933562.339966,
+    "ast_hash": "9e87006ef5e1822ba25279242db57720",
+    "semantic_hash": "9e87006ef5e1822ba25279242db57720"
+  },
+  "awaero-app/eslint.config.js": {
+    "mtime": 1794843387.0911653,
+    "seen": 1795933562.339968,
+    "ast_hash": "560a864580ad8107fbbf8d6d452c82fe",
+    "semantic_hash": "560a864580ad8107fbbf8d6d452c82fe"
+  },
+  "awaero-app/package.json": {
+    "mtime": 1794843427.3089612,
+    "seen": 1795933562.33997,
+    "ast_hash": "7a997e43499d9762c366896be4bd15a8",
+    "semantic_hash": "7a997e43499d9762c366896be4bd15a8"
+  },
+  "awaero-app/src/app/(tabs)/_layout.tsx": {
+    "mtime": 1794843544.2650542,
+    "seen": 1795933562.33997,
+    "ast_hash": "79d242d42c86c07b65bba5c7dcb0f8ba",
+    "semantic_hash": "79d242d42c86c07b65bba5c7dcb0f8ba"
+  },
+  "awaero-app/src/app/(tabs)/controls.tsx": {
+    "mtime": 1794843544.2657914,
+    "seen": 1795933562.339971,
+    "ast_hash": "249ac4d275acdd5e4426e3cc71964c45",
+    "semantic_hash": "249ac4d275acdd5e4426e3cc71964c45"
+  },
+  "awaero-app/src/app/(tabs)/index.tsx": {
+    "mtime": 1794843544.2654533,
+    "seen": 1795933562.339971,
+    "ast_hash": "f05e2eb853d3c4ad1637a38a07af2041",
+    "semantic_hash": "f05e2eb853d3c4ad1637a38a07af2041"
+  },
+  "awaero-app/src/app/(tabs)/live.tsx": {
+    "mtime": 1794843544.2656424,
+    "seen": 1795933562.339972,
+    "ast_hash": "f1efce61295177c24d461cfde6573dc6",
+    "semantic_hash": "f1efce61295177c24d461cfde6573dc6"
+  },
+  "awaero-app/src/app/(tabs)/stats.tsx": {
+    "mtime": 1794843564.6241953,
+    "seen": 1795933562.339972,
+    "ast_hash": "3f3880a411bb7aa92000c5642130e258",
+    "semantic_hash": "3f3880a411bb7aa92000c5642130e258"
+  },
+  "awaero-app/src/app/(tabs)/trials.tsx": {
+    "mtime": 1794844346.8110127,
+    "seen": 1795933562.339972,
+    "ast_hash": "a6802223c2a09385d7f9e5368ba7daa9",
+    "semantic_hash": "a6802223c2a09385d7f9e5368ba7daa9"
+  },
+  "awaero-app/src/app/_layout.tsx": {
+    "mtime": 1794843387.1274068,
+    "seen": 1795933562.3399732,
+    "ast_hash": "1bbe83b5321628e3425b36e8602dff74",
+    "semantic_hash": "1bbe83b5321628e3425b36e8602dff74"
+  },
+  "awaero-app/src/app/settings.tsx": {
+    "mtime": 1794843387.131813,
+    "seen": 1795933562.3399732,
+    "ast_hash": "c2ecc9d6711f9c7b6428c9775eddc75b",
+    "semantic_hash": "c2ecc9d6711f9c7b6428c9775eddc75b"
+  },
+  "awaero-app/src/components/CaptureBanner.tsx": {
+    "mtime": 1794843487.1552482,
+    "seen": 1795933562.339974,
+    "ast_hash": "43eec95ba4cc5593817ae95fb3b81e7c",
+    "semantic_hash": "43eec95ba4cc5593817ae95fb3b81e7c"
+  },
+  "awaero-app/src/components/PillTabBar.tsx": {
+    "mtime": 1794843544.2652664,
+    "seen": 1795933562.339974,
+    "ast_hash": "d88e9eabdddfe2b7db56e9f78d447154",
+    "semantic_hash": "d88e9eabdddfe2b7db56e9f78d447154"
+  },
+  "awaero-app/src/components/ReplayBanner.tsx": {
+    "mtime": 1794843387.1411407,
+    "seen": 1795933562.3399749,
+    "ast_hash": "804c5e9d9232d1948e4e66a830b3b47a",
+    "semantic_hash": "804c5e9d9232d1948e4e66a830b3b47a"
+  },
+  "awaero-app/src/lib/state.ts": {
+    "mtime": 1794843427.3090494,
+    "seen": 1795933562.3399749,
+    "ast_hash": "33191f34433407e7955a9397bc2b5db9",
+    "semantic_hash": "33191f34433407e7955a9397bc2b5db9"
+  },
+  "awaero-app/src/lib/tabBarScroll.ts": {
+    "mtime": 1794843387.149461,
+    "seen": 1795933562.3399749,
+    "ast_hash": "c0cbac36358fa8eed866c1230ba70d54",
+    "semantic_hash": "c0cbac36358fa8eed866c1230ba70d54"
+  },
+  "awaero-app/src/lib/theme.ts": {
+    "mtime": 1794843387.1542506,
+    "seen": 1795933562.3399758,
+    "ast_hash": "67f08de22b87edbfc02d08c0852382cf",
+    "semantic_hash": "67f08de22b87edbfc02d08c0852382cf"
+  },
+  "awaero-app/src/lib/trials.ts": {
+    "mtime": 1794843487.15351,
+    "seen": 1795933562.3399758,
+    "ast_hash": "c006a5235899ad3d43e22897182d60b6",
+    "semantic_hash": "c006a5235899ad3d43e22897182d60b6"
+  },
+  "awaero-app/src/lib/useSystem.ts": {
+    "mtime": 1794843427.3091407,
+    "seen": 1795933562.339977,
+    "ast_hash": "e8e51f326769691835e235bab1b82fcd",
+    "semantic_hash": "e8e51f326769691835e235bab1b82fcd"
+  },
+  "awaero-app/tsconfig.json": {
+    "mtime": 1794843387.1627276,
+    "seen": 1795933562.339977,
+    "ast_hash": "ef16d6e816deebcc25a0538996603b0f",
+    "semantic_hash": "ef16d6e816deebcc25a0538996603b0f"
+  },
+  "blender/room_model.py": {
+    "mtime": 1794558313.5519726,
+    "seen": 1795933562.339977,
+    "ast_hash": "233b84ec0f0053db60c2c5e49b9d2a8f",
+    "semantic_hash": "233b84ec0f0053db60c2c5e49b9d2a8f"
+  },
+  "camera.py": {
+    "mtime": 1794639048.106603,
+    "seen": 1795933562.339978,
+    "ast_hash": "ab04cbc2038b19bc60e364f75fef43fd",
+    "semantic_hash": "ab04cbc2038b19bc60e364f75fef43fd"
+  },
+  "capture_frames.py": {
+    "mtime": 1794493527.7958903,
+    "seen": 1795933562.339978,
+    "ast_hash": "25046ba6a8508f5cb6a85d45be70d5a6",
+    "semantic_hash": "25046ba6a8508f5cb6a85d45be70d5a6"
+  },
+  "classify_passive.py": {
+    "mtime": 1794643537.619342,
+    "seen": 1795933562.339979,
+    "ast_hash": "ea3fd364a358ec971c6f3d43869a2f5d",
+    "semantic_hash": "ea3fd364a358ec971c6f3d43869a2f5d"
+  },
+  "display_node.py": {
+    "mtime": 1794824533.1367025,
+    "seen": 1795933562.339979,
+    "ast_hash": "102dec8f55d09b598671e82f9ff7549c",
+    "semantic_hash": "102dec8f55d09b598671e82f9ff7549c"
+  },
+  "eval_two_models.py": {
+    "mtime": 1794899653.7696102,
+    "seen": 1795933562.339979,
+    "ast_hash": "f35519b6a538b49d1679f9933c790d44",
+    "semantic_hash": "f35519b6a538b49d1679f9933c790d44"
+  },
+  "experiments/list_cameras.py": {
+    "mtime": 1791273267.3067954,
+    "seen": 1795933562.3399801,
+    "ast_hash": "2fdd5869ef867e61aecb8868ca016676",
+    "semantic_hash": "2fdd5869ef867e61aecb8868ca016676"
+  },
+  "experiments/live_describe.py": {
+    "mtime": 1794459885.6567752,
+    "seen": 1795933562.3399801,
+    "ast_hash": "cab82ba26a8e672585d9b67a7b08247c",
+    "semantic_hash": "cab82ba26a8e672585d9b67a7b08247c"
+  },
+  "experiments/pick_camera.py": {
+    "mtime": 1791273623.8275461,
+    "seen": 1795933562.339981,
+    "ast_hash": "04573649dcd6611270ed528033751e1f",
+    "semantic_hash": "04573649dcd6611270ed528033751e1f"
+  },
+  "experiments/prompt_test.py": {
+    "mtime": 1790831265.7472084,
+    "seen": 1795933562.339981,
+    "ast_hash": "523709801b3692253d209f586b3c3fd4",
+    "semantic_hash": "523709801b3692253d209f586b3c3fd4"
+  },
+  "experiments/prompt_test2.py": {
+    "mtime": 1790832410.1871986,
+    "seen": 1795933562.339982,
+    "ast_hash": "5c351f2a311a7a116da34391776b648d",
+    "semantic_hash": "5c351f2a311a7a116da34391776b648d"
+  },
+  "experiments/speed_test.py": {
+    "mtime": 1790831002.9690557,
+    "seen": 1795933562.339982,
+    "ast_hash": "120f4d1a8bd2b77bc5aef3f1d4b7a9f2",
+    "semantic_hash": "120f4d1a8bd2b77bc5aef3f1d4b7a9f2"
+  },
+  "lcd_playground.py": {
+    "mtime": 1794666210.5114071,
+    "seen": 1795933562.339982,
+    "ast_hash": "fea0691da21009d4c2774a1521da2dd9",
+    "semantic_hash": "fea0691da21009d4c2774a1521da2dd9"
+  },
+  "lcd_scroll.py": {
+    "mtime": 1794739654.7523263,
+    "seen": 1795933562.339983,
+    "ast_hash": "435ef39c6f4dc2b9d7899eeebde28044",
+    "semantic_hash": "435ef39c6f4dc2b9d7899eeebde28044"
+  },
+  "live_active.py": {
+    "mtime": 1795067676.917857,
+    "seen": 1795933562.339983,
+    "ast_hash": "3862c4ee139739b32b4241b1db5f7a33",
+    "semantic_hash": "3862c4ee139739b32b4241b1db5f7a33"
+  },
+  "live_passive.py": {
+    "mtime": 1794655029.9246259,
+    "seen": 1795933562.339984,
+    "ast_hash": "baf26f552eeb45ca2f773f5b6521c332",
+    "semantic_hash": "baf26f552eeb45ca2f773f5b6521c332"
+  },
+  "live_system.py": {
+    "mtime": 1795098572.7141416,
+    "seen": 1795933562.339984,
+    "ast_hash": "8290e869b78752ac68e577c2746f6810",
+    "semantic_hash": "8290e869b78752ac68e577c2746f6810"
+  },
+  "moondream_vlm.py": {
+    "mtime": 1794660647.3935878,
+    "seen": 1795933562.339984,
+    "ast_hash": "db1f835df4dbb63b59a24fa82b193477",
+    "semantic_hash": "db1f835df4dbb63b59a24fa82b193477"
+  },
+  "scene_activity.py": {
+    "mtime": 1795067102.4195144,
+    "seen": 1795933562.339985,
+    "ast_hash": "7fd262a6f410565fa1e1a4f8eb6e8653",
+    "semantic_hash": "7fd262a6f410565fa1e1a4f8eb6e8653"
+  },
+  "serial_actuator.py": {
+    "mtime": 1794824500.7759075,
+    "seen": 1795933562.339985,
+    "ast_hash": "90c92dbb0ae4495ae3b4eb9ad52c521c",
+    "semantic_hash": "90c92dbb0ae4495ae3b4eb9ad52c521c"
+  },
+  "state_server.py": {
+    "mtime": 1795099241.146975,
+    "seen": 1795933562.3399858,
+    "ast_hash": "38f092063932ac118df4d64b913c7d48",
+    "semantic_hash": "38f092063932ac118df4d64b913c7d48"
+  },
+  "web-dashboard/package.json": {
+    "mtime": 1794726118.7149236,
+    "seen": 1795933562.3399858,
+    "ast_hash": "4ea48a6ee641a249e4d2298bccc79c3d",
+    "semantic_hash": "4ea48a6ee641a249e4d2298bccc79c3d"
+  },
+  "web-dashboard/src/App.tsx": {
+    "mtime": 1795099044.4035013,
+    "seen": 1795933562.3399858,
+    "ast_hash": "08596ae54cdace563e9b77682d38c2d5",
+    "semantic_hash": "08596ae54cdace563e9b77682d38c2d5"
+  },
+  "web-dashboard/src/lib/session.ts": {
+    "mtime": 1794726666.2528386,
+    "seen": 1795933562.339987,
+    "ast_hash": "ee7cc324bf581a7d67282ae44d2062f6",
+    "semantic_hash": "ee7cc324bf581a7d67282ae44d2062f6"
+  },
+  "web-dashboard/src/lib/types.ts": {
+    "mtime": 1794824740.1096847,
+    "seen": 1795933562.339987,
+    "ast_hash": "f3b1f00c354c2ab6cca3abf717d6f702",
+    "semantic_hash": "f3b1f00c354c2ab6cca3abf717d6f702"
+  },
+  "web-dashboard/src/lib/useSystem.ts": {
+    "mtime": 1794726661.7632265,
+    "seen": 1795933562.339988,
+    "ast_hash": "d352e8f8aad26cfc5919c841f1599bd3",
+    "semantic_hash": "d352e8f8aad26cfc5919c841f1599bd3"
+  },
+  "web-dashboard/src/main.tsx": {
+    "mtime": 1794726084.642906,
+    "seen": 1795933562.339988,
+    "ast_hash": "b25d07b51aaac9381559ee4501c409da",
+    "semantic_hash": "b25d07b51aaac9381559ee4501c409da"
+  },
+  "web-dashboard/src/ui/AnimatedNumber.tsx": {
+    "mtime": 1795100027.6179163,
+    "seen": 1795933562.339988,
+    "ast_hash": "5eb43355b23c3b162c20c03521c5201c",
+    "semantic_hash": "5eb43355b23c3b162c20c03521c5201c"
+  },
+  "web-dashboard/src/ui/Capture.tsx": {
+    "mtime": 1795099044.441486,
+    "seen": 1795933562.339989,
+    "ast_hash": "2b27abc44e5bea2bbea5e9667d0ecf26",
+    "semantic_hash": "2b27abc44e5bea2bbea5e9667d0ecf26"
+  },
+  "web-dashboard/src/ui/Home.tsx": {
+    "mtime": 1794824726.225183,
+    "seen": 1795933562.339989,
+    "ast_hash": "827e3ff1c96ef12151dd2c6809d11edc",
+    "semantic_hash": "827e3ff1c96ef12151dd2c6809d11edc"
+  },
+  "web-dashboard/src/ui/Live.tsx": {
+    "mtime": 1794824726.2253103,
+    "seen": 1795933562.33999,
+    "ast_hash": "26b9a2fb3cf4ff6cd59b21ef5e915de2",
+    "semantic_hash": "26b9a2fb3cf4ff6cd59b21ef5e915de2"
+  },
+  "web-dashboard/src/ui/Login.tsx": {
+    "mtime": 1794813054.964884,
+    "seen": 1795933562.33999,
+    "ast_hash": "5b749c09ca69b21fb2f50708a7e75997",
+    "semantic_hash": "5b749c09ca69b21fb2f50708a7e75997"
+  },
+  "web-dashboard/src/ui/RubberSegment.tsx": {
+    "mtime": 1794813295.442103,
+    "seen": 1795933562.33999,
+    "ast_hash": "d393f7f3f152a2bb40243c7804a6c366",
+    "semantic_hash": "d393f7f3f152a2bb40243c7804a6c366"
+  },
+  "web-dashboard/src/ui/Stats.tsx": {
+    "mtime": 1795100056.771635,
+    "seen": 1795933562.339991,
+    "ast_hash": "8e4219b67ab029f0fb719874b093d229",
+    "semantic_hash": "8e4219b67ab029f0fb719874b093d229"
+  },
+  "web-dashboard/src/ui/TechText.d.ts": {
+    "mtime": 1794813016.6917064,
+    "seen": 1795933562.339991,
+    "ast_hash": "795811b230894032272092c193042243",
+    "semantic_hash": "795811b230894032272092c193042243"
+  },
+  "web-dashboard/src/ui/TechText.jsx": {
+    "mtime": 1794813016.6872573,
+    "seen": 1795933562.339992,
+    "ast_hash": "e797b5fa77a254f3e0cfe532934046dd",
+    "semantic_hash": "e797b5fa77a254f3e0cfe532934046dd"
+  },
+  "web-dashboard/src/ui/Trials.tsx": {
+    "mtime": 1795100040.1363754,
+    "seen": 1795933562.339992,
+    "ast_hash": "b60d612549ffc937581b592f5434e4e4",
+    "semantic_hash": "b60d612549ffc937581b592f5434e4e4"
+  },
+  "web-dashboard/src/vite-env.d.ts": {
+    "mtime": 1794726082.4348524,
+    "seen": 1795933562.339992,
+    "ast_hash": "d187d9baebf4072c24c4433eef527238",
+    "semantic_hash": "d187d9baebf4072c24c4433eef527238"
+  },
+  "web-dashboard/tsconfig.json": {
+    "mtime": 1794726077.9770882,
+    "seen": 1795933562.339993,
+    "ast_hash": "f314c91a1959e8aa04516d4ac71468e5",
+    "semantic_hash": "f314c91a1959e8aa04516d4ac71468e5"
+  },
+  "web-dashboard/vite.config.ts": {
+    "mtime": 1794731224.8130343,
+    "seen": 1795933562.339993,
+    "ast_hash": "b051e4181577ecbdb3df5704512015ec",
+    "semantic_hash": "b051e4181577ecbdb3df5704512015ec"
+  },
+  "DESIGN.md": {
+    "mtime": 1794757136.2811966,
+    "seen": 1795933562.339993,
+    "ast_hash": "0df9b6f770b50238d8ced35694880e7d",
+    "semantic_hash": "0df9b6f770b50238d8ced35694880e7d"
+  },
+  "FYP_Room_Activity_and_Appliance_Decision_Profiles.md": {
+    "mtime": 1794816987.9815574,
+    "seen": 1795933562.3399942,
+    "ast_hash": "843a36bc5a1913ceb61b5bb13bee80aa",
+    "semantic_hash": "843a36bc5a1913ceb61b5bb13bee80aa"
+  },
+  "awaero-app/AGENTS.md": {
+    "mtime": 1794843387.043948,
+    "seen": 1795933562.3399942,
+    "ast_hash": "233d1484702a528f5dcb4333cd01bb43",
+    "semantic_hash": "233d1484702a528f5dcb4333cd01bb43"
+  },
+  "awaero-app/CONTEXT.md": {
+    "mtime": 1794843664.7369068,
+    "seen": 1795933562.339995,
+    "ast_hash": "491e9f03f3081e563c1ef23ad5746951",
+    "semantic_hash": "491e9f03f3081e563c1ef23ad5746951"
+  },
+  "awaero-app/PRD.md": {
+    "mtime": 1794843387.0539773,
+    "seen": 1795933562.339995,
+    "ast_hash": "cf1c7c8aa5b5c03899ce1b4e87843a59",
+    "semantic_hash": "cf1c7c8aa5b5c03899ce1b4e87843a59"
+  },
+  "awaero-app/PROGRESS.md": {
+    "mtime": 1794844440.3478382,
+    "seen": 1795933562.339995,
+    "ast_hash": "8716be102796a652f0d3ceb37da8a7b8",
+    "semantic_hash": "8716be102796a652f0d3ceb37da8a7b8"
+  },
+  "docs/CHECKLIST.md": {
+    "mtime": 1795350397.3566906,
+    "seen": 1795933562.3399959,
+    "ast_hash": "e0ccae4c31f5312f6a9105b0fb787ca6",
+    "semantic_hash": "e0ccae4c31f5312f6a9105b0fb787ca6"
+  },
+  "docs/CONTEXT.md": {
+    "mtime": 1795350369.0283487,
+    "seen": 1795933562.3399959,
+    "ast_hash": "cf653890f3c4746dc383e7679d4923cb",
+    "semantic_hash": "cf653890f3c4746dc383e7679d4923cb"
+  },
+  "docs/EVAL_passive_vlm.md": {
+    "mtime": 1794661610.5885246,
+    "seen": 1795933562.3399968,
+    "ast_hash": "36ab02d74aa29bc2096c15c400af11b5",
+    "semantic_hash": "36ab02d74aa29bc2096c15c400af11b5"
+  },
+  "docs/EVAL_two_models.md": {
+    "mtime": 1794899696.8171885,
+    "seen": 1795933562.3399968,
+    "ast_hash": "9a68a52fcf5aaa6abf84d279a9eb1da5",
+    "semantic_hash": "9a68a52fcf5aaa6abf84d279a9eb1da5"
+  },
+  "docs/HANDOFF.md": {
+    "mtime": 1794326667.962739,
+    "seen": 1795933562.339998,
+    "ast_hash": "03d6f148e7b658604fc68a490d443638",
+    "semantic_hash": "03d6f148e7b658604fc68a490d443638"
+  },
+  "docs/PROGRESS.md": {
+    "mtime": 1795350359.4947972,
+    "seen": 1795933562.339998,
+    "ast_hash": "f8fd0cfdf3c3680a5cf9ae24cff0fa01",
+    "semantic_hash": "f8fd0cfdf3c3680a5cf9ae24cff0fa01"
+  },
+  "docs/RESUME.md": {
+    "mtime": 1795350343.2857087,
+    "seen": 1795933562.339998,
+    "ast_hash": "41a5402c7734708f0350b1adf9b56d26",
+    "semantic_hash": "41a5402c7734708f0350b1adf9b56d26"
+  },
+  "docs/VLM_vs_Pose.md": {
+    "mtime": 1794660725.843159,
+    "seen": 1795933562.339999,
+    "ast_hash": "87f15d66f86a68e620610db88244a81c",
+    "semantic_hash": "87f15d66f86a68e620610db88244a81c"
+  },
+  "docs/WIRING.md": {
+    "mtime": 1795243477.0457468,
+    "seen": 1795933562.339999,
+    "ast_hash": "bd4cfcf477f63e46db33f7699da630ac",
+    "semantic_hash": "bd4cfcf477f63e46db33f7699da630ac"
+  },
+  "eval_two_models_findings.md": {
+    "mtime": 1794899653.8309023,
+    "seen": 1795933562.34,
+    "ast_hash": "717e6af1b93bfb2127acae32549b5f0f",
+    "semantic_hash": "717e6af1b93bfb2127acae32549b5f0f"
+  },
+  "web-dashboard/PRD.md": {
+    "mtime": 1794813318.4717762,
+    "seen": 1795933562.34,
+    "ast_hash": "3753b5948f7b6881685fa6e8f6df0e95",
+    "semantic_hash": "3753b5948f7b6881685fa6e8f6df0e95"
+  },
+  "web-dashboard/index.html": {
+    "mtime": 1794726080.5729547,
+    "seen": 1795933562.34,
+    "ast_hash": "8607273d767d46d30853a2ff056b13d3",
+    "semantic_hash": "8607273d767d46d30853a2ff056b13d3"
+  }
+}
