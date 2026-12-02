@@ -49,7 +49,10 @@ export function useSystem(metricsWindow: MetricsWindow = "session") {
         setHistory(h);
         setConn("live");
       } catch {
-        if (alive) setConn("down");
+        if (alive) {
+          setState(null);
+          setConn("down");
+        }
       }
     });
     return () => {

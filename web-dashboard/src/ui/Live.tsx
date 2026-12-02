@@ -5,7 +5,7 @@ import type { Appliances, SystemState } from "../lib/types";
 // screen that explains the system to an examiner. Nothing here is faked.
 
 export default function Live({ state }: { state: SystemState | null }) {
-  const cur = state?.current ?? null;
+  const cur = state?.online ? state.current : null;
   const online = state?.online ?? false;
   const gate = state?.gate_active ?? false;
 
@@ -13,7 +13,7 @@ export default function Live({ state }: { state: SystemState | null }) {
     <div style={{ display: "grid", gap: 16 }}>
       <h1 style={{ fontSize: 26 }}>Live pipeline</h1>
 
-      <CameraFeed />
+      <CameraFeed key={String(online)} enabled={online && state?.source === "live"} />
 
       <div className="section-title">Decision pipeline</div>
       {cur && online ? (
@@ -34,7 +34,7 @@ export default function Live({ state }: { state: SystemState | null }) {
         </div>
       )}
 
-      {gate && (
+      {cur && gate && (
         <div
           className="card"
           style={{ fontSize: 14, fontWeight: 600, color: "var(--navy)" }}
@@ -57,22 +57,22 @@ export default function Live({ state }: { state: SystemState | null }) {
         <div className="card">
           <div className="section-title" style={{ marginTop: 0 }}>VLM latency</div>
           <div style={{ fontSize: 26, fontWeight: 800 }}>
-            {cur?.vlm_latency_s != null ? `${cur.vlm_latency_s.toFixed(2)} s` : "-"}
+            {cur?.vlm_latency_s != null ? `${cur.vlm_latency_s.toFixed(2)} s` : "Not yet measured"}
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>last vision-model call</div>
         </div>
 
         <div className="card">
           <div className="section-title" style={{ marginTop: 0 }}>Phone flag</div>
-          <div style={{ fontSize: 18, fontWeight: 700 }}>{cur?.phone ?? "-"}</div>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>{cur?.phone ?? "Not yet measured"}</div>
           <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
             metadata only, does not affect control
           </div>
         </div>
       </div>
 
-      <div className="card" style={{ background: "var(--green-soft)", border: "1px solid #cfe6d8" }}>
-        <div style={{ fontWeight: 700, color: "var(--green)" }}>Runs entirely on this device</div>
+      <div className="card">
+        <div style={{ fontWeight: 700 }}>Runs entirely on this device</div>
         <div style={{ fontSize: 14, marginTop: 4, color: "var(--navy)" }}>
           All inference local on this Mac. No cloud. Video stays on this machine.
         </div>
@@ -85,11 +85,12 @@ export default function Live({ state }: { state: SystemState | null }) {
 // query (PRD 7.2 / 7.4). Polling pauses while the tab is hidden. The server
 // 404s when no frame is under 5s old, including on replay, which is the correct
 // "offline" state, not an error to hide.
-function CameraFeed() {
+function CameraFeed({ enabled }: { enabled: boolean }) {
   const [tick, setTick] = useState(0);
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
+    if (!enabled) return;
     const run = () => {
       if (!document.hidden) setTick((t) => t + 1);
     };
@@ -99,7 +100,7 @@ function CameraFeed() {
       clearInterval(id);
       document.removeEventListener("visibilitychange", run);
     };
-  }, []);
+  }, [enabled]);
 
   return (
     // Capped to a phone-sized preview so it is not huge on web. The frame shows
@@ -117,13 +118,13 @@ function CameraFeed() {
         aspectRatio: ok ? undefined : "4 / 3", // reserve space only for the offline card
       }}
     >
-      <img
+      {enabled && <img
         src={`/frame.jpg?t=${tick}`}
         onLoad={() => setOk(true)}
         onError={() => setOk(false)}
         alt="Live camera frame"
         style={{ width: "100%", height: "auto", display: ok ? "block" : "none" }}
-      />
+      />}
       {!ok && (
         <div style={{ textAlign: "center", color: "#8a94a6" }}>
           <div style={{ fontSize: 15, fontWeight: 600 }}>Camera feed offline</div>

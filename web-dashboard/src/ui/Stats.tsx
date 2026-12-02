@@ -4,7 +4,6 @@ import { APPLIANCE_LABELS } from "../lib/types";
 import type { Appliances, Metrics, Profile, Stat } from "../lib/types";
 import type { MetricsWindow } from "../lib/useSystem";
 import RubberSegment from "./RubberSegment";
-import AnimatedNumber from "./AnimatedNumber";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
@@ -52,13 +51,13 @@ export default function Stats({
         />
       </div>
 
+      <AccuracyByPathCard />
       {metrics ? (
         <>
           <div className="muted" style={{ fontSize: 13 }}>
             Window: {secs(metrics.window.seconds)} of data.
           </div>
           <div className="stats-grid">
-            <AccuracyByPathCard />
             <TimelineCard metrics={metrics} />
             <AccuracyCard metrics={metrics} />
             <LatencyCard metrics={metrics} />
@@ -102,7 +101,7 @@ function TimelineCard({ metrics }: { metrics: Metrics }) {
       </p>
 
       {items.length === 0 || total === 0 ? (
-        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not enough data yet.</div>
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
       ) : (
         <>
           <div
@@ -153,6 +152,8 @@ const ACC_PATHS = [
   { id: "C", label: "Unoccupied", accent: "var(--c)" },
   { id: "open_palm", label: "Open palm", accent: "var(--a)" },
   { id: "peace", label: "Peace", accent: "var(--a)" },
+  { id: "point", label: "Point", accent: "var(--a)" },
+  { id: "rock", label: "Rock", accent: "var(--a)" },
   { id: "fist", label: "Fist", accent: "var(--a)" },
 ] as const;
 
@@ -181,12 +182,12 @@ function AccuracyByPathCard() {
         <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
       ) : !data.overall || data.overall.n === 0 ? (
         <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>
-          No live trials yet. Record some on the Trials tab.
+          Not yet measured. Record trials on the Trials tab.
         </div>
       ) : (
         <>
           <div style={{ ...big, marginTop: 6 }}>
-            <AnimatedNumber value={data.overall.pct} suffix="%" />
+            {data.overall.pct.toFixed(1)}%
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               overall · n={data.overall.n}
             </span>
@@ -198,7 +199,7 @@ function AccuracyByPathCard() {
                 return (
                   <div key={p.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 12 }}>
                     <span style={{ fontWeight: 600 }}>{p.label}</span>
-                    <span className="muted">not yet measured</span>
+                    <span className="muted">Not yet measured</span>
                   </div>
                 );
               }
@@ -386,7 +387,7 @@ function StatBlock({ title, stat, unit }: { title: string; stat: Stat | null; un
           </div>
         </>
       ) : (
-        <div className="muted" style={{ fontSize: 14 }}>not yet measured</div>
+        <div className="muted" style={{ fontSize: 14 }}>Not yet measured</div>
       )}
     </div>
   );
@@ -403,7 +404,7 @@ function ActivationCard({ metrics }: { metrics: Metrics }) {
       {a ? (
         <>
           <div style={{ ...big, marginTop: 8 }}>
-            <AnimatedNumber value={a.reduction_pct} suffix="%" />
+            {a.reduction_pct.toFixed(1)}%
           </div>
           <div style={{ marginTop: 14 }}>
             {/* Only the appliances this log recorded: a run from before the
@@ -414,14 +415,14 @@ function ActivationCard({ metrics }: { metrics: Metrics }) {
                 label={APPLIANCE_LABELS[k as keyof Appliances] ?? k}
                 pct={v!.reduction_pct}
                 suffix={`off · on ${secs(v!.on_seconds)}`}
-                color="var(--a)"
+                color="var(--ink-soft)"
               />
             ))}
           </div>
         </>
       ) : (
         <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>
-          Window too short to measure. A single decision has no elapsed duration yet.
+          Not yet measured. A single decision has no elapsed duration yet.
         </div>
       )}
     </section>

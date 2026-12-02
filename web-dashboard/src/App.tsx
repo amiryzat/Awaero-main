@@ -43,6 +43,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>("home");
   const [win, setWin] = useState<MetricsWindow>("session");
   const { state, history, metrics, conn } = useSystem(win);
+  const canRecord = state?.online && state.source === "live" && !!state.current;
 
   // Trial capture countdown lives HERE, not in Trials, so it survives switching
   // to the Live tab mid-count (you arm it, then watch the profile change live).
@@ -72,6 +73,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   // One tick per second; fires at zero.
   useEffect(() => {
     if (!pending) return;
+    if (!canRecord) {
+      setPending(null);
+      return;
+    }
     if (pending.left <= 0) {
       void fire(pending.expected);
       setPending(null);
@@ -79,7 +84,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     }
     const id = setTimeout(() => setPending((p) => (p ? { ...p, left: p.left - 1 } : null)), 1000);
     return () => clearTimeout(id);
-  }, [pending, fire]);
+  }, [pending, fire, canRecord]);
 
   // Clear the result flash after a few seconds.
   useEffect(() => {
@@ -180,21 +185,13 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
             containerStyle={{ display: "flex", gap: 4, width: "100%" }}
           />
         </nav>
-        <button
-          className="pill"
-          style={{ marginTop: "auto", padding: "10px 16px", fontSize: 14 }}
-          onClick={onSignOut}
-        >
-          Sign out
-        </button>
+        <button className="pill" style={{ marginTop: "auto" }} onClick={onSignOut}>Sign out</button>
       </aside>
 
       {/* Phone: topbar + bottom tab bar (unchanged). */}
       <div className="topbar">
         <span className="brand">AWAERO</span>
-        <button className="pill" style={{ padding: "8px 16px", fontSize: 13 }} onClick={onSignOut}>
-          Sign out
-        </button>
+        <button className="pill" onClick={onSignOut}>Sign out</button>
       </div>
 
       <div className="main">
@@ -213,7 +210,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
           thumbShadow="0 1px 4px rgba(0,0,0,0.22)"
           activeText="#fafafa"
           inactiveText="var(--slate)"
-          itemStyle={{ padding: "10px 22px", fontSize: 14 }}
+          itemStyle={{ padding: "10px clamp(7px, 2vw, 18px)", fontSize: 14 }}
           containerStyle={{ position: "relative", display: "flex", gap: 4 }}
         />
       </nav>
@@ -292,7 +289,9 @@ function ConnLine({ conn, online, stale }: { conn: Conn; online?: boolean; stale
         ? "Cannot reach the system server"
         : online
           ? "Live"
-          : `System not running (last update ${stale ?? "?"}s ago)`;
+          : stale !== undefined
+            ? `System not running (last update ${stale}s ago)`
+            : "System not running";
   const color = live ? "var(--green)" : conn === "down" ? "var(--red)" : "var(--slate)";
   const bg = live ? "var(--green-soft)" : conn === "down" ? "#fdecea" : "#eef1f4";
   return (

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SystemState } from "../lib/types";
-import AnimatedNumber from "./AnimatedNumber";
 
 // Trials: the RO3 live-accuracy recorder. You declare the GROUND TRUTH (what the
 // system SHOULD read right now); the server snapshots its own live decision and
@@ -34,9 +33,8 @@ export const LABELS: Record<string, string> = {
   open_palm: "Open palm", peace: "Peace", point: "Point", rock: "Rock", fist: "Fist",
 };
 
-type Summ = { n: number; correct: number; pct: number };
 type TrialRow = { time: string; expected: string; got: string; correct: string; mode: string };
-type Report = { rows: TrialRow[]; n: number; overall: Summ | null; per_path: Record<string, Summ> };
+type Report = { rows: TrialRow[]; per_path: Record<string, { n: number }> };
 
 export default function Trials({ state, delay, setDelay, pending, onArm }: {
   state: SystemState | null;
@@ -75,7 +73,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
   const cur = state?.current ?? null;
   const online = state?.online ?? false;
   const liveProfile = online && cur ? cur.profile : null;
-  const blocked = busy || !online || !!pending;
+  const blocked = busy || !liveProfile || state?.source !== "live" || !!pending;
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -91,7 +89,8 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
           {liveProfile ? (LABELS[liveProfile] ?? liveProfile) : online ? "..." : "offline"}
         </div>
         <div className="muted" style={{ fontSize: 13 }}>
-          {online ? `${cur?.mode} mode` : "start live_system.py to record trials"}
+          {state?.source === "replay" ? "Recording requires the live system." :
+            online && cur ? `${cur.mode} mode` : "Start live_system.py to record trials."}
         </div>
         <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>
           Tap what it <b>should</b> be, then move into that state before the countdown ends.
@@ -124,7 +123,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
         <div className="grid-4">
           {POSTURES.map((p) => (
             <RecordButton key={p.id} id={p.id} label={p.label} sub={p.sub} accent={p.accent}
-              count={report?.per_path[p.id]?.n ?? 0} disabled={blocked} onClick={onArm} />
+              count={report ? report.per_path[p.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
           ))}
         </div>
       </div>
@@ -134,30 +133,9 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
         <div className="grid-4">
           {GESTURES.map((g) => (
             <RecordButton key={g.id} id={g.id} label={g.label} sub={g.sub} accent="var(--a)"
-              count={report?.per_path[g.id]?.n ?? 0} disabled={blocked} onClick={onArm} />
+              count={report ? report.per_path[g.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
           ))}
         </div>
-      </div>
-
-      <div>
-        <div className="section-title">Accuracy so far</div>
-        <section className="card">
-          {report?.overall ? (
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-              <span style={{ fontSize: 40, fontWeight: 800, color: "var(--green)" }}>
-                <AnimatedNumber value={report.overall.pct} suffix="%" />
-              </span>
-              <span className="muted">{report.overall.correct}/{report.overall.n} trials</span>
-            </div>
-          ) : (
-            <div className="muted" style={{ fontSize: 14 }}>No trials yet. Record one above.</div>
-          )}
-          <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
-            {[...POSTURES, ...GESTURES].map((x) => (
-              <PathRow key={x.id} label={LABELS[x.id]} summ={report?.per_path[x.id]} />
-            ))}
-          </div>
-        </section>
       </div>
 
       {report && report.rows.length > 0 && (
@@ -194,10 +172,10 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 }
 
 function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
-  id: string; label: string; sub: string; accent: string; count: number;
+  id: string; label: string; sub: string; accent: string; count: number | null;
   disabled: boolean; onClick: (id: string) => void;
 }) {
-  const done = count >= TARGET;
+  const done = count !== null && count >= TARGET;
   return (
     <button
       className="card"
@@ -214,34 +192,8 @@ function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
       </div>
       <div className="muted" style={{ fontSize: 12 }}>{sub}</div>
       <div style={{ fontSize: 12, marginTop: 8, fontWeight: 600, color: done ? "var(--green)" : "var(--slate)" }}>
-        {done ? `✓ ${count}` : `${count}/${TARGET}`}
+        {count === null ? "Not yet measured" : done ? `✓ ${count}` : `${count}/${TARGET}`}
       </div>
     </button>
-  );
-}
-
-function PathRow({ label, summ }: { label: string; summ?: Summ }) {
-  const n = summ?.n ?? 0;
-  const target = Math.min(1, n / TARGET);
-  // Fill from zero on mount (and grow when a trial is added), same as the Stats
-  // bars. rAF defers the target one frame so the empty start paints first.
-  const [frac, setFrac] = useState(0);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setFrac(target));
-    return () => cancelAnimationFrame(id);
-  }, [target]);
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
-      <span style={{ width: 96, flexShrink: 0 }}>{label}</span>
-      <span style={{ flex: 1, height: 8, background: "#eef1f4", borderRadius: 99, overflow: "hidden" }}>
-        <span style={{ display: "block", height: "100%", width: "100%",
-          background: n >= TARGET ? "var(--a)" : "var(--t)",
-          transformOrigin: "left", transform: `scaleX(${frac})`,
-          transition: "transform 900ms var(--ease-out)" }} />
-      </span>
-      <span className="muted" style={{ width: 92, textAlign: "right", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>
-        {summ ? `${summ.pct}% · ${n}/${TARGET}` : `0/${TARGET}`}
-      </span>
-    </div>
   );
 }

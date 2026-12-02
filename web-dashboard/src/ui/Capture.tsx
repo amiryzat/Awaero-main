@@ -33,7 +33,7 @@ export default function Capture() {
     try {
       setInfo(await (await fetch("/capture", { cache: "no-store" })).json());
     } catch {
-      /* server down: the connection line already says so */
+      setInfo(null);
     }
   }, []);
 
@@ -43,13 +43,19 @@ export default function Capture() {
     return () => clearInterval(id);
   }, [refresh]);
 
+  const live = info?.live ?? false;
+
   // Poll the camera preview ~twice a second; pause while the tab is hidden.
   useEffect(() => {
+    if (!live) {
+      setFrameOk(false);
+      return;
+    }
     const run = () => { if (!document.hidden) setTick((t) => t + 1); };
     const id = setInterval(run, 500);
     document.addEventListener("visibilitychange", run);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", run); };
-  }, []);
+  }, [live]);
 
   const capture = useCallback(async (label: string) => {
     setBusy(true);
@@ -61,7 +67,7 @@ export default function Capture() {
       });
       const res = await r.json();
       if (r.ok) {
-        setFlash({ ok: true, text: `Saved — ${label}` });
+        setFlash({ ok: true, text: `Saved: ${label}` });
         setInfo((i) => (i ? { ...i, counts: res.counts } : i));
       } else {
         setFlash({ ok: false, text: res.error || "failed" });
@@ -88,11 +94,10 @@ export default function Capture() {
     return () => clearTimeout(id);
   }, [flash]);
 
-  const live = info?.live ?? false;
   const total = info ? Object.values(info.counts).reduce((a, b) => a + b, 0) : 0;
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
       <div>
         <div className="muted" style={{ fontSize: 14 }}>VLM evaluation set</div>
         <h1 style={{ fontSize: 26 }}>Capture</h1>
@@ -100,13 +105,13 @@ export default function Capture() {
 
       <section className="card" style={{ padding: 0, overflow: "hidden", background: "#11161c",
         display: "grid", placeItems: "center", aspectRatio: frameOk ? undefined : "4 / 3" }}>
-        <img
+        {live && <img
           src={`/frame.jpg?t=${tick}`}
           onLoad={() => setFrameOk(true)}
           onError={() => setFrameOk(false)}
           alt="Live camera"
           style={{ width: "100%", height: "auto", display: frameOk ? "block" : "none", maxWidth: 480 }}
-        />
+        />}
         {!frameOk && (
           <div style={{ textAlign: "center", color: "#8a94a6", padding: 24 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Camera feed offline</div>
@@ -122,8 +127,8 @@ export default function Capture() {
 
       <div className="grid-4">
         {ACTIVITIES.map((a) => {
-          const n = info?.counts[a.id] ?? 0;
-          const done = n >= TARGET;
+          const n = info?.counts[a.id];
+          const done = n !== undefined && n >= TARGET;
           return (
             <button
               key={a.id}
@@ -144,7 +149,7 @@ export default function Capture() {
               <div className="muted" style={{ fontSize: 12 }}>{a.sub}</div>
               <div style={{ fontSize: 12, marginTop: 8, fontWeight: 600,
                 color: done ? "var(--green)" : "var(--slate)" }}>
-                {done ? `✓ ${n}` : `${n}/${TARGET}`}
+                {n === undefined ? "Not yet measured" : done ? `✓ ${n}` : `${n}/${TARGET}`}
               </div>
             </button>
           );
@@ -152,8 +157,8 @@ export default function Capture() {
       </div>
 
       <div className="muted" style={{ fontSize: 13 }}>
-        {total} frame{total === 1 ? "" : "s"} captured ·{" "}
-        {live ? "camera live" : "camera offline — buttons disabled until live_system.py runs"}
+        {info ? `${total} frame${total === 1 ? "" : "s"} captured` : "Not yet measured"} ·{" "}
+        {live ? "camera live" : "camera offline. Start live_system.py to capture frames."}
       </div>
 
       {flash && (
@@ -171,7 +176,7 @@ export default function Capture() {
           <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
             Check each one matches its label. Tap ✕ to remove a bad frame.
           </p>
-          <div style={{ display: "grid", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
             {ACTIVITIES.map((a) => {
               const files = info?.files[a.id] ?? [];
               if (files.length === 0) return null;

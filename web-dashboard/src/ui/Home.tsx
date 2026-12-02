@@ -146,7 +146,7 @@ function ProfileCard({ profile, active, pct }: { profile: string; active: boolea
         <span style={{ fontWeight: 700 }}>{meta.label}</span>
       </div>
       <div style={{ fontSize: 13, marginTop: 10, opacity: active ? 0.9 : 0.6 }}>
-        {pct === null ? "-" : `${pct}% dwell`}
+        {pct === null ? "Not yet measured" : `${pct}% dwell`}
       </div>
     </div>
   );
