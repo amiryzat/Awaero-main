@@ -1,9 +1,5 @@
 # FYP: Context-Aware Room-Level Smart Power Management
 
-> This document records the proposed policy. The
-> [project handoff](docs/CONTEXT.md#current-decision-policy) lists the implemented
-> automatic states and gesture overrides.
-
 ## 1. Purpose
 
 This document consolidates the proposed room-use scenarios, activity profiles, appliance decisions, transition handling, and system-design recommendations for the FYP:
@@ -45,25 +41,25 @@ Assume the prototype represents a typical bedroom that is also used as a study r
 
 **Situation:** The occupant is sitting at a desk, using a laptop, and concentrating on work.
 
-| Appliance | Suggested state | Reason |
-|---|---|---|
-| Main light | ON | Provides general room illumination |
-| Fan | ON | Provides air circulation |
-| TV | OFF | Studying does not require the TV |
-| Desk lamp | ON | Supports desk-based work |
-| Air conditioner | Conditional | Depends on temperature and comfort requirements |
+| Appliance       | Suggested state | Reason                                          |
+| --------------- | --------------- | ----------------------------------------------- |
+| Main light      | ON              | Provides general room illumination              |
+| Fan             | ON              | Provides air circulation                        |
+| TV              | OFF             | Studying does not require the TV                |
+| Desk lamp       | ON              | Supports desk-based work                        |
+| Air conditioner | Conditional     | Depends on temperature and comfort requirements |
 
 ### Scenario B: Moving around the room
 
 **Situation:** The occupant stands up and walks to the wardrobe, collects an item, or moves around the room.
 
-| Appliance | Suggested state | Reason |
-|---|---|---|
-| Main light | ON | Maintains visibility |
-| Fan | ON | Avoids unnecessary switching during brief movement |
-| TV | No change | Standing does not imply a change in TV usage |
-| Desk lamp | OFF | The occupant is no longer working at the desk |
-| Air conditioner | No change | Avoid switching it off during a brief transition |
+| Appliance       | Suggested state | Reason                                             |
+| --------------- | --------------- | -------------------------------------------------- |
+| Main light      | ON              | Maintains visibility                               |
+| Fan             | ON              | Avoids unnecessary switching during brief movement |
+| TV              | No change       | Standing does not imply a change in TV usage       |
+| Desk lamp       | OFF             | The occupant is no longer working at the desk      |
+| Air conditioner | No change       | Avoid switching it off during a brief transition   |
 
 Standing should be treated as a possible temporary transition, not immediate evidence that the room is unoccupied.
 
@@ -71,13 +67,13 @@ Standing should be treated as a possible temporary transition, not immediate evi
 
 **Situation:** The occupant lies on the bed, uses a phone, or relaxes.
 
-| Appliance | Suggested state | Reason |
-|---|---|---|
-| Main light | OFF or DIM | Lower lighting may be more suitable for relaxation |
-| Fan | ON | Provides air circulation |
-| TV | OFF by default | Lying down does not necessarily mean watching TV |
-| Desk lamp | OFF | Desk lighting is not required |
-| Air conditioner | Conditional | Depends on temperature and comfort requirements |
+| Appliance       | Suggested state | Reason                                             |
+| --------------- | --------------- | -------------------------------------------------- |
+| Main light      | OFF or DIM      | Lower lighting may be more suitable for relaxation |
+| Fan             | ON              | Provides air circulation                           |
+| TV              | OFF by default  | Lying down does not necessarily mean watching TV   |
+| Desk lamp       | OFF             | Desk lighting is not required                      |
+| Air conditioner | Conditional     | Depends on temperature and comfort requirements    |
 
 If the prototype cannot support dimming, represent the main light as simply ON or OFF.
 
@@ -85,13 +81,13 @@ If the prototype cannot support dimming, represent the main light as simply ON o
 
 **Situation:** The occupant leaves for class, food, or another activity.
 
-| Appliance | Suggested state | Reason |
-|---|---|---|
-| Main light | OFF | No occupant needs the lighting |
-| Fan | OFF | Reduces unnecessary energy use |
-| TV | OFF | No occupant is using it |
-| Desk lamp | OFF | No occupant is using it |
-| Air conditioner | OFF | Avoids cooling an unoccupied room |
+| Appliance       | Suggested state | Reason                            |
+| --------------- | --------------- | --------------------------------- |
+| Main light      | OFF             | No occupant needs the lighting    |
+| Fan             | OFF             | Reduces unnecessary energy use    |
+| TV              | OFF             | No occupant is using it           |
+| Desk lamp       | OFF             | No occupant is using it           |
+| Air conditioner | OFF             | Avoids cooling an unoccupied room |
 
 The system should confirm unoccupancy over a defined period before switching appliances off. A single missed camera detection should not immediately trigger the unoccupied profile.
 
@@ -99,13 +95,13 @@ The system should confirm unoccupancy over a defined period before switching app
 
 **Situation:** The occupant is sleeping in bed.
 
-| Appliance | Suggested state | Reason |
-|---|---|---|
-| Main light | OFF | Suitable for sleeping |
-| Fan | ON | May provide air circulation |
-| TV | OFF | Avoids unnecessary operation |
-| Desk lamp | OFF | Not required |
-| Air conditioner | Conditional | Depends on temperature and occupant preference |
+| Appliance       | Suggested state | Reason                                         |
+| --------------- | --------------- | ---------------------------------------------- |
+| Main light      | OFF             | Suitable for sleeping                          |
+| Fan             | ON              | May provide air circulation                    |
+| TV              | OFF             | Avoids unnecessary operation                   |
+| Desk lamp       | OFF             | Not required                                   |
+| Air conditioner | Conditional     | Depends on temperature and occupant preference |
 
 Sleeping should only be a separate profile if the system has sufficient evidence to distinguish it. Otherwise, classify the situation as Resting rather than claiming reliable sleep detection.
 
@@ -115,13 +111,13 @@ Sleeping should only be a separate profile if the system has sufficient evidence
 
 The following table is a practical initial configuration for the prototype. It is a proposed policy, not a universal rule for every household.
 
-| Profile | Main light | Fan | TV | Desk lamp | Air conditioner |
-|---|---|---|---|---|---|
-| A: Active (sitting) | ON | ON | OFF | ON | Conditional |
-| T: Transitional (standing) | ON | ON | No change | OFF | No change |
-| B: Resting (lying) | OFF | ON | OFF | OFF | Conditional |
-| S: Sleeping | OFF | ON | OFF | OFF | Conditional |
-| C: Unoccupied | OFF | OFF | OFF | OFF | OFF |
+| Profile                    | Main light | Fan | TV        | Desk lamp | Air conditioner |
+| -------------------------- | ---------- | --- | --------- | --------- | --------------- |
+| A: Active (sitting)        | ON         | ON  | OFF       | ON        | Conditional     |
+| T: Transitional (standing) | ON         | ON  | No change | OFF       | No change       |
+| B: Resting (lying)         | OFF        | ON  | OFF       | OFF       | Conditional     |
+| S: Sleeping                | OFF        | ON  | OFF       | OFF       | Conditional     |
+| C: Unoccupied              | OFF        | OFF | OFF       | OFF       | OFF             |
 
 ### Important appliance decisions
 
@@ -280,11 +276,11 @@ Initial appliance policy:
 
 Keep the responsibilities of each stage separate:
 
-| Layer | Responsibility | Example output |
-|---|---|---|
-| Activity detection | Identify observable human activity or posture | Sitting, standing, lying, no person detected |
+| Layer                  | Responsibility                                             | Example output                                   |
+| ---------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| Activity detection     | Identify observable human activity or posture              | Sitting, standing, lying, no person detected     |
 | Context interpretation | Interpret likely room-use context using available evidence | Studying, temporary movement, resting, uncertain |
-| Appliance decision | Apply the configured energy-management policy | Light ON, fan ON, TV OFF, etc. |
+| Appliance decision     | Apply the configured energy-management policy              | Light ON, fan ON, TV OFF, etc.                   |
 
 ### Example interpretations
 

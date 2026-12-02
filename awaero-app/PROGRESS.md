@@ -1,7 +1,6 @@
 # Progress: awaero-app
 
-Read with [native context](CONTEXT.md) and the [project handoff](../docs/CONTEXT.md).
-The installation and simulator checks below are historical.
+Read with `CONTEXT.md`. Last updated: 2026-11-16.
 
 ## Status
 Built and installed on the iPhone 17 as **Awaero**, next to the old
@@ -85,8 +84,6 @@ Navigate the simulator without tapping: `xcrun simctl openurl <udid> awaero:///t
   `live_system.py` is running.
 
 ## Not built
-- Native Trials and Stats still list the original seven paths. Point and Rock
-  recording and per-path reporting are available on the web dashboard.
 - Controls is read-only. Manual override (`override.json`) is not wired in
   `live_system.py` or the server.
 - No session runner or CSV export for trials (PRD 7.4 extras).

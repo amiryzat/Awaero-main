@@ -4,6 +4,7 @@ import { APPLIANCE_LABELS } from "../lib/types";
 import type { Appliances, Metrics, Profile, Stat } from "../lib/types";
 import type { MetricsWindow } from "../lib/useSystem";
 import RubberSegment from "./RubberSegment";
+import AnimatedNumber from "./AnimatedNumber";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
@@ -187,7 +188,7 @@ function AccuracyByPathCard() {
       ) : (
         <>
           <div style={{ ...big, marginTop: 6 }}>
-            {data.overall.pct.toFixed(1)}%
+            <AnimatedNumber value={data.overall.pct} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               overall · n={data.overall.n}
             </span>
@@ -404,7 +405,7 @@ function ActivationCard({ metrics }: { metrics: Metrics }) {
       {a ? (
         <>
           <div style={{ ...big, marginTop: 8 }}>
-            {a.reduction_pct.toFixed(1)}%
+            <AnimatedNumber value={a.reduction_pct} suffix="%" />
           </div>
           <div style={{ marginTop: 14 }}>
             {/* Only the appliances this log recorded: a run from before the

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import type { Decision, SystemState } from "@/lib/state";
@@ -96,7 +97,34 @@ async function probe() {
     }),
   );
   for (const r of got) if (r.status === "fulfilled") return r.value;
-  return null;
+  return scanLan();
+}
+
+// Last resort when every remembered address is dead (new WiFi, new DHCP lease,
+// Bonjour not resolving): ask every host on the phone's own /24 for /health.
+// ponytail: /24 only, 40 at a time; a bigger or non-/24 network needs the typed address.
+async function scanLan() {
+  const ip = await Network.getIpAddressAsync().catch(() => "");
+  const m = ip.match(/^(\d+\.\d+\.\d+)\.\d+$/);
+  if (!m || ip === "0.0.0.0") return null;
+  const hosts = Array.from({ length: 254 }, (_, i) => `${m[1]}.${i + 1}`).filter((h) => h !== ip);
+  let found: { host: string; health: Health } | null = null;
+  for (let i = 0; i < hosts.length && !found; i += 40) {
+    await Promise.all(
+      hosts.slice(i, i + 40).map(async (host) => {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 700);
+        try {
+          const r = await fetch(baseUrl(host) + "/health", { signal: ctl.signal });
+          const health = (await r.json()) as Health;
+          if (health?.ok && !found) found = { host, health };
+        } catch { /* not it */ } finally {
+          clearTimeout(t);
+        }
+      }),
+    );
+  }
+  return found;
 }
 
 let busy = false;

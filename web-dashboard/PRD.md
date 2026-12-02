@@ -518,7 +518,9 @@ disagree, this section is the correction (the code wins).
 ## 12. Viva dashboard update (2026-12-02)
 
 Implemented in `bd16b8d`. This section supersedes earlier descriptions of
-demo entry, trial reporting, and the Stats headline animation.
+demo entry and trial reporting. The Stats headline number animation was removed in
+`bd16b8d` and restored afterwards (it flickers for 950 ms, then lands on the exact
+server value).
 
 - **Demo entry and layout.** Open dashboard enters the local demo with one click.
   The dashboard uses the browser's fullscreen controls. Its own fullscreen
@@ -530,7 +532,7 @@ demo entry, trial reporting, and the Stats headline animation.
   countdowns, recent outcomes, and Undo last. Recording requires a current
   decision from a live source. A pending countdown is cleared when the client
   detects that the source is offline or unavailable.
-- **Evidence and styling.** Headline percentages display server values directly.
+- **Evidence and styling.** Headline percentages end on the exact server value.
   Missing measurements display “Not yet measured” in the reporting surfaces.
   Simulated Appliance Activation Reduction bars and the Live edge statement use
   neutral colours. Profile and status colours retain their meanings.

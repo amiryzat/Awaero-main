@@ -13,7 +13,7 @@ All LED short legs (green included) return to the blue rail.
 Per LED: pin -> aN ; resistor bN -> b(N+5) ; fem-male a(N+5) -> LED long
 leg (+) ; fem-male LED short leg (-) -> blue rail.
 
-Firmware: arduino/room_node/room_node.ino, protocol "light,fan,tv,lamp,ac\n".
+Firmware: arduino/room_node.ino, protocol "light,fan,tv,lamp,ac\n".
 
 | Appliance   | Pin | Signal in | Resistor    | Wire to LED + | LED - (ground) |
 |-------------|:---:|:---------:|:-----------:|:-------------:|----------------|
@@ -35,11 +35,16 @@ Wiring and pins are unchanged, only the LED colour was swapped.
 
 One-time: male-male wire Arduino GND (POWER row) -> blue (-) rail.
 
-## Appliance policy
-
-See [current decision policy](CONTEXT.md#current-decision-policy) for the five
-automatic outputs and gesture overrides. AC is controlled by the rock gesture,
-and the fan is forced off when AC is on. Pin 6 is reserved for a future DHT22.
+## Policy (live in code as of 2026-11-16, commit 3ff8338)
+Implements FYP_Room_Activity_and_Appliance_Decision_Profiles.md section 4.
+Order light,fan,tv,lamp,ac. HOLD = "No change" (keeps whatever is on).
+  A sitting  : light ON, fan ON, TV OFF, lamp ON,  AC ON
+  T standing : light ON, fan ON, TV HOLD, lamp OFF, AC HOLD
+  B lying    : light OFF,fan ON, TV OFF, lamp OFF, AC ON
+  C empty    : all OFF
+AC is an ASSUMED policy (no temperature sensor). If a DHT11 is added later it
+becomes genuinely temperature-aware; until then the writing must call it a
+configurable assumption, per the doc.
 
 ## 16x2 LCD (status display)
 I2C at 0x27, on hardware I2C (A4 SDA, A5 SCL). Direct wires to the Arduino,

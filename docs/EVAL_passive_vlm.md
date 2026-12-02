@@ -1,9 +1,5 @@
 # Passive engine evaluation: VLM selection (Moondream2 vs Qwen3-VL)
 
-> Historical experiments from the earlier posture pipeline. See the
-> [40-frame activity comparison](EVAL_two_models.md) for the later offline A/B
-> and [Context](CONTEXT.md) for the currently implemented policy.
-
 RO3 evaluation record for the passive classifier. Documents the change from
 Moondream2 to Qwen3-VL-8B, the prompt-strategy experiments, and the dataset
 recapture. Raw per-frame data is in `classify_results.csv` (overwritten each run).

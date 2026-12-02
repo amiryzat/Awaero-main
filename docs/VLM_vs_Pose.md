@@ -91,10 +91,6 @@ all 41 empty frames.
 ---
 
 ## Thesis numbers still to collect (RO3)
-
-The experiments above describe the earlier posture implementation. Cite the
-[40-frame activity comparison](EVAL_two_models.md) separately, and use
-[Context](CONTEXT.md#current-decision-policy) to describe the current pipeline.
-The saved trials cover the original seven paths. See [Checklist](CHECKLIST.md)
-for the clean run, Point and Rock, end-to-end timing, and final Simulated
-Appliance Activation Reduction.
+- >=10 trials per response path (4 passive + 3 active = 7 paths, >=70 points).
+- End-to-end response time per transition (camera to LED), per mode.
+- Simulated Appliance Activation Reduction (exact mandated term).
