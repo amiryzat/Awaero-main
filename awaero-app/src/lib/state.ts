@@ -126,7 +126,7 @@ export const APPLIANCE_LABELS: Record<keyof Appliances, string> = {
   ac: "AC",
 };
 
-// The seven RO3 response paths (TRIAL_PATHS in state_server.py), in the order
+// The nine RO3 response paths (TRIAL_PATHS in state_server.py), in the order
 // the Trials and Stats tabs list them. RO3 wants at least 10 trials on each.
 export const TRIAL_TARGET = 10;
 export const TRIAL_PATHS = [
@@ -136,6 +136,8 @@ export const TRIAL_PATHS = [
   { id: "C", label: "Unoccupied", sub: "leave the frame" },
   { id: "open_palm", label: "Open palm", sub: "TV" },
   { id: "peace", label: "Peace", sub: "lights" },
+  { id: "point", label: "Point", sub: "desk lamp" },
+  { id: "rock", label: "Rock", sub: "AC" },
   { id: "fist", label: "Fist", sub: "all off" },
 ] as const;
 const TRIAL_LABELS: Record<string, string> = Object.fromEntries(TRIAL_PATHS.map((p) => [p.id, p.label]));

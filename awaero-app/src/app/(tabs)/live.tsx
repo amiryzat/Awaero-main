@@ -47,7 +47,7 @@ function CameraFeed({ host, enabled }: { host: string; enabled: boolean }) {
   }
   return (
     <View style={styles.feed}>
-      <Ionicons name="videocam-off" size={40} color="#64748b" />
+      <Ionicons name="videocam-off" size={40} color="#737373" />
       <Text style={styles.feedText}>Camera feed offline</Text>
       <Text style={styles.feedSub}>Shows the Mac camera while live_system.py is running.</Text>
     </View>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   feed: {
     aspectRatio: 4 / 3,
     borderRadius: 20,
-    backgroundColor: "#0f172a",
+    backgroundColor: "#0a0a0a",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
@@ -186,5 +186,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   feedText: { color: "#e2e8f0", fontSize: 16, fontWeight: "600" },
-  feedSub: { color: "#64748b", fontSize: 13, textAlign: "center", maxWidth: 260 },
+  feedSub: { color: "#737373", fontSize: 13, textAlign: "center", maxWidth: 260 },
 });

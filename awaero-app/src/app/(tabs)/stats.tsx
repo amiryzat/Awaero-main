@@ -1,7 +1,8 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AnimatedNumber from "@/components/AnimatedNumber";
 import ReplayBanner from "@/components/ReplayBanner";
 import {
   APPLIANCE_KEYS,
@@ -30,7 +31,7 @@ const WINDOWS = [
 type Win = (typeof WINDOWS)[number][0];
 
 const PROFILE_ORDER: Profile[] = ["T", "A", "B", "C"];
-const INK = "#0f172a";
+const INK = COLORS.ink;
 
 function dur(s: number): string {
   if (s < 60) return `${Math.round(s)}s`;
@@ -40,10 +41,13 @@ function dur(s: number): string {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
-function Card({ title, source, children }: { title: string; source?: string; children: ReactNode }) {
+function Card({ title, source, action, children }: { title: string; source?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <View style={styles.card}>
-      <Text style={styles.cardTitle}>{title}</Text>
+      <View style={styles.cardHead}>
+        <Text style={styles.cardTitle}>{title}</Text>
+        {action}
+      </View>
       {children}
       {source && <Text style={styles.source}>{source}</Text>}
     </View>
@@ -78,6 +82,54 @@ function Lane({ segs }: { segs: { seconds: number; color: string }[] }) {
   );
 }
 
+// What each stage means, in plain words (same text as the web dashboard).
+const LATENCY_WHY = [
+  ["Decide, passive", "Time to turn one camera frame into a room decision while watching the room. Well under the blink of an eye."],
+  ["Decide, active", "The same decision step, but while reading a hand gesture instead of posture."],
+  ["Actuate", "Sending the on/off command to the Arduino over USB. Effectively instant."],
+  ["VLM call", "The AI vision model recognising your posture (sitting / standing / lying). This is the slowest step, and why a posture change takes a moment to show up."],
+] as const;
+
+function LatencyExplain({ data, onClose }: { data: Metrics; onClose: () => void }) {
+  const { decide_ms, actuate_ms, vlm_s } = data.latency;
+  const rows: [Stat | null, string][] = [[decide_ms.PASSIVE, "ms"], [decide_ms.ACTIVE, "ms"], [actuate_ms, "ms"], [vlm_s, "s"]];
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={styles.sheet} onPress={() => {}}>
+          <View style={styles.sheetHead}>
+            <Text style={styles.cardTitle}>Response latency, explained</Text>
+            <Pressable onPress={onClose} accessibilityLabel="Close" hitSlop={12}>
+              <Text style={styles.close}>X</Text>
+            </Pressable>
+          </View>
+          <ScrollView>
+            <Text style={styles.caption}>The stages between seeing a camera frame and switching an appliance.</Text>
+            <Text style={[styles.caption, { marginBottom: 6 }]}>p50 typical (median), p95 near worst case, n samples measured</Text>
+            {LATENCY_WHY.map(([name, why], i) => {
+              const [stat, unit] = rows[i];
+              return (
+                <View key={name} style={styles.whyRow}>
+                  <View style={styles.whyHead}>
+                    <Text style={styles.latName}>{name}</Text>
+                    <Text style={styles.latValue}>{stat ? `${stat.mean} ${unit}` : "-"}</Text>
+                  </View>
+                  <Text style={styles.caption}>{why}</Text>
+                  {stat && (
+                    <Text style={styles.caption}>
+                      p50 {stat.p50}{unit}, p95 {stat.p95}{unit}, n={stat.n}
+                    </Text>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 function LatencyRow({ name, stat, unit, last }: { name: string; stat: Stat | null; unit: string; last?: boolean }) {
   return (
     <View style={[styles.latRow, last && { borderBottomWidth: 0 }]}>
@@ -105,6 +157,7 @@ export default function Stats() {
   // undefined = not loaded yet, null = the server has no rows for this window
   const [m, setM] = useState<Metrics | null | undefined>(undefined);
   const [trials, setTrials] = useState<TrialsReport | null>(null);
+  const [explain, setExplain] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -178,7 +231,7 @@ export default function Stats() {
       >
         {acc?.overall ? (
           <>
-            <Text style={styles.hero}>{acc.overall.pct}%</Text>
+            <Text style={styles.hero}><AnimatedNumber value={acc.overall.pct} suffix="%" /></Text>
             <Text style={styles.caption}>
               Trial accuracy (n={acc.overall.n}): {acc.overall.correct} of {acc.overall.n} live trials correct. The
               operator declares the true state and the server scores its own decision.
@@ -215,7 +268,17 @@ export default function Stats() {
         )}
       </Card>
 
-      <Card title="Response latency" source={source}>
+      <Card
+        title="Response latency"
+        source={source}
+        action={
+          data ? (
+            <Pressable style={styles.explainBtn} onPress={() => setExplain(true)} accessibilityLabel="Explain response latency">
+              <Text style={styles.explainText}>Explain</Text>
+            </Pressable>
+          ) : undefined
+        }
+      >
         {data === null ? (
           <NotMeasured why="No decisions logged in this window." />
         ) : (
@@ -236,12 +299,14 @@ export default function Stats() {
         )}
       </Card>
 
+      {explain && data && <LatencyExplain data={data} onClose={() => setExplain(false)} />}
+
       <Card title="Simulated Appliance Activation Reduction" source={source}>
         {!data || !act ? (
           <NotMeasured why={data === undefined ? "Loading." : "Needs at least two logged decisions in this window."} />
         ) : (
           <>
-            <Text style={styles.hero}>{act.reduction_pct}%</Text>
+            <Text style={styles.hero}><AnimatedNumber value={act.reduction_pct} suffix="%" /></Text>
             <Text style={styles.caption}>
               Mean of {tracked.map((k) => APPLIANCE_LABELS[k]).join(", ")} over {dur(data.window.seconds)}, against an
               always-on baseline. Simulated: LEDs stand in for the appliances.
@@ -333,10 +398,19 @@ const styles = StyleSheet.create({
   segmentTextOn: { color: COLORS.ink },
 
   card: { backgroundColor: COLORS.card, borderRadius: 18, padding: 18, ...CARD_SHADOW },
-  cardTitle: { fontSize: 13, fontWeight: "700", color: COLORS.muted, marginBottom: 8 },
+  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  cardTitle: { fontSize: 13, fontWeight: "700", color: COLORS.muted },
   source: { fontSize: 11, color: COLORS.subtle, marginTop: 12 },
   caption: { fontSize: 12, color: COLORS.muted, lineHeight: 17, marginTop: 2 },
   notMeasured: { fontSize: 22, fontWeight: "800", color: COLORS.subtle },
+  explainBtn: { backgroundColor: COLORS.chip, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  explainText: { fontSize: 13, fontWeight: "600", color: COLORS.ink },
+  backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.35)", justifyContent: "center", padding: 16 },
+  sheet: { backgroundColor: COLORS.card, borderRadius: 20, padding: 20, maxHeight: "82%" },
+  sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
+  close: { fontSize: 16, fontWeight: "800", color: COLORS.muted },
+  whyRow: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: COLORS.hairline, gap: 4 },
+  whyHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   hero: { fontSize: 44, fontWeight: "800", color: COLORS.ink, letterSpacing: -1 },
 
   compare: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.hairline },
@@ -347,7 +421,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.hairline,
   },

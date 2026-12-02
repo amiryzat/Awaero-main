@@ -16,8 +16,8 @@ import { getJson, useSystem } from "@/lib/useSystem";
 // decision at zero. This screen only sends the label and shows progress.
 
 const GOOD = "#15803d";
-const BAD = "#b91c1c";
-const INK = "#0f172a";
+const BAD = "#e46a46";
+const INK = "#0a0a0a";
 const POSTURES = TRIAL_PATHS.slice(0, 4);
 const GESTURES = TRIAL_PATHS.slice(4);
 const dotFor = (id: string) => (isProfile(id) ? PROFILE_THEME[id].dot : INK);

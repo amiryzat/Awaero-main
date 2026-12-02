@@ -25,7 +25,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "ios:sim": "expo run:ios --configuration Release --no-bundler -d C2C1E3CF-DEA2-44DC-9979-F305F708E7CA",
-    "ios:phone": "cd ios && xcodebuild -workspace Awaero.xcworkspace -scheme Awaero -configuration Release -destination 'id=00008150-00021CC836F3C01C' -derivedDataPath build -allowProvisioningUpdates build && cd build/Build/Products/Release-iphoneos && xcrun devicectl device install app --device 00008150-00021CC836F3C01C Awaero.app",
+    "ios:phone": "cd ios && xcodebuild -workspace Awaero.xcworkspace -scheme Awaero -configuration Release -destination 'id=00008150-00021CC836F3C01C' -derivedDataPath build -allowProvisioningUpdates build && cd build/Build/Products/Release-iphoneos && xcrun devicectl device install app --device 00008150-00021CC836F3C01C Awaero.app && xcrun devicectl device process launch --device 00008150-00021CC836F3C01C --terminate-existing com.amiryzat.awaero",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"

@@ -7,7 +7,7 @@ import { cancel, useTrials } from "@/lib/trials";
 import { useSystem } from "@/lib/useSystem";
 
 const GOOD = "#15803d";
-const BAD = "#b91c1c";
+const BAD = "#e46a46";
 
 // The trial countdown, then its result, floating above the tab bar on EVERY tab.
 // That is the point: arm on Trials, switch to Live, still see the count.

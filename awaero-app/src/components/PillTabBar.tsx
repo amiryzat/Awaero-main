@@ -14,6 +14,7 @@ const ICONS: Record<string, IconName> = {
   live: "pulse",
   stats: "stats-chart",
   trials: "checkmark-done-circle",
+  capture: "camera",
   controls: "options",
 };
 
@@ -59,7 +60,7 @@ export default function PillTabBar({ state, navigateToTab, insets }: TabBarProps
                 accessibilityState={{ selected: focused }}
               >
                 <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-                  <Ionicons name={name} size={24} color={focused ? "#16a34a" : "#64748b"} />
+                  <Ionicons name={name} size={24} color={focused ? "#16a34a" : "#737373"} />
                 </View>
               </Pressable>
             );
