@@ -5,6 +5,7 @@ import type { Appliances, Metrics, Profile, Stat } from "../lib/types";
 import type { MetricsWindow } from "../lib/useSystem";
 import RubberSegment from "./RubberSegment";
 import AnimatedNumber from "./AnimatedNumber";
+import VerticalBars from "./VerticalBars";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
@@ -151,11 +152,11 @@ const ACC_PATHS = [
   { id: "T", label: "Transitional", accent: "var(--t)" },
   { id: "B", label: "Resting", accent: "var(--b)" },
   { id: "C", label: "Unoccupied", accent: "var(--c)" },
-  { id: "open_palm", label: "Open palm", accent: "var(--a)" },
-  { id: "peace", label: "Peace", accent: "var(--a)" },
-  { id: "point", label: "Point", accent: "var(--a)" },
-  { id: "rock", label: "Rock", accent: "var(--a)" },
-  { id: "fist", label: "Fist", accent: "var(--a)" },
+  { id: "open_palm", label: "Open palm", accent: "#e46a46" },
+  { id: "peace", label: "Peace", accent: "#b79af0" },
+  { id: "point", label: "Point", accent: "#5fc4b8" },
+  { id: "rock", label: "Rock", accent: "#f08fb0" },
+  { id: "fist", label: "Fist", accent: "#f2994a" },
 ] as const;
 
 type PathSumm = { n: number; correct: number; pct: number };
@@ -193,22 +194,13 @@ function AccuracyByPathCard() {
               overall · n={data.overall.n}
             </span>
           </div>
-          <div style={{ marginTop: 14 }}>
-            {ACC_PATHS.map((p) => {
-              const s = data.per_path[p.id];
-              if (!s || s.n === 0) {
-                return (
-                  <div key={p.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 12 }}>
-                    <span style={{ fontWeight: 600 }}>{p.label}</span>
-                    <span className="muted">Not yet measured</span>
-                  </div>
-                );
-              }
-              return (
-                <AnimatedBar key={p.id} label={p.label} pct={s.pct} suffix={`· ${s.correct}/${s.n} correct`} color={p.accent} />
-              );
+          <VerticalBars
+            bars={ACC_PATHS.map((p) => {
+              const sm = data.per_path[p.id];
+              const has = !!sm && sm.n > 0;
+              return { id: p.id, label: p.label, pct: has ? sm.pct : null, note: has ? `${sm.correct}/${sm.n}` : "none", color: p.accent };
             })}
-          </div>
+          />
         </>
       )}
     </section>

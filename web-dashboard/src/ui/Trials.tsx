@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import RubberSegment from "./RubberSegment";
 import type { SystemState } from "../lib/types";
 
 // Trials: the RO3 live-accuracy recorder. You declare the GROUND TRUTH (what the
@@ -11,7 +12,7 @@ import type { SystemState } from "../lib/types";
 // arms it (onArm) and reflects the pending state.
 
 export const TARGET = 10; // RO3: >=10 trials per response path
-const DELAYS = [3, 10, 15, 20] as const;
+const DELAY_OPTS = ["3", "10", "15", "20"] as const; // RubberSegment takes strings
 
 const POSTURES = [
   { id: "A", label: "Active", sub: "sitting", accent: "var(--a)" },
@@ -99,23 +100,20 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
       </section>
 
       {/* Capture delay: C needs ~20s to clear EMPTY_SECONDS; A/T a few seconds */}
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <span className="muted" style={{ fontSize: 13 }}>Capture delay</span>
-        {DELAYS.map((d) => (
-          <button
-            key={d}
-            onClick={() => setDelay(d)}
-            className="card"
-            style={{
-              padding: "4px 14px", fontWeight: 600, fontSize: 13, cursor: "pointer", font: "inherit",
-              borderLeft: delay === d ? "3px solid var(--green)" : "3px solid transparent",
-              color: delay === d ? "var(--green)" : "var(--slate)",
-            }}
-          >
-            {d}s
-          </button>
-        ))}
-        <span className="muted" style={{ fontSize: 12 }}>· use 20s for Unoccupied</span>
+      <div>
+        <div className="section-title">Capture delay</div>
+        <RubberSegment
+          options={DELAY_OPTS}
+          value={String(delay) as (typeof DELAY_OPTS)[number]}
+          onChange={(v) => setDelay(Number(v))}
+          label={(v) => `${v}s`}
+          thumbRadius={12}
+          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15, borderRadius: 12 }}
+          containerStyle={{ display: "flex", width: "100%", background: "#e9e9ec", borderRadius: 16, padding: 4 }}
+        />
+        <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
+          Use 20s for Unoccupied: the room needs time to read empty.
+        </p>
       </div>
 
       <div>
