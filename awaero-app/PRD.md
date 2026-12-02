@@ -1,5 +1,11 @@
 # PRD — app-monitor: FYP instrument + smart home app
 
+> Historical app-monitor specification. For Awaero as built, start with
+> [native context](CONTEXT.md), [native progress](PROGRESS.md), and the
+> [project handoff](../docs/CONTEXT.md). The original control endpoints and
+> trial timing flow below are design proposals.
+
+
 Single source of truth for building this app. Written 2026-11-13 against the
 real code in `~/fyp-prototype/`. Supersedes the earlier read-only draft:
 Dr. Zaaba has approved the app, so bidirectional control and the evaluation

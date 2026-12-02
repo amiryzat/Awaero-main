@@ -1,6 +1,7 @@
 # Context for Claude Code: awaero-app
 
-Read this first, then `PROGRESS.md`. Keep replies short and practical.
+Read this first, then [native progress](PROGRESS.md) and the
+[cross-project handoff](../docs/CONTEXT.md). Keep replies short and practical.
 
 ## What this app is
 **Awaero**, the phone app for the FYP (vision-based smart power management).
@@ -26,9 +27,10 @@ Everything comes from `state_server.py` over the local network, port 8000:
 No cloud, no account. `src/lib/state.ts` mirrors the server's JSON; the web
 dashboard's `src/lib/types.ts` is the same contract. Change all three together.
 
-`PRD.md` is the original spec (copied from app-monitor). It predates the
-5-appliance policy and the server-scored Trials recorder; where it disagrees
-with `state_server.py`, the Python wins.
+[The native PRD](PRD.md) preserves the original app-monitor proposal. Use the
+current code and progress notes for the as-built behavior. Native Trials has
+seven paths. The web dashboard and server also support Point and Rock. Native
+Controls is read-only. The recent viva dashboard work applies to the web app.
 
 ## How the owner works
 - Beginner with Expo and iOS. Explain plainly, one clear next step at a time.

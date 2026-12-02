@@ -28,8 +28,8 @@ native phone app and remains the authority on the shared data contracts.
 > borrowed or hostile WiFi that fails. This dashboard runs in the **Mac's own
 > browser** with zero networking involved, so the demo always has a face.
 >
-> Read `PRD.md` fully before writing code. Then `../docs/RESUME.md` for current
-> project state and `../docs/CONTEXT.md` for how the owner works.
+> For project state, start with the [handoff](../docs/CONTEXT.md). Sections 11
+> and 12 record the dashboard as built. Earlier sections preserve the original spec.
 >
 > Hard rules:
 > 1. **Every feature must trace to a project objective.** Section 1 lists the
@@ -313,7 +313,7 @@ appear. The camera feed correctly shows "offline" on replay.
 
 ## 7. Screens
 
-Four routes as built (Home, Live, Stats, Trials). The original intent was
+The dashboard has five screens (Home, Live, Stats, Trials, Capture). The original intent was
 phone-width first; the owner switched it to web-first (Section 11). It still
 collapses cleanly to phone width for the phone over the cable.
 
@@ -485,7 +485,6 @@ disagree, this section is the correction (the code wins).
    `state_server.py` carries more than the one static-serving edit that 6.2 allowed:
    it also hosts the trials endpoints. Results: 73 trials at 94.5% before the
    posture fixes, 77 trials at 89.6% raw after (98.0% once operator timing settled).
-   See `../docs/RESUME.md`.
 2. **Web-first layout, not phone-first (owner decision).** At 900px and wider: a
    fixed left sidebar (232px) with line icons and Sign out, content up to 1600px
    wide. Below 900px: the original topbar plus floating bottom tab bar, now a
@@ -503,8 +502,7 @@ disagree, this section is the correction (the code wins).
    rule (RO2), so the system font stack stays.
 4. **Stats additions.** Session timeline strip (one block per decision, width =
    dwell, reveals on load); Accuracy by response path (animated bars with n per
-   path, from `/trials`); a 2 column equal-height card grid; the number scramble on
-   the headline only; a latency "Explain" modal (portaled to body, blur only, no
+   path, from `/trials`); a 2 column equal-height card grid; a latency "Explain" modal (portaled to body, blur only, no
    tint); a rubber Session/Today/All selector.
 5. **Live.** The camera preview shows at the frame's native aspect (no 4:3 crop),
    capped at 480px.

@@ -1,6 +1,6 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-11-22
+Last updated: 2026-12-02
 
 ## Status: working end to end, live-tested on the iPhone 12 + Arduino
 
@@ -27,26 +27,10 @@ evaluated alternative.
 - **Mode selection**: a hand raised with knuckles above the person's face
   (eye/ear landmarks) enters ACTIVE. While ACTIVE, any gesture-shaped hand can
   gesture; 6 s with no gesture returns to PASSIVE.
-- **Gestures** (from `live_active.py`, with upright/consistency/hold/re-arm
-  gates): open palm = TV, peace = light, fist = all off. Each holds the
-  appliance it touched for 60 s (`OVERRIDE_SECONDS`) or until the profile
-  changes; the overlay shows `[MANUAL Ns]`.
-- **Actuation**: `FUSED_APP` maps the profile to (light, fan, tv, lamp, ac) on
-  pins 9/10/11/8/7 via `serial_actuator.py` (variadic). The LCD runs on the SAME
-  Arduino (`arduino/room_node.ino`, 0x27); `display_node.py` shares the actuator's
-  open port. Policy follows `FYP_Room_Activity_and_Appliance_Decision_Profiles.md`.
-
-| Profile | Meaning | light | fan | tv | lamp | ac |
-|---|---|---|---|---|---|---|
-| T | transitional (standing / walking) | ON | ON | hold | off | hold |
-| A | active (sitting) | ON | ON | off | ON | ON |
-| B | resting (lying) | off | ON | off | off | ON |
-| C | unoccupied | off | off | off | off | off |
-
-Revised 2026-11-16 to the supervisor's profiles doc. Two deliberate reversals from
-the first prototype (pinned by selftest): sitting no longer turns the TV on, and
-standing no longer turns the fan off. "hold" = the doc's "No change" (`resolve_hold`
-keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor).
+- **Gestures and actuation:** see [current appliance policy](CONTEXT.md#current-decision-policy)
+  for all five gestures, sticky overrides and automatic states. `serial_actuator.py`
+  sends the five values in light, fan, TV, lamp, AC order. `display_node.py`
+  shares the actuator port for the LCD.
 
 ## VLM configurations
 | | Qwen (`python live_system.py qwen`) | **Moondream (default)** |
@@ -74,7 +58,7 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
   I2C on separate pins was the fix.
 - Stepper fan (PARKED, too slow): 28BYJ-48 + ULN2003 on pins 2-5, spins when the
   fan value is on. Being replaced by a fast DC motor + IRF520 MOSFET module.
-- Firmware: `arduino/room_node.ino`. Accepts `"l,f,t,d,a\n"` for the LEDs (variable
+- Firmware: `arduino/room_node/room_node.ino`. Accepts `"l,f,t,d,a\n"` for the LEDs (variable
   count; an old `"a,b,c"` still works) and `"top|bottom\n"` for the LCD, at 9600
   baud. The TV value (index 2) also drives the OLED. Probes 0x27 at boot and skips
   LCD calls if none answers. RAM: 1018 bytes globals, 1030 free. Full pin map
@@ -93,12 +77,12 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
 - `live_active.py` - gesture engine.
 - `classify_passive.py` - Qwen prompts, `ask`/`parse_*`, offline evaluator.
 - `camera.py` - pinned index; `python camera.py probe` saves one frame per index.
-- `serial_actuator.py`, `arduino/power_leds` - actuation.
+- `serial_actuator.py`, `arduino/room_node/room_node.ino` - actuation.
 - `blender/room_model.py` - 3D room model.
 - `state_server.py` - stdlib bridge: JSON API (`/state`, `/history`, `/metrics`,
   `/frame.jpg`), the Trials endpoints (`/trials`, writes `trials.csv`), and it
   serves the built dashboard at `/`. `python state_server.py --selftest`.
-- `web-dashboard/` - React + Vite "Awaero" (Home, Live, Stats, Trials). Spec and
+- `web-dashboard/` - React + Vite "Awaero" (Home, Live, Stats, Trials, Capture). Spec and
   as-built departures: `web-dashboard/PRD.md`. Style source: `DESIGN.md`.
   Build with `npm run build`; the server serves `dist/`, never the dev server.
 - `archive/` - logs and frames of every test run (evidence for Chapter 4).
@@ -111,7 +95,7 @@ current system before quoting any of this.
 
 Time from the first VLM read that shows the new posture to the profile commit,
 plus decide + actuate time at the commit. Log timestamps have 1 s resolution, so
-each figure is +/- 1 s. 45 transitions, one run.
+each figure is +/- 1 s. 45 transitions from the mixed log.
 
 | Transition | n | Median (s) | Max (s) | Decide + actuate (ms) |
 |---|---|---|---|---|
@@ -135,6 +119,11 @@ each figure is +/- 1 s. 45 transitions, one run.
   about 10 transitions per type). Not done.
 
 ## Known limitations (be ready for Q&A)
+
+- The live loop can change the desk lamp without switching profile. It logs
+  passive profile transitions, so the dashboard and activation calculation can
+  miss lamp-only changes. Resolve this or measure those changes independently
+  before reporting final activation reduction.
 - **2D pose cannot read posture here.** Leaning over a desk compresses the torso
   exactly like lying feet-to-camera; sitting and standing body-extent ratios
   overlap. Posture is the VLM's job for this reason.
@@ -180,6 +169,17 @@ library 1.4.7, Adafruit Unified Sensor.
   ("Amvx") excluded.
 
 ## Session log
+
+Entries record what was true at the time. See [Context](CONTEXT.md) for the
+current policy and [Checklist](CHECKLIST.md) for open work.
+
+- **2026-12-02**: Viva dashboard finished and pushed in `bd16b8d`. Stats owns
+  response-path accuracy, Trials retains recording progress and recent results,
+  and the activation bars and Live edge card use neutral colours. Demo entry
+  is one click. Fullscreen uses the browser controls. The served build passed
+  Chrome checks on all five screens at desktop and phone widths, including
+  stale data and simulated server recovery. See the
+  [web PRD](../web-dashboard/PRD.md#12-viva-dashboard-update-2026-12-02).
 - **2026-11-22**: First full camera->VLM->LED live run with all 5 appliances
   (previously the policy was only driven directly). Launched tracked (Moondream),
   dashboard + launchd server up, analysed from `live_log.csv` on exit. Validated:
@@ -205,7 +205,7 @@ library 1.4.7, Adafruit Unified Sensor.
   Commits f50dfe9, 8ab027d. Full handoff: `awaero-app/PROGRESS.md`.
 - **2026-11-16**: Hardware day - 3 appliances -> 5. Wired light/fan/tv/desk-lamp/
   aircond LEDs (pins 9/10/11/8/7), each tested lit; built a shared blue (-) ground
-  rail + red (+) 5V rail. Moved the LCD onto the SAME Arduino (`arduino/room_node.ino`,
+  rail + red (+) 5V rail. Moved the LCD onto the SAME Arduino (`arduino/room_node/room_node.ino`,
   0x27) - the old "random symbols" was an uninitialised screen (firmware hung probing
   a missing LCD; now it probes 0x27 and skips LCD calls when absent). Rewrote
   `FUSED_APP` to the supervisor's profiles doc (TV off when sitting, fan held when
@@ -223,8 +223,7 @@ library 1.4.7, Adafruit Unified Sensor.
   consistency + mobile overflow fix. Hybrid restyle to `DESIGN.md` (monochrome
   chrome, profile/status colours kept, borderless soft-shadow cards). No new
   runtime dependencies (BoardUI, React Bits and a 21st.dev chart were rebuilt by
-  hand). Open: per-path accuracy is on both Stats and Trials. See `docs/RESUME.md`
-  and `web-dashboard/PRD.md` Section 11.
+  hand). Open: per-path accuracy is on both Stats and Trials. See `web-dashboard/PRD.md` Section 11.
 - **2026-11-15**: app-monitor + networking day. Fixed state_server.py
   midnight log-parsing bug (a run crossing 00:00 split into two sessions,
   Stats showed a 110 s window at 0%); `parse_log` now rolls the day without
@@ -236,7 +235,7 @@ library 1.4.7, Adafruit Unified Sensor.
   wireless as a DEAD END on the borrowed WiFi (two APs share one SSID and
   isolate clients; not our router, not a code bug); cable stays for now.
   Decided the backup = one LOCAL web app served at `/` (login + dashboard),
-  no cloud/Vercel. See `docs/RESUME.md`.
+  no cloud/Vercel.
 - **2026-11-14**: First full live testing day. Fixed in order: router stuck in
   ACTIVE on typing hands; pose only ran in passive; silent webcam fallback and
   unreliable camera ordering (now pinned); lying misreads at the desk (hip
@@ -276,21 +275,8 @@ library 1.4.7, Adafruit Unified Sensor.
 - **2026-11-10**: Arduino LED actuation built and wired (`HANDOFF.md`).
 
 ## Next
-- **DONE (2026-11-22): the full camera->VLM->LED live run with 5 appliances.**
-  Exclusive cooling, sticky gesture toggle and the revised policy all validated
-  through the camera pipeline (see the session log). Nothing left to drive-test.
-- **Build the cardboard model house** - materials have arrived. Mount the 5 LEDs
-  as labelled appliances on extended jumper wires, LCD + OLED visible; all 5V/USB.
-- Wire the DHT22 (pin 6) for temperature-based AC.
-- Fast DC motor swap for the physical fan (DC motor + fan blade + IRF520 module).
-- The three live-run fixes are DONE + validated. RO3 postures AND gestures now have
-  >=10 trials each (A 11, T 12, B 10, C 10, open_palm 12, peace 12, fist 10).
-- End-to-end response time per transition: table DONE (see "Response time per
-  transition"), measured from the first correct VLM read. Optional: a timed
-  human-to-LED run for the true wall-clock figure.
-- Known limitations to document (not bugs): ~20 s to confirm unoccupied is deliberate
-  `EMPTY_SECONDS` hysteresis; a person bent over the desk can read as A (sitting) then
-  self-correct to T - the standing-vs-sitting-when-bent case is genuinely ambiguous.
-- For the viva: one network we control (hotspot/pocket router), both devices on it.
-- Writing: Chapter 3 (fusion), Chapter 4 (94.5% before vs 98% settled after + the
-  A/B->100% story, with the T-lag tradeoff), Chapter 5.
+
+Use the [current checklist](CHECKLIST.md). The main gaps are a clean
+evaluation on the five-appliance version, physical demo work, and thesis
+alignment. The timing table above is provisional. A true human-action-to-LED
+run and the final Simulated Appliance Activation Reduction remain open.

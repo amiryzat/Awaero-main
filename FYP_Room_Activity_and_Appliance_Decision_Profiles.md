@@ -1,5 +1,9 @@
 # FYP: Context-Aware Room-Level Smart Power Management
 
+> This document records the proposed policy. The
+> [project handoff](docs/CONTEXT.md#current-decision-policy) lists the implemented
+> automatic states and gesture overrides.
+
 ## 1. Purpose
 
 This document consolidates the proposed room-use scenarios, activity profiles, appliance decisions, transition handling, and system-design recommendations for the FYP:

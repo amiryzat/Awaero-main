@@ -1,7 +1,7 @@
 # Progress: awaero-app
 
-Read with `CONTEXT.md`. Last updated: 2026-11-16.
-Newest cross-project state: `../docs/RESUME.md`.
+Read with [native context](CONTEXT.md) and the [project handoff](../docs/CONTEXT.md).
+The installation and simulator checks below are historical.
 
 ## Status
 Built and installed on the iPhone 17 as **Awaero**, next to the old
@@ -51,8 +51,8 @@ allowed by the app (`NSAllowsLocalNetworking`); nothing leaves the LAN.
 
 On the Mac: `source venv/bin/activate && python state_server.py`.
 Settings in the app has a "Wireless check" that says whether the USB cable is
-carrying the link. On a network that isolates clients the cable is required
-(see `../docs/RESUME.md`); for the viva use one network we control.
+carrying the link. On a network that isolates clients the cable is required;
+for the viva use one network we control.
 
 ## Safety rules built into Trials
 - Recording is blocked while the system is offline and on replay data. A trial
@@ -85,6 +85,8 @@ Navigate the simulator without tapping: `xcrun simctl openurl <udid> awaero:///t
   `live_system.py` is running.
 
 ## Not built
+- Native Trials and Stats still list the original seven paths. Point and Rock
+  recording and per-path reporting are available on the web dashboard.
 - Controls is read-only. Manual override (`override.json`) is not wired in
   `live_system.py` or the server.
 - No session runner or CSV export for trials (PRD 7.4 extras).

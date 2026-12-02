@@ -2,7 +2,7 @@
 
 > **STATUS: COMPLETE (historical).** All 5 steps below are done. Hardware
 > actuation is wired and working. For the current project state, the live-mode
-> design, tunables, and known limitations, see **`PROGRESS.md`** — that is the
+> design, tunables, and known limitations, see [Context](CONTEXT.md) and [Progress](PROGRESS.md) — that is the
 > live tracker. This file is kept only as the original hardware setup record.
 > Note: it still says 220 Ω / breadboard GND rail; the build actually used the
 > kit's 1 kΩ resistors with LED cathodes straight to the Arduino GND pins.

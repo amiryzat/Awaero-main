@@ -87,11 +87,12 @@ model: the raw description, the parsed activity, correct/wrong, and latency - so
 any number in the findings can be traced to a frame and a description.
 
 ## Relationship to the live A/B (don't conflate them)
-This offline test answers **scene understanding** only. Real-world **latency and
-trial accuracy under load** are measured separately by two live runs
-(`live_system.py` on Moondream, then `live_system.py qwen`), one at a time, with
-each trial tagged by engine. Offline latency here is a lower bound (no contention,
-warm model) and must be reported as such, not as the deployed latency.
+This offline test answers scene understanding only. A live A/B is still
+pending. It needs two runs, one with `live_system.py` and one with
+`live_system.py qwen`, with the engine recorded alongside each trial. The
+current trial schema does not have an engine field. The live Qwen path also
+uses a different prompt and lacks the desk cue, so document both configurations.
+Report offline and live timings separately.
 
 ## How to run
 ```bash

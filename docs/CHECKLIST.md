@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
+Last updated: 2026-12-02. Start with [Context](CONTEXT.md).
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -10,7 +10,8 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
       data-integrity check, findings + per-frame CSV. Method: `docs/EVAL_two_models.md`
 - [x] Web **Capture tab**: capture labelled frames from the phone off the mounted
       camera (clean `live_raw.jpg`), review thumbnails + delete to fix labels
-- [ ] Capture >=10 frames/activity, run the A/B, record the result in Chapter 4
+- [x] Capture 10 frames per activity and run the [offline A/B](EVAL_two_models.md).
+- [ ] Incorporate the offline A/B result and its limitations into Chapter 4.
 - [x] Wire the activity->appliance logic (2026-11-19): scene_activity drives the
       live label; desk lamp on only when at the desk (at_desk scene cue)
 - [x] Gestures (2026-11-19): point = desk lamp, rock = AC. AC/fan mutual
@@ -42,15 +43,11 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
 - [x] **Five appliance LEDs** (2026-11-16; recoloured 2026-11-30: light white,
       fan yellow, tv red, desk lamp green, aircond blue) - pin 9 light, 10 fan,
       11 tv, 8 desk lamp, 7 aircond; `FUSED_APP` maps T/A/B/C to 5-tuples. Firmware is
-      `arduino/room_node.ino` (variadic CSV), uploaded. Holes in `docs/WIRING.md`
-- [x] **Revised decision policy** (2026-11-16) from
-      `FYP_Room_Activity_and_Appliance_Decision_Profiles.md`: sitting no longer
-      turns the TV on, standing no longer turns the fan off (both pinned by
-      selftest). "No change" rows use a HOLD sentinel (`resolve_hold`); T holds
-      TV + AC. AC is an ASSUMED policy (no temp sensor), stated as such
-- [x] **Gesture override** - per appliance (peace = light, open palm = TV, fist =
-      all), held 60 s or until the room context changes, then automation resumes.
-      Overlay shows `[MANUAL Ns]`
+      `arduino/room_node/room_node.ino` (variadic CSV), uploaded. Holes in `docs/WIRING.md`
+- [x] **Current appliance policy:** desk context gates the desk lamp. AC is
+      gesture-controlled and forces the fan off. See [Context](CONTEXT.md#current-decision-policy).
+- [x] **Gesture override:** peace, palm, point and rock toggle their appliances.
+      Fist sets all five off. Overrides survive profile changes and reset on vacancy.
 - [x] Decision logging (`live_log.csv`): profile changes, gestures, activations,
       and one row per VLM inference (latency stats not double-counted)
 - [x] Annotated snapshot per decision (`snapshots/`), on-screen `HAND:` gate
@@ -76,10 +73,10 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
 - [x] Model study written up: `docs/EVAL_passive_vlm.md` Runs 0-13
 
 ### Hardware / demo assets
-- [x] Arduino UNO, 5 LEDs + LCD + stepper on `arduino/room_node.ino`, `serial_actuator.py` (variadic). `power_leds`/`display_node` sketches kept as history
+- [x] Arduino UNO, 5 LEDs + LCD + stepper on `arduino/room_node/room_node.ino`, `serial_actuator.py` (variadic). `power_leds`/`display_node` sketches kept as history
 - [x] **LCD on ONE Arduino with the LEDs (2026-11-16):** the 16x2 I2C LCD (0x27,
       GND->blue rail, VCC->red rail, SDA->A4, SCL->A5) runs on the SAME Uno as the
-      5 LEDs via `arduino/room_node.ino` - no second board. Shows two lines sent
+      5 LEDs via `arduino/room_node/room_node.ino` - no second board. Shows two lines sent
       by the Mac, NO SIGNAL after 10 s silence. `display_node.py` shares the
       actuator's open port (`LcdDisplay(ser=act.ser)`) and renders 5 appliances
       ("L+ F+ T- D+ A+") to fit 16 columns
@@ -145,11 +142,19 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
 - [x] Phone camera feed fixed: `state_server.py` sent `no-store` on the frame, which
       React Native refuses; frames are `no-cache` now
 - [ ] Record a trial from the phone on real hardware (only simulator-tested so far)
-- [ ] Decide which tab owns per-path accuracy (it shows on both Stats and Trials)
+- [x] **Web viva checks (2026-12-02):** one-click entry, no app fullscreen
+      button, neutral activation bars and Live edge card, clean stale-data
+      load, and desktop and phone Chrome checks for all five screens.
+      Stats owns per-path accuracy. Trials keeps recording counts and recent
+      outcomes. See [web PRD](../web-dashboard/PRD.md#12-viva-dashboard-update-2026-12-02).
+- [ ] Rehearse the latest web build with the live camera and verify a trial write
+      using an isolated evidence file.
 - [ ] Manual override (Controls -> `override.json` -> system), PRD Phase 6-7.
       Controls tab is still read-only
 
-### Fixes from the 2026-11-15 live run - ALL DONE + VALIDATED (2026-11-15 late)
+### Historical fixes from the 2026-11-15 live run
+
+These describe that run. Current gesture behavior is listed above.
 - [x] **1. Posture debounce.** Root cause was subtler: the 4 s vote window smooths
       POSE frames, but one VLM read floods it in ~1 s so it never damped the VLM.
       Fix debounces the VLM READ SEQUENCE (`debounce_vlm`, `POSTURE_DEBOUNCE_N=2`).
@@ -166,13 +171,12 @@ Last updated: 2026-11-22. Newest live-state pointer: `docs/RESUME.md`.
       raised. Known limitations, document for Q&A, no fix needed
 
 ### Evaluation (RO3)
-- [x] **>=10 trials per response path - DONE twice.** BEFORE (73, 94.5%):
-      `archive/trials_before_debounce_2026-11-15.csv`. AFTER the fixes (77, 89.6% raw;
-      98.0% once timing settled): `trials.csv`. Per-path after: A 11/11, B 10/10 (both
-      100%), C 9/10, T 9/12 (misses front-loaded while learning the debounce lag)
-- [x] **Gesture accuracy - DONE (>=10 each).** open_palm 12/12 (100%), peace 9/12,
-      fist 9/10 - in `trials.csv`. Early peace/fist misses were gesture-registration
-      while learning, not the posture path
+- [x] **Historical baseline:** the original seven paths each have at least ten
+      trials. The current saved file has 70/78 correct (89.7%).
+      The earlier after-fix report cited 69/77 (89.6%) and 50/51 (98.0%) for a
+      selected subset after operator timing settled.
+- [ ] Collect a clean run on the current version. Include Point and Rock, which
+      have no rows in the existing dataset. The web recorder supports all nine paths.
 - [~] End-to-end response time per transition (camera -> LED): each trial row now
       carries `vlm_latency_s` (detection) + `decide_latency_ms` + `actuate_latency_ms`;
       decide ~24 ms p50, actuate ~0.1 ms, VLM ~1.4-1.9 s. Still need the
