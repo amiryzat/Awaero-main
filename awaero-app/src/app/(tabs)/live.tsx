@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, APPLIANCE_LABELS, decisionLabel } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -74,6 +75,7 @@ export default function Live() {
   const show = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "-" : String(v));
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -145,6 +147,7 @@ export default function Live() {
         </View>
       )}
     </ScrollView>
+    </Reveal>
   );
 }
 

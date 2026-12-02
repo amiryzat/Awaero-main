@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
@@ -95,6 +96,7 @@ export default function Capture() {
   const total = info ? Object.values(info.counts).reduce((a, b) => a + b, 0) : 0;
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -194,6 +196,7 @@ export default function Capture() {
         </View>
       )}
     </ScrollView>
+    </Reveal>
   );
 }
 

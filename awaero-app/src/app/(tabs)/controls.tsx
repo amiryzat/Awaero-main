@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -22,6 +23,7 @@ export default function Controls() {
   const { state, current: cur } = useSystem();
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -43,6 +45,7 @@ export default function Controls() {
         ))}
       </View>
     </ScrollView>
+    </Reveal>
   );
 }
 

@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, decisionLabel, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -32,6 +33,7 @@ export default function Home() {
   const theme = themeFor(cur);
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -112,6 +114,7 @@ export default function Home() {
         ))}
       </View>
     </ScrollView>
+    </Reveal>
   );
 }
 

@@ -3,6 +3,8 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedNumber from "@/components/AnimatedNumber";
+import VerticalBars from "@/components/VerticalBars";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import {
   APPLIANCE_KEYS,
@@ -29,6 +31,13 @@ const WINDOWS = [
   ["all", "All"],
 ] as const;
 type Win = (typeof WINDOWS)[number][0];
+
+const SHORT: Record<string, string> = { A: "Active", T: "Transit.", B: "Resting", C: "Empty", open_palm: "Palm" };
+
+// One soft hue per gesture, in the same pastel family as the four profile colours.
+const GESTURE_COLOR: Record<string, string> = {
+  open_palm: "#e46a46", peace: "#b79af0", point: "#5fc4b8", rock: "#f08fb0", fist: "#f2994a",
+};
 
 const PROFILE_ORDER: Profile[] = ["T", "A", "B", "C"];
 const INK = COLORS.ink;
@@ -194,6 +203,7 @@ export default function Stats() {
   const hasOther = data?.timeline.some((t) => t.mode !== "PASSIVE" && t.seconds > 0);
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -236,21 +246,18 @@ export default function Stats() {
               Trial accuracy (n={acc.overall.n}): {acc.overall.correct} of {acc.overall.n} live trials correct. The
               operator declares the true state and the server scores its own decision.
             </Text>
-            {TRIAL_PATHS.map((p) => {
-              const sm = acc.per_path[p.id];
-              const color = isProfile(p.id) ? PROFILE_THEME[p.id].dot : INK;
-              return (
-                <View key={p.id} style={styles.distRow}>
-                  <View style={[styles.swatch, { backgroundColor: color }]} />
-                  <Text style={styles.distLabel}>{p.label}</Text>
-                  <View style={styles.distTrack}>
-                    {sm && <View style={[styles.distFill, { width: `${sm.pct}%`, backgroundColor: color }]} />}
-                  </View>
-                  <Text style={styles.distValue}>{sm ? `${sm.pct}%` : "-"}</Text>
-                  <Text style={styles.distTime}>{sm ? `${sm.correct}/${sm.n}` : "none"}</Text>
-                </View>
-              );
-            })}
+            <VerticalBars
+              bars={TRIAL_PATHS.map((p) => {
+                const sm = acc.per_path[p.id];
+                return {
+                  id: p.id,
+                  label: SHORT[p.id] ?? p.label,
+                  pct: sm ? sm.pct : null,
+                  note: sm ? `${sm.correct}/${sm.n}` : "none",
+                  color: isProfile(p.id) ? PROFILE_THEME[p.id].dot : (GESTURE_COLOR[p.id] ?? INK),
+                };
+              })}
+            />
           </>
         ) : (
           <NotMeasured why="Needs labelled trials. Record them on the Trials tab. The decision log has no ground truth." />
@@ -383,6 +390,7 @@ export default function Stats() {
         )}
       </Card>
     </ScrollView>
+    </Reveal>
   );
 }
 

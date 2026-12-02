@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { isProfile, TRIAL_PATHS, TRIAL_TARGET, trialLabel, type Summ, type TrialsReport } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -122,6 +123,7 @@ export default function Trials() {
   };
 
   return (
+    <Reveal>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
@@ -237,6 +239,7 @@ export default function Trials() {
         </>
       )}
     </ScrollView>
+    </Reveal>
   );
 }
 
