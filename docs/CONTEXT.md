@@ -125,6 +125,10 @@ evaluated alternative in Chapter 4.
 - RO3 still open: end-to-end camera->LED response time per transition, and the
   final Simulated Appliance Activation Reduction figure. (Mandated term; "energy saving performance" and
   "Simulated Energy Reduction" are banned.)
+- **RO3 statistics gap list (2026-12-03):** Point and Rock have 0 trials (need >=10 each);
+  controlled repeated activation-reduction run; presence and gesture false-trigger rates;
+  before/after significance and LED flip rate (computable now). Full list in `CHECKLIST.md`
+  under Evaluation (RO3).
 - ~~One full camera->VLM->LED live run with the 5 appliances~~ **DONE 2026-11-22**
   (validated end to end; see Current state).
 - Fast DC motor swap for the physical fan; optional DHT11 for real AC temperature.

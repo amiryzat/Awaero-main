@@ -173,12 +173,50 @@ Last updated: 2026-11-22.
 - [x] **Gesture accuracy - DONE (>=10 each).** open_palm 12/12 (100%), peace 9/12,
       fist 9/10 - in `trials.csv`. Early peace/fist misses were gesture-registration
       while learning, not the posture path
+- [ ] **Point and Rock trials - NOT DONE (0 rows).** The 9-path protocol needs at least
+      10 trials each. Both gestures exist and are in the Trials tab, but `trials.csv` has
+      no point or rock rows, so the gesture result above covers only 3 of 5 gestures
 - [~] End-to-end response time per transition (camera -> LED): each trial row now
       carries `vlm_latency_s` (detection) + `decide_latency_ms` + `actuate_latency_ms`;
       decide ~24 ms p50, actuate ~0.1 ms, VLM ~1.4-1.9 s. Still need the
       per-transition camera->LED wall-clock table
 - [ ] Report Simulated Appliance Activation Reduction (exact mandated term) - the
       dashboard shows it live (15.6% last window); pull the final number for Ch 4
+
+#### Required by thesis 3.2.5 (added 2026-12-03)
+- [x] Accuracy: >=10 trials on each of the 7 evaluated responses (78 trials, 89.7%).
+      Re-run planned after the gesture work, so `trials.csv` will be replaced; rerun
+      `python stats_report.py` to refresh the numbers
+- [~] Latency mean and SD per mode: `python stats_report.py` prints it (passive
+      trigger-to-hardware 1429.6 ms SD 169.2, n=14, active 47.7 ms SD 28.6, n=28, from the current
+      `trials.csv`). Only 14 passive trials logged the VLM time, so the new trial run will raise n
+- [ ] Scripted test session for the activation reduction: `docs/SCENARIO.md`
+      (10 minute script, fixed-on baseline, scored with `stats_report.py scenario`)
+
+#### Optional extras, NOT required by thesis 3.2.5 (added 2026-12-03, from a review of all the CSVs)
+Needs new data:
+- [ ] **Controlled, repeated activation-reduction run.** The current 45.2% (`live_log.csv`,
+      6,330 s) comes from test sessions, not a typical day. Script one scenario, run it 3 or
+      more times, report mean and spread, and state the scenario and the always-on baseline
+- [ ] **Presence error rates.** False-occupied and missed-empty rates. Only 10 C trials exist,
+      and the "41 empty frames, no phantom" result is in the docs but not logged as a statistic
+- [ ] **Gesture false-trigger rate.** Count gestures firing by accident during normal passive use
+- [ ] **Leave-to-unoccupied time sample.** "10-18 s" is a note, not a table with n
+- [ ] **Generalisation limit.** One person, one room, one camera position; no low-light,
+      multi-person or second-subject runs. State this as a limitation in Ch 4/5
+- [ ] **Real energy.** No power measurement and no temperature sensor. Never claim Wh saved.
+      AC stays an assumed policy; if watts are shown, use nominal ratings labelled as an assumption
+
+Computable now from existing data, not computed yet:
+- [ ] Before vs after the posture fixes: 94.5% (n=73) vs 89.6% (n=77), Fisher exact test
+- [ ] LED flip rate (switches per hour and per event) from `live_log.csv`, to back the
+      "pose guessing made the LEDs switch twice per event" claim
+- [ ] VLM latency over all 1,635 live log rows (1.91 s mean, 2.9 s p95); trials carry only 14 values
+- [ ] Full 9-path confusion matrix (complete only after the Point and Rock trials)
+
+Already computed (2026-12-03, `trials.csv` n=78): overall 89.7% (Wilson 95% CI 81.0 to 94.7);
+postures 90.9%, macro-F1 91.6%; gestures 88.2%; Moondream 97.5% vs Qwen 92.5% on 40 frames,
+McNemar p about 0.63 (not significant), Moondream about 7x faster.
 
 ### Demo build
 - [ ] Physical cardboard model house with the LEDs as labelled appliances

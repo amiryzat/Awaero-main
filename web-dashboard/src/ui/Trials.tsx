@@ -18,16 +18,20 @@ const POSTURES = [
   { id: "A", label: "Active", sub: "sitting", accent: "var(--a)" },
   { id: "T", label: "Transitional", sub: "standing", accent: "var(--t)" },
   { id: "B", label: "Resting", sub: "lying", accent: "var(--b)" },
-  { id: "C", label: "Unoccupied", sub: "leave frame", accent: "var(--c)" },
+  { id: "C", label: "Unoccupied", sub: "out of frame", accent: "var(--c)" },
 ] as const;
 
 const GESTURES = [
-  { id: "open_palm", label: "Open palm", sub: "TV" },
-  { id: "peace", label: "Peace", sub: "lights" },
-  { id: "point", label: "Point", sub: "desk lamp" },
-  { id: "rock", label: "Rock", sub: "AC" },
-  { id: "fist", label: "Fist", sub: "all off" },
+  { id: "open_palm", label: "Open palm", sub: "TV", accent: "#e46a46" },
+  { id: "peace", label: "Peace", sub: "lights", accent: "#b79af0" },
+  { id: "point", label: "Point", sub: "desk lamp", accent: "#5fc4b8" },
+  { id: "rock", label: "Rock", sub: "AC", accent: "#f08fb0" },
+  { id: "fist", label: "Fist", sub: "all off", accent: "#f2994a" },
 ] as const;
+
+const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const Check = () => (<svg {...icon} aria-label="correct"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
+const Cross = () => (<svg {...icon} aria-label="missed"><path d="M6 6l12 12M18 6L6 18" /></svg>);
 
 export const LABELS: Record<string, string> = {
   A: "Active", T: "Transitional", B: "Resting", C: "Unoccupied",
@@ -84,7 +88,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
       </div>
 
       {/* Live now: what the system reads this instant */}
-      <section className="card" style={{ textAlign: "center" }}>
+      <section className="card" style={{ textAlign: "center", padding: 24 }}>
         <div className="muted" style={{ fontSize: 13 }}>System reads now</div>
         <div style={{ fontSize: 32, fontWeight: 800, marginTop: 2, color: online ? "var(--navy)" : "var(--slate)" }}>
           {liveProfile ? (LABELS[liveProfile] ?? liveProfile) : online ? "..." : "offline"}
@@ -94,8 +98,8 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
             online && cur ? `${cur.mode} mode` : "Start live_system.py to record trials."}
         </div>
         <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>
-          Tap what it <b>should</b> be, then move into that state before the countdown ends.
-          The trial is scored at zero, not when you tap. You can switch to the Live tab while it counts.
+          Tap what it should be, then move into that state before the countdown ends.
+          The trial is scored at zero, not when you tap. You can switch tabs while it counts.
         </p>
       </section>
 
@@ -118,7 +122,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 
       <div>
         <div className="section-title">Record a posture trial</div>
-        <div className="grid-4">
+        <div className="grid-4" style={{ gap: 12 }}>
           {POSTURES.map((p) => (
             <RecordButton key={p.id} id={p.id} label={p.label} sub={p.sub} accent={p.accent}
               count={report ? report.per_path[p.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
@@ -128,9 +132,9 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 
       <div>
         <div className="section-title">Record a gesture trial</div>
-        <div className="grid-4">
+        <div className="grid-4" style={{ gap: 12 }}>
           {GESTURES.map((g) => (
-            <RecordButton key={g.id} id={g.id} label={g.label} sub={g.sub} accent="var(--a)"
+            <RecordButton key={g.id} id={g.id} label={g.label} sub={g.sub} accent={g.accent}
               count={report ? report.per_path[g.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
           ))}
         </div>
@@ -140,7 +144,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
         <div>
           <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>Recent</span>
-            <button className="pill" style={{ padding: "6px 14px", fontSize: 13 }} onClick={undo} disabled={busy}>
+            <button className="pill" style={{ padding: "4px 12px", fontSize: 13 }} onClick={undo} disabled={busy}>
               Undo last
             </button>
           </div>
@@ -150,14 +154,14 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
               return (
                 <div key={i} style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center",
-                  padding: "11px 16px", borderTop: i === 0 ? "none" : "1px solid #eef1f4",
+                  padding: "12px 16px", borderTop: i === 0 ? "none" : "1px solid var(--hairline)",
                 }}>
                   <span style={{ fontWeight: 600, fontSize: 14 }}>
                     {LABELS[r.expected] ?? r.expected}
                     <span className="muted" style={{ fontWeight: 400 }}> → {LABELS[r.got] ?? (r.got || "-")}</span>
                   </span>
-                  <span style={{ color: ok ? "var(--green)" : "var(--red)", fontWeight: 700, fontSize: 14 }}>
-                    {ok ? "✓" : "✗"}
+                  <span style={{ color: ok ? "var(--green)" : "var(--red)", display: "inline-flex" }}>
+                    {ok ? <Check /> : <Cross />}
                   </span>
                 </div>
               );
@@ -173,24 +177,39 @@ function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
   id: string; label: string; sub: string; accent: string; count: number | null;
   disabled: boolean; onClick: (id: string) => void;
 }) {
-  const done = count !== null && count >= TARGET;
+  const n = count ?? 0;
+  const done = n >= TARGET;
   return (
     <button
       className="card"
       onClick={() => onClick(id)}
       disabled={disabled}
       style={{
-        padding: 14, textAlign: "left", cursor: disabled ? "not-allowed" : "pointer",
+        padding: 16, textAlign: "left", cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1, font: "inherit",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ width: 10, height: 10, borderRadius: "50%", background: accent, display: "inline-block", flexShrink: 0 }} />
-        <span style={{ fontWeight: 700, color: "var(--navy)" }}>{label}</span>
-      </div>
+      <div style={{ fontWeight: 700, color: "var(--navy)" }}>{label}</div>
       <div className="muted" style={{ fontSize: 12 }}>{sub}</div>
-      <div style={{ fontSize: 12, marginTop: 8, fontWeight: 600, color: done ? "var(--green)" : "var(--slate)" }}>
-        {count === null ? "Not yet measured" : done ? `✓ ${count}` : `${count}/${TARGET}`}
+      {/* The signature: ten ticks, one per trial RO3 asks for, filling in the path's colour. */}
+      <div style={{ display: "flex", gap: 3, marginTop: 12 }} aria-hidden>
+        {Array.from({ length: TARGET }, (_, k) => (
+          <span
+            key={k}
+            style={{
+              flex: 1, height: 12, borderRadius: 2,
+              background: k < n ? accent : "var(--hairline)",
+              transition: "background-color 200ms var(--ease-out)",
+            }}
+          />
+        ))}
+      </div>
+      <div style={{
+        display: "flex", alignItems: "center", gap: 4, marginTop: 8, fontSize: 12, fontWeight: 600,
+        color: done ? "var(--green)" : "var(--slate)",
+      }}>
+        {done && <Check />}
+        {count === null ? "-" : `${n}/${TARGET}`}
       </div>
     </button>
   );
