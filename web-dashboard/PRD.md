@@ -517,10 +517,35 @@ disagree, this section is the correction (the code wins).
    the Awaero logo on the Login screen and the web sidebar. It adds about 19 KB to
    the bundle and makes no network calls (checked: no fetch, eval or storage).
 
-**Open**
-- Accuracy by response path shows on both Stats and Trials. Pending owner choice:
-  Stats owns it and Trials keeps only recording progress, or remove it from Stats.
-- Two greens were left on purpose as positive emphasis (the activation-reduction
-  bars, the Live edge-statement card). Neutralize them if they read as too colourful
-  against the monochrome chrome.
-- Controls (`override.json`) remains v2.
+## 12. Viva dashboard update (2026-12-02)
+
+Implemented in `bd16b8d`. This section supersedes earlier descriptions of
+demo entry, trial reporting, and the Stats headline animation.
+
+- **Demo entry and layout.** Open dashboard enters the local demo with one click.
+  The dashboard uses the browser's fullscreen controls. Its own fullscreen
+  button was removed from both layouts. The dashboard keeps its light palette
+  when the operating system prefers dark mode. The mobile tab bar fits the
+  five screens, and Capture thumbnails scroll within their own rows.
+- **Trials and Stats.** Stats owns per-path accuracy for all four profiles and
+  five gestures, including Point and Rock. Trials shows recording counts,
+  countdowns, recent outcomes, and Undo last. Recording requires a current
+  decision from a live source. A pending countdown is cleared when the client
+  detects that the source is offline or unavailable.
+- **Evidence and styling.** Headline percentages display server values directly.
+  Missing measurements display “Not yet measured” in the reporting surfaces.
+  Simulated Appliance Activation Reduction bars and the Live edge statement use
+  neutral colours. Profile and status colours retain their meanings.
+- **Stale and offline behaviour.** Home and Live stop presenting the last decision
+  as current. The connection status reports the last update age when supplied
+  by the server. Live and Capture skip camera image requests when their
+  respective status indicates the feed is unavailable. Recorded results and
+  thumbnails remain available from the running server.
+- **Verification.** Vite build, TypeScript, and server self-tests passed. A fresh
+  Chrome session loaded all five screens from the Python server at desktop
+  and phone widths with light and dark preferences, respectively. The served
+  HTML matched `dist/index.html`. The stale-data run had zero console errors
+  and zero external requests. Simulated server loss and recovery also passed.
+  Live camera capture and trial writes were outside this verification.
+
+Controls (`override.json`) remains v2.
