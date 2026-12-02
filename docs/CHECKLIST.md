@@ -187,7 +187,7 @@ Last updated: 2026-11-22.
 - [x] Accuracy: >=10 trials on each of the 7 evaluated responses (78 trials, 89.7%).
       Re-run planned after the gesture work, so `trials.csv` will be replaced; rerun
       `python stats_report.py` to refresh the numbers
-- [~] Latency mean and SD per mode: `python stats_report.py` prints it (passive
+- [x] Latency mean and SD per mode (shown in the dashboard and phone Stats, 2026-12-03): `python stats_report.py` prints it (passive
       trigger-to-hardware 1429.6 ms SD 169.2, n=14, active 47.7 ms SD 28.6, n=28, from the current
       `trials.csv`). Only 14 passive trials logged the VLM time, so the new trial run will raise n
 - [ ] Scripted test session for the activation reduction: `docs/SCENARIO.md`
@@ -222,16 +222,20 @@ McNemar p about 0.63 (not significant), Moondream about 7x faster.
 - [ ] Physical cardboard model house with the LEDs as labelled appliances
       (**materials arrived 2026-11-22, ready to build**)
 - [ ] LEDs extended off the breadboard on jumper wires (m-f)
-- [ ] Wireless phone<->Mac for the viva: bring ONE network we control (hotspot or
-      pocket router). The borrowed WiFi isolates clients (two APs share one SSID)
-      so the phone cannot reach the Mac on it; the USB cable works meanwhile. Not
-      a code bug, not our router to change (diagnosed 2026-11-15)
+- [~] Wireless phone<->Mac for the viva (updated 2026-12-03, see `docs/CONNECTIVITY.md`). Done: the
+      app keeps cable and WiFi paths alive together and switches in under a second, saves logs
+      and statistics for offline reading, stays awake, and the server restarts itself; measured on
+      the real phone with `scripts/live_failover_test.py` (7 plug-ins, 6 within 2.3 s, one about
+      29 s after a new USB address). Not done: test on a real pocket router or a changed WiFi,
+      the hotspot case, a real reboot of the Mac with autostart. A network that isolates devices
+      cannot be fixed in software: bring the USB cable or a router we control
 
 ### Writing
 - [ ] Chapter 3: align to the settled fusion and the chosen VLM
 - [ ] Chapter 4 (results) - numbers are in `docs/EVAL_passive_vlm.md`
 - [ ] Chapter 5 (conclusion / future work: IR camera for darkness, depth for
-      posture, room ROI to exclude the hallway)
+      posture, room ROI to exclude the hallway, remote access from outside the room through an
+      encrypted private connection with a login: see `docs/CONNECTIVITY.md`, Future work)
 
 ## Known limitations (be ready for Q&A)
 - Pose posture is unusable in this room (three methods failed; ranges overlap),

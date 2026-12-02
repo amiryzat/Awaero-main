@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { APPLIANCE_LABELS } from "../lib/types";
 import type { Appliances, Metrics, Profile, Stat } from "../lib/types";
 import type { MetricsWindow } from "../lib/useSystem";
@@ -7,6 +6,7 @@ import RubberSegment from "./RubberSegment";
 import AnimatedNumber from "./AnimatedNumber";
 import VerticalBars from "./VerticalBars";
 import LineChart from "./LineChart";
+import InfoTip, { CardTitle } from "./InfoTip";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
@@ -42,6 +42,7 @@ export default function Stats({
   window: MetricsWindow;
   onWindow: (w: MetricsWindow) => void;
 }) {
+  const trials = useTrials();
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -54,8 +55,10 @@ export default function Stats({
         />
       </div>
 
-      <AccuracyByPathCard />
+      <AccuracyByPathCard data={trials} />
       <ModelsCard />
+      <ScenarioCard />
+      <LogsCard />
       {metrics ? (
         <>
           <div className="muted" style={{ fontSize: 13 }}>
@@ -63,7 +66,7 @@ export default function Stats({
           </div>
           <div className="stats-grid">
             <TimelineCard metrics={metrics} />
-            <AccuracyCard metrics={metrics} />
+            <ResponseTimeCard data={trials} />
             <LatencyCard metrics={metrics} />
             <ActivationCard metrics={metrics} />
             <DistributionCard metrics={metrics} />
@@ -99,7 +102,7 @@ function TimelineCard({ metrics }: { metrics: Metrics }) {
 
   return (
     <section className="card" style={{ gridColumn: "1 / -1" }}>
-      <h3 style={{ fontSize: 16 }}>Session timeline</h3>
+      <CardTitle title="Session timeline" id="stats-timeline" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
         Each block is one decision; its width is how long that state held. {secs(total)} total.
       </p>
@@ -161,23 +164,29 @@ const ACC_PATHS = [
   { id: "fist", label: "Fist", accent: "#f2994a" },
 ] as const;
 
-type PathSumm = { n: number; correct: number; pct: number };
+type PathSumm = { n: number; correct: number; pct: number; ci?: [number, number] };
+type MS = { n: number; mean: number; sd: number | null } | null;
+type ModeLat = { decide_ms: MS; actuate_ms: MS; vlm_s: MS; total_ms: MS };
+type TrialsData = { overall: PathSumm | null; per_path: Record<string, PathSumm>; latency: { PASSIVE: ModeLat; ACTIVE: ModeLat } | null };
 
-function AccuracyByPathCard() {
-  const [data, setData] = useState<{ overall: PathSumm | null; per_path: Record<string, PathSumm> } | null>(null);
-
+// One /trials fetch shared by the accuracy and response-time cards.
+function useTrials(): TrialsData | null {
+  const [data, setData] = useState<TrialsData | null>(null);
   useEffect(() => {
     let alive = true;
     fetch("/trials", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => { if (alive) setData({ overall: d.overall ?? null, per_path: d.per_path ?? {} }); })
-      .catch(() => { if (alive) setData({ overall: null, per_path: {} }); });
+      .then((d) => alive && setData({ overall: d.overall ?? null, per_path: d.per_path ?? {}, latency: d.latency ?? null }))
+      .catch(() => alive && setData({ overall: null, per_path: {}, latency: null }));
     return () => { alive = false; };
   }, []);
+  return data;
+}
 
+function AccuracyByPathCard({ data }: { data: TrialsData | null }) {
   return (
     <section className="card" style={{ gridColumn: "1 / -1" }}>
-      <h3 style={{ fontSize: 16 }}>Accuracy by response path</h3>
+      <CardTitle title="Accuracy by response path" id="stats-path" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
         Live trial accuracy for each detected state and gesture. RO3 targets at least 10 trials per path.
       </p>
@@ -193,7 +202,7 @@ function AccuracyByPathCard() {
           <div style={{ ...big, marginTop: 6 }}>
             <AnimatedNumber value={data.overall.pct} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
-              overall · n={data.overall.n}
+              overall · n={data.overall.n}{data.overall.ci ? ` · 95% CI ${data.overall.ci[0]} to ${data.overall.ci[1]}` : ""}
             </span>
           </div>
           <VerticalBars
@@ -212,6 +221,136 @@ function AccuracyByPathCard() {
 // Model line colours: profile green and blue, a touch deeper than the bars so thin lines read on white.
 const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
 
+const msTxt = (m: MS, unit: string, digits = 2) =>
+  m ? `${m.mean.toFixed(digits)} ${unit}, SD ${m.sd === null ? "-" : m.sd.toFixed(digits)}, n=${m.n}` : "Not yet measured";
+
+// Thesis 3.2.5 response time: mean and SD for each mode, trigger to hardware, from the
+// live trials. It starts at the first correct VLM read, not at the operator's movement,
+// and leaves out the 2-read debounce and the unoccupied delay.
+function ResponseTimeCard({ data }: { data: TrialsData | null }) {
+  const lat = data?.latency;
+  const modes: [string, ModeLat | undefined][] = [["Passive", lat?.PASSIVE], ["Active", lat?.ACTIVE]];
+  return (
+    <section className="card">
+      <CardTitle title="Response time (trials)" id="stats-time" />
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        Trigger to hardware, mean and SD per mode. Starts at the first correct VLM read.
+      </p>
+      {data === null ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
+      ) : (
+        <div className="grid" style={{ marginTop: 12 }}>
+          {modes.map(([name, m]) => (
+            <div key={name} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 14 }}>
+              <div className="muted" style={{ fontSize: 13 }}>{name}</div>
+              {m?.total_ms ? (
+                <>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: "var(--navy)", marginTop: 2 }}>
+                    {m.total_ms.mean.toFixed(1)}<span className="muted" style={{ fontSize: 13, fontWeight: 600 }}> ms</span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 12, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
+                    SD {m.total_ms.sd === null ? "-" : m.total_ms.sd.toFixed(1)} ms · n={m.total_ms.n}
+                  </div>
+                  <div className="muted" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.6 }}>
+                    Decide {msTxt(m.decide_ms, "ms")}<br />
+                    Actuate {msTxt(m.actuate_ms, "ms")}
+                    {m.vlm_s && <><br />VLM {msTxt(m.vlm_s, "s")}</>}
+                  </div>
+                </>
+              ) : (
+                <div className="muted" style={{ fontSize: 14, marginTop: 6 }}>Not yet measured</div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type ScenarioData = { runs: { file: string; seconds: number; reduction_pct: number }[]; mean: number; sd: number | null } | null;
+
+// Scripted test session (docs/SCENARIO.md): the equivalent session the thesis compares
+// against a fixed-on baseline. Reads archive/scenario_run*.csv through /scenario.
+function ScenarioCard() {
+  const [d, setD] = useState<ScenarioData | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    fetch("/scenario", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((x) => alive && setD(x))
+      .catch(() => alive && setD(null));
+    return () => { alive = false; };
+  }, []);
+  return (
+    <section className="card" style={{ gridColumn: "1 / -1" }}>
+      <CardTitle title="Scripted session" id="stats-scenario" />
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        Simulated Appliance Activation Reduction over the fixed script, against an always-on baseline.
+      </p>
+      {d === undefined ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
+      ) : !d ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured. Run the scripted session in docs/SCENARIO.md.</div>
+      ) : (
+        <>
+          <div style={{ ...big, marginTop: 6 }}>
+            <AnimatedNumber value={d.mean} suffix="%" />
+            <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
+              mean of {d.runs.length} run{d.runs.length === 1 ? "" : "s"}{d.sd === null ? "" : ` · SD ${d.sd}`}
+            </span>
+          </div>
+          {d.runs.map((r) => (
+            <div key={r.file} className="muted" style={{ fontSize: 13, marginTop: 6, fontVariantNumeric: "tabular-nums" }}>
+              {r.file}: {r.reduction_pct}% over {Math.round(r.seconds)} s
+            </div>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+type LogFile = { name: string; bytes: number; modified: string };
+const kb = (n: number) => (n < 1024 ? `${n} B` : n < 1_048_576 ? `${Math.round(n / 1024)} KB` : `${(n / 1_048_576).toFixed(1)} MB`);
+
+// Every CSV the Mac keeps, downloadable from any browser that can reach this page.
+function LogsCard() {
+  const [files, setFiles] = useState<LogFile[] | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    fetch("/logs", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => alive && setFiles(d))
+      .catch(() => alive && setFiles(null));
+    return () => { alive = false; };
+  }, []);
+  return (
+    <section className="card" style={{ gridColumn: "1 / -1" }}>
+      <CardTitle title="Logs" id="stats-logs" />
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Every record the system saves. Download a file to keep a copy.</p>
+      {files === undefined ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
+      ) : !files ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
+      ) : (
+        <div style={{ marginTop: 8 }}>
+          {files.slice(0, 8).map((f, i) => (
+            <div key={f.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
+                <div className="muted" style={{ fontSize: 12 }}>{kb(f.bytes)} · {new Date(f.modified).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+              </div>
+              <a className="pill" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ padding: "6px 14px", fontSize: 13, textDecoration: "none", whiteSpace: "nowrap" }}>Download</a>
+            </div>
+          ))}
+          {files.length > 8 && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Showing the newest 8 of {files.length}. The rest are in the phone app and in the archive folder.</div>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 type ModelRow = { engine: string; n: number; correct: number; pct: number; series: number[]; latency_s: { mean: number; sd: number | null; p95: number } | null };
 
 // Offline VLM comparison (eval_two_models.py): the same labelled frames through each
@@ -228,7 +367,7 @@ function ModelsCard() {
   }, []);
   return (
     <section className="card" style={{ gridColumn: "1 / -1" }}>
-      <h3 style={{ fontSize: 16 }}>Model latency</h3>
+      <CardTitle title="Model latency" id="stats-models" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
         Offline comparison: the same labelled frames through each vision model.
       </p>
@@ -276,59 +415,19 @@ function ModelsCard() {
   );
 }
 
-function AccuracyCard({ metrics }: { metrics: Metrics }) {
-  const { live, offline } = metrics.accuracy;
-  return (
-    <section className="card">
-      <h3 style={{ fontSize: 16 }}>Detection accuracy</h3>
-
-      <div style={{ marginTop: 12 }}>
-        <div className="section-title" style={{ marginTop: 0 }}>Live trial accuracy</div>
-        {live ? (
-          <div>
-            <span style={big}>{live.pct}%</span>
-            <span className="muted" style={{ marginLeft: 8 }}>n={live.n}</span>
-          </div>
-        ) : (
-          <>
-            <div style={{ ...big, color: "var(--slate)" }}>Not yet measured</div>
-            <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-              Produced by the Trials instrument in the phone app, which labels live
-              decisions and writes trials.csv. Until it runs, there is no live figure.
-            </p>
-          </>
-        )}
-      </div>
-
-      <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #eef1f4" }}>
-        <div className="section-title" style={{ marginTop: 0 }}>Offline accuracy (comparison)</div>
-        {offline ? (
-          <div style={{ fontSize: 15 }}>
-            <b>{offline.pct}%</b>
-            <span className="muted"> on a labelled set, n={offline.n}, captured {offline.captured_at.slice(0, 10)}</span>
-          </div>
-        ) : (
-          <div className="muted" style={{ fontSize: 14 }}>Not yet measured</div>
-        )}
-      </div>
-    </section>
-  );
-}
-
 type LatencyRow = { label: string; stat: Stat | null; unit: string; why: string };
 
 function LatencyCard({ metrics }: { metrics: Metrics }) {
   const { decide_ms, actuate_ms, vlm_s } = metrics.latency;
-  const [open, setOpen] = useState(false);
   const rows: LatencyRow[] = [
     { label: "Decide, PASSIVE", stat: decide_ms.PASSIVE, unit: "ms",
-      why: "Time to turn one camera frame into a room decision while watching the room. Well under the blink of an eye." },
+      why: "How long the system takes to work out what you are doing from one camera picture." },
     { label: "Decide, ACTIVE", stat: decide_ms.ACTIVE, unit: "ms",
-      why: "The same decision step, but while reading a hand gesture instead of posture." },
+      why: "The same step, but for a hand sign." },
     { label: "Actuate", stat: actuate_ms, unit: "ms",
-      why: "Sending the on/off command to the Arduino over USB. Effectively instant." },
+      why: "How long it takes to send the on or off command. It is almost instant." },
     { label: "VLM call", stat: vlm_s, unit: "s",
-      why: "The AI vision model recognising your posture (sitting / standing / lying). This is the slowest step, and why a posture change takes a moment to show up." },
+      why: "How long the picture-reading program takes to say if you are sitting, standing or lying. This is the slowest step, so a change takes a moment to show." },
   ];
   return (
     <section className="card">
@@ -339,100 +438,21 @@ function LatencyCard({ metrics }: { metrics: Metrics }) {
             Machine time. End-to-end camera-to-LED timing is measured separately.
           </p>
         </div>
-        <button className="pill" onClick={() => setOpen(true)} aria-label="Explain response latency"
-          style={{ padding: "6px 12px", fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>
-          Explain ›
-        </button>
+        <InfoTip
+          id="stats-latency"
+          extra={rows.map((r) => (
+            <div key={r.label} style={{ padding: "12px 0", borderTop: "1px solid var(--hairline)" }}>
+              <div style={{ fontWeight: 600, fontSize: 15 }}>{r.label}</div>
+              <p style={{ fontSize: 14, lineHeight: 1.55, margin: "4px 0 0", color: "var(--slate)" }}>{r.why}</p>
+            </div>
+          ))}
+        />
       </div>
 
       <div className="grid" style={{ marginTop: 12 }}>
         {rows.map((r) => <StatBlock key={r.label} title={r.label} stat={r.stat} unit={r.unit} />)}
       </div>
-
-      {open && (
-        <InsightModal title="Response latency, explained" onClose={() => setOpen(false)}>
-          <p className="muted" style={{ fontSize: 14, lineHeight: 1.55, margin: "0 0 3px" }}>
-            The stages between seeing a camera frame and switching an appliance.
-          </p>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, margin: 0 }}>
-            <b>p50</b> typical (median) · <b>p95</b> near worst case · <b>n</b> samples measured
-          </p>
-          {rows.map((r) => (
-            <div key={r.label} style={{ padding: "16px 0", borderTop: "1px solid #eef1f4", marginTop: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-                <span style={{ fontWeight: 700, fontSize: 15, color: "var(--navy)" }}>{r.label}</span>
-                <span style={{ fontWeight: 800, fontSize: 16, color: "var(--navy)", whiteSpace: "nowrap" }}>
-                  {r.stat ? <>{r.stat.mean}<span className="muted" style={{ fontSize: 12, fontWeight: 600 }}> {r.unit}</span></> : "-"}
-                </span>
-              </div>
-              <p className="muted" style={{ fontSize: 13, lineHeight: 1.55, margin: "6px 0 0" }}>{r.why}</p>
-              {r.stat && (
-                <div className="muted" style={{ fontSize: 12, marginTop: 8, fontVariantNumeric: "tabular-nums" }}>
-                  p50 {r.stat.p50}{r.unit} · p95 {r.stat.p95}{r.unit} · n={r.stat.n}
-                </div>
-              )}
-            </div>
-          ))}
-        </InsightModal>
-      )}
     </section>
-  );
-}
-
-function InsightModal({ title, onClose, children }: {
-  title: string; onClose: () => void; children: React.ReactNode;
-}) {
-  const [show, setShow] = useState(false);   // false = enter-from / exit-to state
-  const calm = reduceMotion();
-
-  // play the enter transition on the frame after mount
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShow(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  // play the exit transition, then unmount after it finishes
-  const close = useCallback(() => {
-    if (calm) { onClose(); return; }
-    setShow(false);
-    const id = setTimeout(onClose, 190);
-    return () => clearTimeout(id);
-  }, [onClose, calm]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
-
-  // Portaled to <body> so position:fixed covers the whole viewport (sidebar
-  // included), not just the card's layout box. Blur only, no dark tint.
-  return createPortal(
-    <div onClick={close} style={{
-      position: "fixed", inset: 0, zIndex: 100,
-      background: "transparent",
-      backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
-      display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
-      opacity: calm || show ? 1 : 0,
-      transition: "opacity 180ms var(--ease-out, ease)",
-    }}>
-      <div onClick={(e) => e.stopPropagation()} className="card" style={{
-        width: "100%", maxWidth: 460, maxHeight: "82vh", overflow: "auto", padding: 24,
-        boxShadow: "0 16px 48px rgba(18,28,48,0.20)",
-        transformOrigin: "center",
-        transform: calm || show ? "scale(1)" : "scale(0.92)",
-        opacity: calm || show ? 1 : 0,
-        transition: "transform 200ms cubic-bezier(.2,.8,.25,1), opacity 170ms var(--ease-out, ease)",
-      }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <h3 style={{ fontSize: 18 }}>{title}</h3>
-          <button className="pill" onClick={close} aria-label="Close"
-            style={{ padding: "4px 12px", fontSize: 16, lineHeight: 1 }}>×</button>
-        </div>
-        {children}
-      </div>
-    </div>,
-    document.body,
   );
 }
 
@@ -447,6 +467,9 @@ function StatBlock({ title, stat, unit }: { title: string; stat: Stat | null; un
             <span style={{ fontSize: 13, fontWeight: 600 }}> {unit}</span>
             <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}> mean</span>
           </div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
+            SD {stat.sd == null ? "-" : stat.sd} · p95 {stat.p95} · n={stat.n}
+          </div>
         </>
       ) : (
         <div className="muted" style={{ fontSize: 14 }}>Not yet measured</div>
@@ -459,7 +482,7 @@ function ActivationCard({ metrics }: { metrics: Metrics }) {
   const a = metrics.activation;
   return (
     <section className="card">
-      <h3 style={{ fontSize: 16 }}>Simulated Appliance Activation Reduction</h3>
+      <CardTitle title="Simulated Appliance Activation Reduction" id="stats-activation" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
         Simulated over LED proxies, across {secs(metrics.window.seconds)}. Not a watt or energy claim.
       </p>
@@ -496,7 +519,7 @@ function DistributionCard({ metrics }: { metrics: Metrics }) {
   const empty = (["A", "T", "B", "C"] as Profile[]).every((p) => d[p].seconds === 0);
   return (
     <section className="card">
-      <h3 style={{ fontSize: 16 }}>Profile distribution</h3>
+      <CardTitle title="Profile distribution" id="stats-distribution" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Dwell time in each passive profile.</p>
       {empty ? (
         <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>Not yet measured</div>

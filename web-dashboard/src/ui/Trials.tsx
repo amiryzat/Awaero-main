@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import InfoTip, { Label } from "./InfoTip";
 import RubberSegment from "./RubberSegment";
 import type { SystemState } from "../lib/types";
 
@@ -89,7 +90,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 
       {/* Live now: what the system reads this instant */}
       <section className="card" style={{ textAlign: "center", padding: 24 }}>
-        <div className="muted" style={{ fontSize: 13 }}>System reads now</div>
+        <div className="muted" style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 8 }}>System reads now <InfoTip id="trials-now" /></div>
         <div style={{ fontSize: 32, fontWeight: 800, marginTop: 2, color: online ? "var(--navy)" : "var(--slate)" }}>
           {liveProfile ? (LABELS[liveProfile] ?? liveProfile) : online ? "..." : "offline"}
         </div>
@@ -105,7 +106,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 
       {/* Capture delay: C needs ~20s to clear EMPTY_SECONDS; A/T a few seconds */}
       <div>
-        <div className="section-title">Capture delay</div>
+        <Label id="trials-delay">Capture delay</Label>
         <RubberSegment
           options={DELAY_OPTS}
           value={String(delay) as (typeof DELAY_OPTS)[number]}
@@ -121,7 +122,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
       </div>
 
       <div>
-        <div className="section-title">Record a posture trial</div>
+        <Label id="trials-posture">Record a posture trial</Label>
         <div className="grid-4" style={{ gap: 12 }}>
           {POSTURES.map((p) => (
             <RecordButton key={p.id} id={p.id} label={p.label} sub={p.sub} accent={p.accent}
@@ -131,7 +132,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
       </div>
 
       <div>
-        <div className="section-title">Record a gesture trial</div>
+        <Label id="trials-gesture">Record a gesture trial</Label>
         <div className="grid-4" style={{ gap: 12 }}>
           {GESTURES.map((g) => (
             <RecordButton key={g.id} id={g.id} label={g.label} sub={g.sub} accent={g.accent}
@@ -143,7 +144,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
       {report && report.rows.length > 0 && (
         <div>
           <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>Recent</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>Recent <InfoTip id="trials-recent" /></span>
             <button className="pill" style={{ padding: "4px 12px", fontSize: 13 }} onClick={undo} disabled={busy}>
               Undo last
             </button>
@@ -209,7 +210,7 @@ function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
         color: done ? "var(--green)" : "var(--slate)",
       }}>
         {done && <Check />}
-        {count === null ? "-" : `${n}/${TARGET}`}
+        {count === null ? "-" : done ? `${n} trials` : `${n}/${TARGET}`}
       </div>
     </button>
   );

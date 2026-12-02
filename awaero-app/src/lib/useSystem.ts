@@ -20,8 +20,13 @@ const LEARNED_KEY = "mac_learned";  // { lan_ip, local_name } reported by /healt
 const PORT = 8000;
 // Only used before the app has ever reached the Mac. `scutil --get LocalHostName`.
 const FALLBACK_HOST = "Amirv-Mac.local";
-// A poll fails on any dropped packet, so do not throw the address away at once.
-const FAILS_BEFORE_RESEARCH = 3;
+// Every address is probed on every round, so the app always knows which paths are alive
+// (USB cable, WiFi, Bonjour name) and can switch the moment the one in use dies.
+const PROBE_TIMEOUT_MS = 1200; // a path silent for this long counts as down
+const POLL_TIMEOUT_MS = 1500;
+const HEDGE_MS = 350;          // the best path gets this long to answer before the runner-up's answer is used
+const GRACE_MS = 3000;         // a path stays live this long after its last answer, so one dropped packet never shows
+const SCAN_EVERY_MS = 10_000;  // how often to sweep the phone's own network while nothing answers
 
 export type Status = "loading" | "searching" | "ok" | "unreachable";
 export type Health = {
@@ -30,9 +35,10 @@ export type Health = {
   rows: number;
   log_path: string;
   lan_ip: string;
+  ips?: string[]; // every address the Mac answers on (WiFi, cable, ...)
   local_name: string | null;
 };
-type Learned = { lan_ip?: string; local_name?: string };
+type Learned = { lan_ip?: string; ips?: string[]; local_name?: string };
 type Snap = {
   host: string; // the address in use; "" while searching
   typed: string;
@@ -40,9 +46,12 @@ type Snap = {
   status: Status;
   state: SystemState | null;
   history: Decision[];
+  paths: PathInfo[]; // every address tried on the last round, and whether it answered
 };
 
-let snap: Snap = { host: "", typed: "", learned: {}, status: "loading", state: null, history: [] };
+export type PathInfo = { host: string; kind: "cable" | "wifi" | "name"; ok: boolean; ms: number | null };
+
+let snap: Snap = { host: "", typed: "", learned: {}, status: "loading", state: null, history: [], paths: [] };
 const subs = new Set<() => void>();
 const set = (p: Partial<Snap>) => {
   snap = { ...snap, ...p };
@@ -53,13 +62,13 @@ export const baseUrl = (host = snap.host) => `http://${host}:${PORT}`;
 
 // Every address worth trying, in priority order.
 export const candidateHosts = (s: Snap = snap): string[] =>
-  [...new Set([s.typed, s.learned.lan_ip, s.learned.local_name, FALLBACK_HOST])].filter(
+  [...new Set([s.typed, s.learned.lan_ip, ...(s.learned.ips ?? []), s.learned.local_name, FALLBACK_HOST])].filter(
     (h): h is string => !!h,
   );
 
-export async function getJson<T>(path: string, host?: string, init?: RequestInit): Promise<T> {
+export async function getJson<T>(path: string, host?: string, init?: RequestInit, timeoutMs = 2500): Promise<T> {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 2500);
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const r = await fetch(baseUrl(host) + path, { ...init, signal: ctl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -78,33 +87,68 @@ export const sendJson = <T>(method: "POST" | "DELETE", path: string, body?: unkn
   });
 
 async function learn(h: Health) {
-  const next: Learned = { lan_ip: h.lan_ip || undefined, local_name: h.local_name || undefined };
-  if (next.lan_ip === snap.learned.lan_ip && next.local_name === snap.learned.local_name) return;
+  const next: Learned = { lan_ip: h.lan_ip || undefined, ips: [...new Set([...(h.ips ?? []), ...(snap.learned.ips ?? [])])].slice(0, 8), local_name: h.local_name || undefined };
+  if (JSON.stringify(next) === JSON.stringify(snap.learned)) return;
   set({ learned: next });
   await AsyncStorage.setItem(LEARNED_KEY, JSON.stringify(next)).catch(() => {});
 }
 
-// Ask every candidate at once and take the highest-priority answer.
-// allSettled keeps the input order, so "first fulfilled" is "best that replied".
-async function probe() {
-  const list = candidateHosts();
-  if (list.length === 0) return null;
-  const got = await Promise.allSettled(
-    list.map(async (host) => {
-      const health = await getJson<Health>("/health", host);
-      if (!health?.ok) throw new Error("not a state server");
-      return { host, health };
-    }),
-  );
-  for (const r of got) if (r.status === "fulfilled") return r.value;
-  return scanLan();
+const kindOf = (h: string): PathInfo["kind"] =>
+  h.startsWith("169.254.") ? "cable" : /^\d+\.\d+\.\d+\.\d+$/.test(h) ? "wifi" : "name";
+
+// Lower is better: the address the user typed, then the cable (it needs no network at all),
+// then WiFi addresses, then Bonjour names.
+const rank = (h: string, typed: string) => (h === typed ? 0 : { cable: 1, wifi: 2, name: 3 }[kindOf(h)]);
+
+const healths = new Map<string, Health>();
+const pathState = new Map<string, { ok: boolean; ms: number | null; lastOk: number }>();
+let lastGood = 0; // when data last arrived from any path
+const inflight = new Set<string>();
+
+const publishPaths = () =>
+  set({ paths: candidateHosts().map((host) => ({ host, kind: kindOf(host), ok: !!pathState.get(host)?.ok, ms: pathState.get(host)?.ms ?? null })) });
+
+// A path is declared dead when it has been silent for GRACE_MS, or at once if another live path
+// can take over (that is the instant failover). One failure alone never blanks the screen.
+function fail(host: string) {
+  const p = pathState.get(host);
+  const other = candidateHosts().some((h) => h !== host && pathState.get(h)?.ok);
+  if (other || !p || Date.now() - p.lastOk >= GRACE_MS) pathState.set(host, { ok: false, ms: null, lastOk: p?.lastOk ?? 0 });
+}
+
+// Probe every address in the background. Each answer lands in the table the moment it arrives,
+// so one silent path (a dead WiFi, a stale address) never holds up the others. Resolves as soon
+// as one path answers, or when all have finished.
+function probeAll(): Promise<void> {
+  const hosts = candidateHosts().filter((h) => !inflight.has(h));
+  return new Promise((resolve) => {
+    let left = hosts.length;
+    if (!left) return resolve();
+    for (const host of hosts) {
+      inflight.add(host);
+      const t = Date.now();
+      getJson<Health>("/health", host, undefined, PROBE_TIMEOUT_MS)
+        .then((h) => {
+          if (!h?.ok) throw new Error("not a state server");
+          healths.set(host, h);
+          pathState.set(host, { ok: true, ms: Date.now() - t, lastOk: Date.now() });
+          resolve();
+        })
+        .catch(() => fail(host))
+        .finally(() => {
+          inflight.delete(host);
+          publishPaths();
+          if (--left === 0) resolve();
+        });
+    }
+  });
 }
 
 // Last resort when every remembered address is dead (new WiFi, new DHCP lease,
 // Bonjour not resolving): ask every host on the phone's own /24 for /health.
 // ponytail: /24 only, 40 at a time; a bigger or non-/24 network needs the typed address.
-async function scanLan() {
-  const ip = await Network.getIpAddressAsync().catch(() => "");
+async function scanLan(): Promise<{ host: string; health: Health } | null> {
+  const ip = (await Network.getIpAddressAsync().catch(() => "")) || "";
   const m = ip.match(/^(\d+\.\d+\.\d+)\.\d+$/);
   if (!m || ip === "0.0.0.0") return null;
   const hosts = Array.from({ length: 254 }, (_, i) => `${m[1]}.${i + 1}`).filter((h) => h !== ip);
@@ -124,45 +168,94 @@ async function scanLan() {
       }),
     );
   }
-  return found;
+  return found as { host: string; health: Health } | null; // assigned inside the async callbacks above
 }
 
 let busy = false;
-let fails = 0;
+let scanning = false;
+let lastScan = 0;
 
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const polling = new Set<string>();
+
+const pollState = async (host: string) => {
+  try {
+    const [state, history] = await Promise.all([
+      getJson<SystemState>("/state", host, undefined, POLL_TIMEOUT_MS),
+      getJson<Decision[]>("/history?limit=20", host, undefined, POLL_TIMEOUT_MS),
+    ]);
+    return { state, history };
+  } catch {
+    return null;
+  }
+};
+
+// pollState that also records the outcome: the path is marked failed (see fail()) when it
+// does not answer, and is skipped by later rounds while this request is still in flight.
+const pollOf = (host: string) => {
+  polling.add(host);
+  return pollState(host).then((d) => {
+    polling.delete(host);
+    if (!d) {
+      fail(host);
+      publishPaths();
+    }
+    return d;
+  });
+};
+
+// One round. Probes run in the background and keep the path table fresh. The data comes from the
+// best live path (typed address, then the cable, then WiFi, then names). If that path fails, the
+// next live one is tried in the same breath: no "give up first" step, no waiting for the next
+// round. If nothing answers, keep searching, and sweep the phone's own network every SCAN_EVERY_MS.
+// The app never settles into a failed state, and the cable wins again the moment it is back.
 async function tick() {
   if (busy) return;
   busy = true;
   try {
-    if (!snap.host) {
-      const found = await probe();
-      if (!found) {
-        set({ status: "unreachable", state: null, history: [] });
-        return;
+    const probing = probeAll();
+    const live = () =>
+      candidateHosts()
+        .filter((h) => pathState.get(h)?.ok)
+        .sort((a, b) => rank(a, snap.typed) - rank(b, snap.typed) || (pathState.get(a)!.ms ?? 0) - (pathState.get(b)!.ms ?? 0));
+    if (live().length === 0) await probing; // nothing known yet: wait for the first answer only
+
+    // A pulled USB cable does not fail at once: its request just hangs until the timeout. So the
+    // best path and the runner-up are asked side by side, and if the best has not answered within
+    // HEDGE_MS the runner-up's answer is taken. The switch costs ~0.35 s, not the 1.5 s timeout.
+    const accept = (host: string, data: { state: SystemState; history: Decision[] }) => {
+      lastGood = Date.now();
+      const p = pathState.get(host);
+      pathState.set(host, { ok: true, ms: p?.ms ?? null, lastOk: lastGood });
+      const health = healths.get(host);
+      if (health) learn(health);
+      set({ host, status: "ok", state: data.state, history: data.history });
+    };
+    const askable = live().filter((h) => !polling.has(h)); // a path with a request still hanging is skipped
+    const ask = askable.slice(0, 2).map((h) => [h, pollOf(h)] as const);
+    if (ask.length) {
+      const [a, pa] = ask[0];
+      const first = await Promise.race([pa.then((d) => d && { host: a, data: d }), sleep(HEDGE_MS).then(() => "slow" as const)]);
+      let win = first && first !== "slow" ? first : null;
+      if (!win) {
+        win = await new Promise<{ host: string; data: { state: SystemState; history: Decision[] } } | null>((resolve) => {
+          let left = ask.length;
+          for (const [h, p] of ask) p.then((d) => (d ? resolve({ host: h, data: d }) : --left === 0 && resolve(null)));
+        });
       }
-      learn(found.health);
-      set({ host: found.host });
+      if (win) return accept(win.host, win.data);
     }
-    const host = snap.host;
-    try {
-      const [state, history] = await Promise.all([
-        getJson<SystemState>("/state", host),
-        getJson<Decision[]>("/history?limit=20", host),
-      ]);
-      if (host !== snap.host) return; // the address changed under us
-      fails = 0;
-      set({ status: "ok", state, history });
-    } catch {
-      if (host !== snap.host) return;
-      if (++fails >= FAILS_BEFORE_RESEARCH) {
-        fails = 0;
-        // Drop the address and search again on the next tick. This is what
-        // recovers the app by itself when the USB cable is pulled and the same
-        // Mac is still there on the WiFi.
-        set({ host: "", status: "searching", state: null, history: [] });
-      } else {
-        set({ status: "unreachable" });
-      }
+    for (const host of askable.slice(2)) {
+      const data = await pollOf(host);
+      if (data) return accept(host, data);
+    }
+
+    if (snap.status === "ok" && Date.now() - lastGood < GRACE_MS) return; // a brief hiccup: keep the last good data
+    set({ host: "", status: snap.status === "ok" ? "searching" : "unreachable", state: null, history: [] });
+    if (!scanning && Date.now() - lastScan > SCAN_EVERY_MS) {
+      scanning = true;
+      lastScan = Date.now();
+      void scanLan().then((f) => f && learn(f.health)).finally(() => { scanning = false; });
     }
   } finally {
     busy = false;
@@ -174,13 +267,11 @@ export async function setHost(input: string) {
   // fully automatic.
   const typed = input.trim().replace(/^https?:\/\//, "").replace(/[:/].*$/, "");
   await AsyncStorage.setItem(TYPED_KEY, typed).catch(() => {});
-  fails = 0;
   set({ typed, host: "", status: "searching", state: null, history: [] });
   tick();
 }
 
 export function reconnect() {
-  fails = 0;
   set({ host: "", status: "searching" });
   tick();
 }
@@ -200,11 +291,48 @@ export async function checkWifiPath(): Promise<{ ip: string | null; ok: boolean 
   }
 }
 
+// "Why can't I connect?" in plain steps: what the phone is on, what each saved address
+// answered, and a hint. Runs on demand from Settings, so it can be read at the viva.
+export type Diag = {
+  phoneIp: string | null;
+  net: string;
+  tries: { host: string; ok: boolean; why: string }[];
+  hint: string;
+};
+
+const subnet = (ip: string | null | undefined) => (ip && /^\d+\.\d+\.\d+\.\d+$/.test(ip) ? ip.split(".").slice(0, 3).join(".") : null);
+
+export async function diagnose(): Promise<Diag> {
+  const [phoneIp, st] = await Promise.all([
+    Network.getIpAddressAsync().catch(() => null),
+    Network.getNetworkStateAsync().catch(() => null),
+  ]);
+  const net = !st?.isConnected ? "No network" : st.type === Network.NetworkStateType.WIFI ? "WiFi" : st.type === Network.NetworkStateType.CELLULAR ? "Mobile data only" : String(st.type ?? "Unknown");
+  const tries = await Promise.all(
+    candidateHosts().map(async (host) => {
+      try {
+        const h = await getJson<Health>("/health", host);
+        return { host, ok: !!h?.ok, why: h?.ok ? "answered" : "answered, but it is not the Awaero server" };
+      } catch (e) {
+        return { host, ok: false, why: String(e).includes("Abort") ? "no answer (timed out)" : "refused or unreachable" };
+      }
+    }),
+  );
+  const macNets = [snap.learned.lan_ip, ...(snap.learned.ips ?? [])].map(subnet).filter(Boolean);
+  const mine = subnet(phoneIp);
+  let hint: string;
+  if (tries.some((t) => t.ok)) hint = "Connected. Everything is working.";
+  else if (net === "No network" || net === "Mobile data only") hint = "The phone is not on WiFi. Turn WiFi on and join the same network as the Mac, or plug in the USB cable.";
+  else if (mine && macNets.length && !macNets.includes(mine)) hint = `The phone is on ${mine}.x but the Mac was last seen on ${macNets[0]}.x. They are on different networks. Join the Mac's network, or plug in the USB cable.`;
+  else hint = "The phone and Mac look like they share a network, but the Mac does not answer. Check that the Mac is awake and the server is running. Check iPhone Settings, Awaero, Local Network is on. Some public or campus WiFi stops devices seeing each other: use your own router or the USB cable.";
+  return { phoneIp, net, tries, hint };
+}
+
 // 2 s in the foreground, 30 s otherwise (iOS suspends timers in the background anyway).
 let timer: ReturnType<typeof setInterval>;
 const schedule = () => {
   clearInterval(timer);
-  timer = setInterval(tick, AppState.currentState === "active" ? 2000 : 30_000);
+  timer = setInterval(tick, AppState.currentState === "active" ? 600 : 30_000);
 };
 
 let started = false;

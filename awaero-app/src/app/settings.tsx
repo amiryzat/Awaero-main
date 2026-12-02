@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { COLORS } from "@/lib/theme";
-import { checkWifiPath, reconnect, setHost, useSystem } from "@/lib/useSystem";
+import { router } from "expo-router";
+import { checkWifiPath, diagnose, reconnect, setHost, useSystem, type Diag } from "@/lib/useSystem";
 
 type Wifi = { ip: string | null; ok: boolean } | "checking" | null;
 
 export default function Settings() {
-  const { host, typed, status, state, candidates } = useSystem();
+  const { host, typed, status, state, candidates, paths } = useSystem();
   const [draft, setDraft] = useState(typed);
   const [wifi, setWifi] = useState<Wifi>(null);
+  const [diag, setDiag] = useState<Diag | "running" | null>(null);
 
   const run = useCallback(() => checkWifiPath().then(setWifi), []);
   const check = useCallback(() => {
@@ -25,7 +27,7 @@ export default function Settings() {
     status === "ok"
       ? `Connected to ${host}. Data source: ${state?.source === "replay" ? "replay fixture" : "live log"}.`
       : status === "unreachable"
-        ? "Cannot reach the Mac. Check that this phone is on the same WiFi, that iPhone Settings, Privacy and Security, Local Network has app-monitor switched on, and that state_server.py is running."
+        ? "Cannot reach the Mac. Check that this phone is on the same WiFi, that iPhone Settings, Awaero, Local Network is switched on, and that state_server.py is running."
         : "Looking for the Mac...";
 
   return (
@@ -35,12 +37,27 @@ export default function Settings() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
     >
       <Text style={[styles.status, status === "ok" && { color: "#15803d" }]}>{line}</Text>
 
+      <Text style={styles.label}>Connections</Text>
+      <View style={styles.card}>
+        {paths.length === 0 && <Text style={styles.cardText}>Looking...</Text>}
+        {paths.map((p) => (
+          <Text key={p.host} style={[styles.cardText, p.ok ? { color: "#15803d", fontWeight: p.host === host ? "700" : "400" } : { color: COLORS.subtle }]}>
+            {p.kind === "cable" ? "USB cable" : p.kind === "wifi" ? "WiFi" : "Mac name"} {p.host}: {p.ok ? `connected, ${p.ms} ms${p.host === host ? " (in use)" : ""}` : "not answering"}
+          </Text>
+        ))}
+        <Text style={styles.help}>The app checks every path about once a second. If the one in use stops, it switches to another by itself. The USB cable is preferred when it is plugged in.</Text>
+      </View>
+
       <Text style={styles.label}>Wireless check</Text>
       <View style={styles.card}>
-        {wifi === "checking" ? (
+        {status !== "ok" ? (
+          <Text style={styles.cardText}>Not connected to the Mac right now, so there is nothing to check here. Use the Connection check below.</Text>
+        ) : wifi === "checking" ? (
           <Text style={styles.cardText}>Checking...</Text>
         ) : wifi === null ? (
           <Text style={styles.cardText}>Connect first, then this tells you if the cable is needed.</Text>
@@ -57,6 +74,34 @@ export default function Settings() {
         )}
         <Pressable style={({ pressed }) => [styles.minor, pressed && { opacity: 0.6 }]} onPress={check}>
           <Text style={styles.minorText}>Check again</Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.label}>Connection check</Text>
+      <View style={styles.card}>
+        {diag === "running" && <Text style={styles.cardText}>Checking...</Text>}
+        {diag && diag !== "running" && (
+          <>
+            <Text style={styles.cardText}>Phone network: {diag.net}{diag.phoneIp ? `, address ${diag.phoneIp}` : ""}</Text>
+            {diag.tries.map((t) => (
+              <Text key={t.host} style={[styles.cardText, { color: t.ok ? "#15803d" : "#b45309" }]}>
+                {t.ok ? "OK" : "No"}  {t.host}: {t.why}
+              </Text>
+            ))}
+            <Text style={[styles.cardText, { fontWeight: "700" }]}>{diag.hint}</Text>
+          </>
+        )}
+        {!diag && <Text style={styles.cardText}>Shows why the phone can or cannot reach the Mac.</Text>}
+        <Pressable style={({ pressed }) => [styles.minor, pressed && { opacity: 0.6 }]} onPress={() => { setDiag("running"); void diagnose().then(setDiag); }}>
+          <Text style={styles.minorText}>Run the check</Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.label}>Saved logs</Text>
+      <View style={styles.card}>
+        <Text style={styles.cardText}>Logs are saved on this phone whenever it connects, so you can still read them with no connection.</Text>
+        <Pressable style={({ pressed }) => [styles.minor, pressed && { opacity: 0.6 }]} onPress={() => router.push("/logs" as never)}>
+          <Text style={styles.minorText}>Open saved logs</Text>
         </Pressable>
       </View>
 
@@ -86,7 +131,7 @@ export default function Settings() {
         returnKeyType="done"
         onSubmitEditing={() => setHost(draft)}
       />
-      <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.7 }]} onPress={() => setHost(draft)}>
+      <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.7 }]} onPress={() => { Keyboard.dismiss(); void setHost(draft); }}>
         <Text style={styles.saveText}>Save</Text>
       </Pressable>
 

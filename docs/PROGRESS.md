@@ -180,6 +180,43 @@ library 1.4.7, Adafruit Unified Sensor.
   ("Amvx") excluded.
 
 ## Session log
+- **2026-12-03 (end of day)**: Two-path connection and live test. The phone app probes every address
+  continuously (cable, WiFi, name), uses the best, asks the runner-up in parallel and switches in under
+  a second; a 3 s grace stops one dropped packet blanking the screen; the screen stays awake; the Mac
+  address box is no longer hidden by the keyboard. `scripts/live_failover_test.py` stays in the shell,
+  detects the cable plugged and pulled by itself and reports timings from the server's millisecond
+  request log (`/clients`). Real phone: 7 plug-ins, 6 with cable data in 1.2 s to 2.3 s, one slow case
+  of about 29 s after the Mac chose a new USB address (not reproduced, cause unproven); 7 unplugs, longest
+  silence 0.67 s to 0.76 s, WiFi data within 0.58 s. Simulated tests: `awaero-app` `npm run test:connection`.
+  A watcher mistake is recorded for honesty: one early log was read after 20 s and wrongly reported as a
+  full run; it proved nothing and was corrected. Info icons with plain-language text on every card of
+  both apps. Remote access is future work, see `docs/CONNECTIVITY.md`.
+- **2026-12-03 (connectivity)**: Phone and dashboard connection hardening, see `docs/CONNECTIVITY.md`.
+  Server: `GET /logs` and `/logs/<name>` (read-only CSV downloads, exact-name whitelist, traversal
+  tested), `/health` lists every Mac address (`ips`), `GET /clients` shows which devices fetched what.
+  `scripts/server_autostart.sh` installs a LaunchAgent (starts at login, restarts in about 1 s when
+  killed, tested). Phone: saves every log and the last statistics whenever connected (`src/lib/offline.ts`),
+  Stats shows the saved copy with its time when the Mac is out of reach, Settings has a Connection check
+  and a Saved logs screen (open, share). Web Stats has a Logs card with downloads. Verified: server
+  selftests, HTTP tests, headless Chrome, phone reached `/logs` two seconds after connecting, LAN scan
+  found the Mac in 1.4 s. NOT verified (need a person): offline copy on the phone, cable with WiFi off,
+  changed network, hotspot. Steps in `docs/CONNECTIVITY.md`.
+- **2026-12-03**: Dashboard and phone app additions for the thesis metrics (3.2.5).
+  `state_server.py`: `/trials` now returns a 95% Wilson interval on every accuracy figure and
+  `latency` (mean and sample SD per mode for decide, actuate, VLM and trigger-to-hardware; passive
+  1429.6 ms SD 169.2 n=14, active 47.7 ms SD 28.6 n=28 from the current `trials.csv`); `/metrics`
+  latency stats gained `sd`; new `GET /models` (Moondream vs Qwen from `eval_two_models_results.csv`,
+  with per-frame latencies) and `GET /scenario` (scripted-session reduction per
+  `archive/scenario_run*.csv`, mean and SD across runs). New selftests cover all of it.
+  `stats_report.py` reuses the server's latency code (one definition). Web Stats: accuracy
+  confidence interval, Response time (trials) card, Model latency card with a line chart, Scripted
+  session card, SD on the latency cards, vertical bar chart with hover tooltip. Trials: segmented
+  capture delay, ten-tick progress scale, line icons. Phone Stats: the same cards, plus Capture tab,
+  Point and Rock trial paths, animated numbers, latency explainer, web palette, page fade-in.
+  Trigger-to-hardware starts at the first correct VLM read, not the operator's movement.
+  Checked in headless Chrome against the real server (all numbers cross-checked with an independent
+  `statistics.stdev` calculation, no console errors). Phone build installs and connects; the phone
+  screens themselves were not inspected. Not built: Controls override (v2) and server auto-start.
 - **2026-12-02**: Web dashboard viva update (done by Codex, commit `bd16b8d`, notes in
   `web-dashboard/PRD.md` Section 12). One-click "Open dashboard" entry; the dashboard's
   own fullscreen button removed (use the browser's); light palette kept under OS dark

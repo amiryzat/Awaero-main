@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
+import { TitleRow } from "@/components/InfoTip";
 import ReplayBanner from "@/components/ReplayBanner";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
@@ -102,7 +103,7 @@ export default function Capture() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
       {...shrinkOnScroll}
     >
-      <Text style={styles.title}>Capture</Text>
+      <TitleRow id="capture-camera" inline><Text style={styles.title}>Capture</Text></TitleRow>
       <ReplayBanner state={state} />
       {!connected && (
         <View style={styles.card}>
@@ -165,7 +166,7 @@ export default function Capture() {
 
       {total > 0 && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Review and fix labels</Text>
+          <TitleRow id="capture-review"><Text style={styles.cardTitle}>Review and fix labels</Text></TitleRow>
           <Text style={styles.caption}>Check each frame matches its label. Tap X to remove a bad one.</Text>
           {ACTIVITIES.map((a) => {
             const files = info?.files[a.id] ?? [];

@@ -4,6 +4,8 @@ import { useCallback, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
+import InfoTip, { TitleRow } from "@/components/InfoTip";
+import type { InfoId } from "@/lib/info";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, APPLIANCE_LABELS, decisionLabel } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -55,10 +57,13 @@ function CameraFeed({ host, enabled }: { host: string; enabled: boolean }) {
   );
 }
 
-function Stage({ name, value, note, struck }: { name: string; value: string; note?: string; struck?: boolean }) {
+function Stage({ name, value, note, struck, info }: { name: string; value: string; note?: string; struck?: boolean; info?: InfoId }) {
   return (
     <View style={styles.stage}>
-      <Text style={styles.stageName}>{name}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Text style={styles.stageName}>{name}</Text>
+        {info && <InfoTip id={info} />}
+      </View>
       <View style={{ flex: 1, alignItems: "flex-end" }}>
         <Text style={[styles.stageValue, struck && styles.struck]}>{value}</Text>
         {note && <Text style={styles.stageNote}>{note}</Text>}
@@ -81,14 +86,15 @@ export default function Live() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
       {...shrinkOnScroll}
     >
-      <Text style={styles.title}>Pipeline</Text>
+      <TitleRow id="live-pipeline" inline><Text style={styles.title}>Pipeline</Text></TitleRow>
       <ReplayBanner state={state} />
 
       <CameraFeed host={host} enabled={status === "ok"} />
 
       <View style={styles.edge}>
         <Ionicons name="lock-closed" size={16} color="#15803d" />
-        <Text style={styles.edgeText}>All inference local on this Mac. No cloud. Video stays on this WiFi.</Text>
+        <Text style={[styles.edgeText, { flex: 1 }]}>All inference local on this Mac. No cloud. Video stays on this WiFi.</Text>
+        <InfoTip id="live-local" />
       </View>
 
       {!cur ? (
@@ -104,6 +110,7 @@ export default function Live() {
               <Stage name="Pose" value={show(cur.pose)} />
               <Stage
                 name="VLM"
+                info="live-vlm"
                 value={cur.vlm ?? "not run"}
                 struck={state?.gate_active}
                 note={
@@ -114,7 +121,7 @@ export default function Live() {
                       : undefined
                 }
               />
-              <Stage name="Phone" value={show(cur.phone)} note="metadata only, does not affect control" />
+              <Stage name="Phone" info="live-phone" value={show(cur.phone)} note="metadata only, does not affect control" />
               <Stage name="Fused profile" value={`${cur.profile}  ${decisionLabel(cur)}`} />
             </>
           ) : (

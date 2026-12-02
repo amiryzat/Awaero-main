@@ -46,7 +46,7 @@ export type SystemState = {
   override: { active: boolean; expires_in_s: number } | null;
 };
 
-export type Stat = { n: number; mean: number; p50: number; p95: number };
+export type Stat = { n: number; mean: number; sd: number | null; p50: number; p95: number };
 
 export type Metrics = {
   window: { from: string; to: string; seconds: number };

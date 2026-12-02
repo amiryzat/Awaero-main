@@ -19,6 +19,21 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
+## Update 2026-12-03 (read this first)
+- **Connection.** The phone app now holds several paths to the Mac at once (USB cable, WiFi, Bonjour
+  name) and switches within a second; it saves logs and statistics when connected and shows the saved
+  copy when it cannot reach the Mac; it keeps the screen on. No software can guarantee a connection on
+  a network that isolates devices, so for the viva use the dashboard on the Mac (`http://localhost:8000`),
+  the USB cable, or a network we control. Details, measurements and the open slow case:
+  `docs/CONNECTIVITY.md`. `scripts/server_autostart.sh` starts the server at login and restarts it.
+- **Dashboard and app cards** now cover the thesis metrics (3.2.5): accuracy with a confidence
+  interval, response time mean and SD per mode, model latency (Moondream vs Qwen), the scripted
+  session, logs download, and plain-language help on every card. `stats_report.py` regenerates the
+  numbers from the CSVs; `docs/SCENARIO.md` is the scripted session still to be run.
+- **Still to do:** run the scripted session, re-run the live test and trials including Point and Rock,
+  fill the open items in `docs/CHECKLIST.md`. Remote access from outside the room is future work
+  (`docs/CONNECTIVITY.md`).
+
 ## Current state (2026-11-22)
 - **The full camera->VLM->LED 5-appliance live run is DONE and validated**
   (2026-11-22). The revised policy, sticky gesture toggle overrides, and AC/fan

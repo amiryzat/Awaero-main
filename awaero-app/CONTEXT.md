@@ -37,3 +37,10 @@ with `state_server.py`, the Python wins.
   "Not yet measured".
 - At the end of a change, build and install it on the iPhone yourself
   (`npm run ios:phone`, then relaunch). Do not ask him to.
+
+## Connection and saved data (2026-12-03)
+Read `../docs/CONNECTIVITY.md` first. The app keeps several paths to the Mac alive at once
+(cable, WiFi, Bonjour name) and switches instantly; it saves logs and statistics whenever connected
+and shows the saved copy when the Mac is out of reach. It keeps the screen awake. Every card has an
+info icon whose plain-language text is in `src/lib/info.ts` (mirrored in the web dashboard).
+`npm run test:connection` checks the connection logic without a phone.

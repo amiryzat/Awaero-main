@@ -22,12 +22,14 @@ import json
 import math
 import mimetypes
 import os
+import re
+import subprocess
 import socket
 import threading
 import time
 from datetime import date, datetime, time as dtime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(HERE, "live_log.csv")
@@ -138,12 +140,12 @@ def decision(r):
 # ---- metrics ----------------------------------------------------------------
 
 def stat(vals):
-    """n / mean / p50 / p95, nearest-rank percentiles. None when there is no data."""
+    """n / mean / sd (sample) / p50 / p95, nearest-rank percentiles. None when there is no data."""
     if not vals:
         return None
     v = sorted(vals)
     pick = lambda q: v[max(0, math.ceil(q * len(v)) - 1)]
-    return {"n": len(v), "mean": round(sum(v) / len(v), 2), "p50": pick(0.5), "p95": pick(0.95)}
+    return {"n": len(v), "mean": round(sum(v) / len(v), 2), "sd": _msd(v)["sd"], "p50": pick(0.5), "p95": pick(0.95)}
 
 
 def _iso(ts):
@@ -279,11 +281,47 @@ def _read_trials(path=TRIALS_PATH):
         return []
 
 
+def wilson(k, n, z=1.96):
+    """95% Wilson score interval for k of n, in percent."""
+    p, d = k / n, 1 + z * z / n
+    c, a = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round((c - a) / d * 100, 1), round((c + a) / d * 100, 1)]
+
+
 def _summ(rows):
     if not rows:
         return None
     c = sum(r.get("correct") == "True" for r in rows)
-    return {"n": len(rows), "correct": c, "pct": round(100 * c / len(rows), 1)}
+    return {"n": len(rows), "correct": c, "pct": round(100 * c / len(rows), 1), "ci": wilson(c, len(rows))}
+
+
+def _msd(vals):
+    """n, mean, sample SD (n-1); None for no data, sd None for a single value."""
+    if not vals:
+        return None
+    m = sum(vals) / len(vals)
+    sd = math.sqrt(sum((x - m) ** 2 for x in vals) / (len(vals) - 1)) if len(vals) > 1 else None
+    return {"n": len(vals), "mean": round(m, 2), "sd": round(sd, 2) if sd is not None else None}
+
+
+def trial_latency(rows):
+    """Thesis 3.2.5: response time as mean and SD per mode. total_ms = trigger-to-hardware:
+    VLM read + decide + actuate (PASSIVE, only trials that logged the VLM time) or
+    decide + actuate (ACTIVE). It starts at the first correct VLM read, not at the operator's
+    movement, and excludes the 2-read debounce and the unoccupied delay."""
+    out = {}
+    for mode in ("PASSIVE", "ACTIVE"):
+        rs = [r for r in rows if r.get("mode") == mode]
+        col = lambda k: [v for v in (_num(r.get(k)) for r in rs) if v is not None]
+        tot = []
+        for r in rs:
+            d, a, v = _num(r.get("decide_latency_ms")), _num(r.get("actuate_latency_ms")), _num(r.get("vlm_latency_s"))
+            if d is None or a is None or (mode == "PASSIVE" and v is None):
+                continue
+            tot.append(d + a + (v * 1000 if mode == "PASSIVE" else 0))
+        out[mode] = {"decide_ms": _msd(col("decide_latency_ms")), "actuate_ms": _msd(col("actuate_latency_ms")),
+                     "vlm_s": _msd(col("vlm_latency_s")) if mode == "PASSIVE" else None, "total_ms": _msd(tot)}
+    return out
 
 
 def live_accuracy(path=TRIALS_PATH):
@@ -301,7 +339,58 @@ def trials_report(path=TRIALS_PATH):
     rows = _read_trials(path)
     per = {p: _summ([r for r in rows if r.get("expected") == p]) for p in TRIAL_PATHS}
     return {"rows": rows[::-1][:50], "n": len(rows),
-            "overall": _summ(rows), "per_path": {k: v for k, v in per.items() if v}}
+            "overall": _summ(rows), "per_path": {k: v for k, v in per.items() if v},
+            "latency": trial_latency(rows)}
+
+
+def scenario_report(folder=None):
+    """Scripted test session (docs/SCENARIO.md): Simulated Appliance Activation Reduction per
+    archive/scenario_run*.csv, with mean and sample SD across runs. None when no run exists."""
+    folder = folder or os.path.join(HERE, "archive")
+    try:
+        names = sorted(n for n in os.listdir(folder) if n.startswith("scenario_run") and n.endswith(".csv"))
+    except OSError:
+        return None
+    runs = []
+    for n in names:
+        p = os.path.join(folder, n)
+        with open(p) as f:
+            m = metrics(parse_log(f.read(), date.fromtimestamp(os.path.getmtime(p))), "all")
+        if m and m["activation"]:
+            a = m["activation"]
+            runs.append({"file": n, "seconds": m["window"]["seconds"], "reduction_pct": a["reduction_pct"],
+                         "per_appliance": {k: v["reduction_pct"] for k, v in a["per_appliance"].items()}})
+    if not runs:
+        return None
+    red = _msd([r["reduction_pct"] for r in runs])
+    return {"runs": runs, "mean": red["mean"], "sd": red["sd"]}
+
+
+def log_files(root=None):
+    """name -> path of the CSV logs the apps may download: every .csv in the project folder
+    and in archive/. Nothing else on disk is reachable: a request must match one of these
+    exact names, so "../x.csv" or an absolute path simply is not a key."""
+    root = root or HERE
+    out = {}
+    for folder, prefix in ((root, ""), (os.path.join(root, "archive"), "archive/")):
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue
+        for n in names:
+            p = os.path.join(folder, n)
+            if n.endswith(".csv") and os.path.isfile(p):
+                out[prefix + n] = p
+    return out
+
+
+def logs_listing(root=None):
+    """For GET /logs: what can be downloaded, newest first."""
+    rows = []
+    for name, p in log_files(root).items():
+        st = os.stat(p)
+        rows.append({"name": name, "bytes": st.st_size, "modified": _iso(st.st_mtime)})
+    return sorted(rows, key=lambda r: r["modified"], reverse=True)
 
 
 def capture_counts(path=None):
@@ -505,6 +594,28 @@ def local_name():
         return None
 
 
+CLIENTS = {}   # ip -> last request, so "did the phone really reach the Mac?" can be answered
+
+
+def all_ips():
+    """Every IPv4 address this Mac answers on (WiFi, USB cable, hotspot, ...), best route
+    first, loopback excluded. The phone tries each one, so a changed network or a cable
+    both keep working without typing anything."""
+    ips = []
+    first = lan_ip()
+    if first != "127.0.0.1":
+        ips.append(first)
+    try:
+        out = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=3).stdout
+        for m in re.finditer(r"\binet (\d+\.\d+\.\d+\.\d+) ", out):
+            ip = m.group(1)
+            if not ip.startswith("127.") and ip not in ips:
+                ips.append(ip)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ips
+
+
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -576,11 +687,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path != "/clients":                     # the check itself must not look like a client
+            c = CLIENTS.setdefault(self.client_address[0], {"paths": {}, "ms": {}})
+            seg = "/" + url.path.split("/")[1]                      # per first segment: /logs, /state, ...
+            c["paths"][seg] = _iso(time.time())
+            c["ms"][seg] = int(time.time() * 1000)                  # exact, for timing tests (scripts/live_failover_test.py)
         q = parse_qs(url.query)
         if url.path == "/health":
             self._send(200, {"ok": True, "source": "replay" if SRC.replay else "live",
                              "rows": len(SRC.load()), "log_path": SRC.path,
-                             "lan_ip": lan_ip(), "local_name": local_name()})
+                             "lan_ip": lan_ip(), "ips": all_ips(), "local_name": local_name()})
         elif url.path == "/state":
             self._send(200, SRC.state())
         elif url.path == "/history":
@@ -591,6 +707,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, SRC.metrics(q.get("window", ["session"])[0]))
         elif url.path == "/trials":
             self._send(200, trials_report())
+        elif url.path == "/clients":
+            self._send(200, CLIENTS)
+        elif url.path == "/logs":
+            self._send(200, logs_listing())
+        elif url.path.startswith("/logs/"):
+            path = log_files().get(unquote(url.path[len("/logs/"):]))
+            if not path:
+                return self._send(404, {"error": "no such log"})
+            try:
+                with open(path, "rb") as f:
+                    self._send(200, f.read(), "text/csv")
+            except OSError:
+                self._send(404, {"error": "no such log"})
+        elif url.path == "/scenario":
+            self._send(200, scenario_report())
         elif url.path == "/models":
             self._send(200, model_comparison())
         elif url.path == "/capture":
@@ -760,7 +891,7 @@ def _selftest_mixed():
 
     # One latency sample per inference: the 3 VLM rows, NOT the copies that the
     # PASSIVE rows carry (counting those too would report n=6).
-    assert m["latency"]["vlm_s"] == {"n": 3, "mean": 1.73, "p50": 1.2, "p95": 3.0}
+    assert m["latency"]["vlm_s"] == {"n": 3, "mean": 1.73, "sd": 1.1, "p50": 1.2, "p95": 3.0}
     print("selftest mixed ok")
 
 
@@ -782,7 +913,7 @@ def _selftest():
     assert m["activation"]["reduction_pct"] == 53.3                  # (40 + 56 + 64) / 3
     dist = m["profile_distribution"]                                  # passive seconds = 500
     assert [dist[p]["pct"] for p in PROFILES] == [24.0, 36.0, 8.0, 32.0]
-    assert m["latency"]["vlm_s"] == {"n": 2, "mean": 15.5, "p50": 15.0, "p95": 16.0}
+    assert m["latency"]["vlm_s"] == {"n": 2, "mean": 15.5, "sd": 0.71, "p50": 15.0, "p95": 16.0}
     assert m["latency"]["decide_ms"] == {"PASSIVE": None, "ACTIVE": None}   # not logged, not zero
 
     assert [t["seconds"] for t in m["timeline"]] == [60, 120, 180, 40, 0, 100, 0]
@@ -806,6 +937,8 @@ def _selftest():
     _selftest_trials()
     _selftest_capture()
     _selftest_models()
+    _selftest_stats()
+    _selftest_logs()
 
 
 def _selftest_capture():
@@ -844,7 +977,7 @@ def _selftest_trials():
                             "decide_latency_ms": "", "actuate_latency_ms": ""})
         a = live_accuracy(p)
         assert a["n"] == 5 and a["correct"] == 4 and a["pct"] == 80.0, a
-        assert a["per_profile"]["A"] == {"n": 3, "correct": 2, "pct": 66.7}, a["per_profile"]["A"]
+        assert a["per_profile"]["A"] == {"n": 3, "correct": 2, "pct": 66.7, "ci": [20.8, 93.9]}, a["per_profile"]["A"]
         assert a["per_profile"]["T"] is None, a["per_profile"]["T"]   # no T trial -> null
         assert live_accuracy(os.path.join(d, "none.csv")) is None     # no file -> no figure
     print("selftest trials ok")
@@ -867,10 +1000,52 @@ def _selftest_models():
     print("models selftest ok")
 
 
+def _selftest_stats():
+    import tempfile
+    rows = [{"mode": "PASSIVE", "correct": "True", "decide_latency_ms": "40", "actuate_latency_ms": "0.1", "vlm_latency_s": "1.0"},
+            {"mode": "PASSIVE", "correct": "True", "decide_latency_ms": "60", "actuate_latency_ms": "0.1", "vlm_latency_s": "2.0"},
+            {"mode": "PASSIVE", "correct": "False", "decide_latency_ms": "50", "actuate_latency_ms": "0.1", "vlm_latency_s": ""},
+            {"mode": "ACTIVE", "correct": "True", "decide_latency_ms": "30", "actuate_latency_ms": "0.1", "vlm_latency_s": ""}]
+    lat = trial_latency(rows)
+    assert lat["PASSIVE"]["decide_ms"] == {"n": 3, "mean": 50.0, "sd": 10.0}
+    assert lat["PASSIVE"]["total_ms"]["n"] == 2 and lat["PASSIVE"]["total_ms"]["mean"] == 1550.1   # rows without a VLM time are skipped
+    assert lat["ACTIVE"]["vlm_s"] is None and lat["ACTIVE"]["total_ms"] == {"n": 1, "mean": 30.1, "sd": None}
+    assert wilson(10, 10)[1] == 100.0 and wilson(10, 10)[0] == 72.2 and _summ(rows)["ci"] == wilson(3, 4)
+    with tempfile.TemporaryDirectory() as d:
+        assert scenario_report(d) is None
+        for n in ("scenario_run1.csv", "scenario_run2.csv", "ignored.csv"):
+            with open(os.path.join(d, n), "w") as f:
+                f.write(FIVE_CSV)
+        sc = scenario_report(d)
+        want = metrics(parse_log(FIVE_CSV, date.today()), "all")["activation"]["reduction_pct"]
+        assert [r["file"] for r in sc["runs"]] == ["scenario_run1.csv", "scenario_run2.csv"]
+        assert sc["mean"] == want and sc["sd"] == 0.0
+    print("stats selftest ok")
+
+
+def _selftest_logs():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "archive"))
+        for rel in ("live_log.csv", "trials.csv", "notes.txt", "archive/run1.csv", "archive/pic.jpg"):
+            with open(os.path.join(d, rel), "w") as f:
+                f.write("a,b\n1,2\n")
+        names = set(log_files(d))
+        assert names == {"live_log.csv", "trials.csv", "archive/run1.csv"}, names
+        for bad in ("../x.csv", "archive/../live_log.csv", "/etc/passwd", "notes.txt", "archive/pic.jpg"):
+            assert bad not in log_files(d)
+        assert {r["name"] for r in logs_listing(d)} == names
+        assert all(r["bytes"] == 8 for r in logs_listing(d))
+    ips = all_ips()
+    assert all(re.fullmatch(r"\d+\.\d+\.\d+\.\d+", i) and not i.startswith("127.") for i in ips)
+    print("logs selftest ok")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="LAN state server for app-monitor")
     ap.add_argument("--replay", metavar="CSV", help="serve a fixture instead of live_log.csv")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default="0.0.0.0", help="address to listen on (scripts/test_usb.sh binds the cable address only)")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -882,4 +1057,4 @@ if __name__ == "__main__":
         print(f"Phone address: {lan_ip()}  (port {args.port})")
         if name:
             print(f"  or, better: {name}   (keeps working when the IP changes)")
-        ThreadingHTTPServer(("0.0.0.0", args.port), Handler).serve_forever()
+        ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()

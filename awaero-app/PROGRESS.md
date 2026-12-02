@@ -1,10 +1,37 @@
 # Progress: awaero-app
 
-Read with `CONTEXT.md`. Last updated: 2026-11-16.
+Read with `CONTEXT.md`. Last updated: 2026-12-03.
 
 ## Status
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
+
+## 2026-12-03: connection, saved data, new screens
+- **Two or more connections at once.** `src/lib/useSystem.ts` probes every address all the time (USB
+  cable, WiFi, Bonjour name, plus every Mac address the server reports in `/health`) and keeps a live
+  table, shown in Settings, Connections. Data comes from the best live path (typed address, cable,
+  WiFi, names); the runner-up is asked at the same moment and used if the best has not answered in
+  0.35 s. A path stays live 3 s after its last answer so one dropped packet never blanks the screen.
+  If nothing answers it keeps searching and sweeps the phone's own network every 10 s.
+- **Screen stays on** (`expo-keep-awake` in `src/app/_layout.tsx`). A locked iPhone stops answering on
+  WiFi and pauses the app, which looked like a dead network.
+- **Saved data** (`src/lib/offline.ts`). While connected it saves every CSV log once a minute and the
+  last statistics. Stats shows the saved copy with its time when the Mac is out of reach; Settings,
+  Saved logs (`src/app/logs.tsx`) opens and shares the files. A live decision is never replayed.
+- **Settings:** a Connection check explains in plain words why it cannot connect, and the keyboard no
+  longer covers the Mac address box.
+- **New screens and cards:** Capture tab, Point and Rock trial paths, animated numbers, vertical bar
+  chart and line chart (`react-native-svg`), Response time (trials), Model latency, Scripted session,
+  confidence interval, SD on the latency rows, web palette, page fade-in, and an info icon with a
+  plain-language explanation on every card (`src/lib/info.ts`, same wording as the web).
+- **Tests:** `npm run test:connection` runs 5 files in `scripts/connection-tests/` against the real
+  `useSystem.ts` and `offline.ts` with a fake Mac: failover with a hanging cable, no blinking under
+  20% packet loss and 15% hanging requests, a changed Mac address, a new USB address, the offline cache.
+- **Install without a cable:** `npm run ios:phone` builds, installs over WiFi and relaunches. If the
+  launch is refused the phone is locked: unlock and retry.
+- **Measured on the real phone:** plug-in to data over the cable 1.2 s to 2.3 s (one slow case of
+  about 29 s after the Mac chose a new USB address, cause unproven); unplug leaves at most 0.76 s of
+  silence and WiFi data arrives within 0.58 s. See `../docs/CONNECTIVITY.md`.
 
 ## What changed versus app-monitor (2026-11-16)
 The app was brought up to the data the web dashboard already shows.

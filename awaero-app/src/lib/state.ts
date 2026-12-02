@@ -32,8 +32,15 @@ export type SystemState = {
   override: { active: boolean; expires_in_s: number } | null;
 };
 
-export type Stat = { n: number; mean: number; p50: number; p95: number };
-export type Summ = { n: number; correct: number; pct: number };
+export type Stat = { n: number; mean: number; sd: number | null; p50: number; p95: number };
+export type Summ = { n: number; correct: number; pct: number; ci?: [number, number] };
+
+// Mean and sample SD from /trials (thesis 3.2.5, per mode). total_ms is trigger to hardware.
+export type MeanSD = { n: number; mean: number; sd: number | null } | null;
+export type ModeLatency = { decide_ms: MeanSD; actuate_ms: MeanSD; vlm_s: MeanSD; total_ms: MeanSD };
+
+// GET /scenario: scripted-session reduction per archived run, or null before any run.
+export type Scenario = { runs: { file: string; seconds: number; reduction_pct: number }[]; mean: number; sd: number | null } | null;
 
 // One row of trials.csv, exactly as the server returns it (all strings).
 export type TrialRow = {
@@ -54,6 +61,7 @@ export type TrialsReport = {
   n: number;
   overall: Summ | null;
   per_path: Record<string, Summ>;
+  latency: { PASSIVE: ModeLatency; ACTIVE: ModeLatency } | null;
 };
 
 // GET /metrics

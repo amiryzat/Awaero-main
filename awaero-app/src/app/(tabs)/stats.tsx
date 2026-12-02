@@ -1,9 +1,11 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedNumber from "@/components/AnimatedNumber";
+import InfoTip from "@/components/InfoTip";
 import LineChart from "@/components/LineChart";
+import type { InfoId } from "@/lib/info";
 import VerticalBars from "@/components/VerticalBars";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
@@ -14,14 +16,17 @@ import {
   PROFILE_LABELS,
   TRIAL_PATHS,
   type Metrics,
+  type MeanSD,
   type Models,
+  type Scenario,
   type Profile,
   type Stat,
   type TrialsReport,
 } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
-import { getJson, useSystem } from "@/lib/useSystem";
+import { loadJson } from "@/lib/offline";
+import { useSystem } from "@/lib/useSystem";
 
 // The RO3 report, ordered like RO3's own clauses (PRD 7.3). Every figure comes
 // from GET /metrics; anything the server cannot compute renders as
@@ -55,12 +60,12 @@ function dur(s: number): string {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
-function Card({ title, source, action, children }: { title: string; source?: string; action?: ReactNode; children: ReactNode }) {
+function Card({ title, source, info, infoExtra, children }: { title: string; source?: string; info: InfoId; infoExtra?: ReactNode; children: ReactNode }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
         <Text style={styles.cardTitle}>{title}</Text>
-        {action}
+        <InfoTip id={info} extra={infoExtra} />
       </View>
       {children}
       {source && <Text style={styles.source}>{source}</Text>}
@@ -96,51 +101,28 @@ function Lane({ segs }: { segs: { seconds: number; color: string }[] }) {
   );
 }
 
-// What each stage means, in plain words (same text as the web dashboard).
+// Plain-words meaning of each latency step, shown in the info popup.
 const LATENCY_WHY = [
-  ["Decide, passive", "Time to turn one camera frame into a room decision while watching the room. Well under the blink of an eye."],
-  ["Decide, active", "The same decision step, but while reading a hand gesture instead of posture."],
-  ["Actuate", "Sending the on/off command to the Arduino over USB. Effectively instant."],
-  ["VLM call", "The AI vision model recognising your posture (sitting / standing / lying). This is the slowest step, and why a posture change takes a moment to show up."],
+  ["Decide, passive", "How long the system takes to work out what you are doing from one camera picture."],
+  ["Decide, active", "The same step, but for a hand sign."],
+  ["Actuate", "How long it takes to send the on or off command. It is almost instant."],
+  ["VLM call", "How long the picture-reading program takes to say if you are sitting, standing or lying. This is the slowest step, so a change takes a moment to show."],
 ] as const;
 
-function LatencyExplain({ data, onClose }: { data: Metrics; onClose: () => void }) {
-  const { decide_ms, actuate_ms, vlm_s } = data.latency;
-  const rows: [Stat | null, string][] = [[decide_ms.PASSIVE, "ms"], [decide_ms.ACTIVE, "ms"], [actuate_ms, "ms"], [vlm_s, "s"]];
+// One trials-based row: the mean, with SD and n under it. Median and the full text are in the Explain popup.
+function TrialRow({ name, m, last }: { name: string; m: MeanSD; last?: boolean }) {
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <View style={styles.sheetHead}>
-            <Text style={styles.cardTitle}>Response latency, explained</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close" hitSlop={12}>
-              <Text style={styles.close}>X</Text>
-            </Pressable>
-          </View>
-          <ScrollView>
-            <Text style={styles.caption}>The stages between seeing a camera frame and switching an appliance.</Text>
-            <Text style={[styles.caption, { marginBottom: 6 }]}>p50 typical (median), p95 near worst case, n samples measured</Text>
-            {LATENCY_WHY.map(([name, why], i) => {
-              const [stat, unit] = rows[i];
-              return (
-                <View key={name} style={styles.whyRow}>
-                  <View style={styles.whyHead}>
-                    <Text style={styles.latName}>{name}</Text>
-                    <Text style={styles.latValue}>{stat ? `${stat.mean} ${unit}` : "-"}</Text>
-                  </View>
-                  <Text style={styles.caption}>{why}</Text>
-                  {stat && (
-                    <Text style={styles.caption}>
-                      p50 {stat.p50}{unit}, p95 {stat.p95}{unit}, n={stat.n}
-                    </Text>
-                  )}
-                </View>
-              );
-            })}
-          </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <View style={[styles.latRow, last && { borderBottomWidth: 0 }]}>
+      <Text style={styles.latName}>{name}</Text>
+      {m ? (
+        <View style={styles.latRight}>
+          <Text style={styles.latValue}>{m.mean.toFixed(1)} ms</Text>
+          <Text style={styles.caption}>SD {m.sd === null ? "-" : m.sd.toFixed(1)} · n={m.n}</Text>
+        </View>
+      ) : (
+        <Text style={styles.latMissing}>Not yet measured</Text>
+      )}
+    </View>
   );
 }
 
@@ -149,13 +131,9 @@ function LatencyRow({ name, stat, unit, last }: { name: string; stat: Stat | nul
     <View style={[styles.latRow, last && { borderBottomWidth: 0 }]}>
       <Text style={styles.latName}>{name}</Text>
       {stat ? (
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={styles.latValue}>
-            {stat.mean} {unit}
-          </Text>
-          <Text style={styles.caption}>
-            mean of {stat.n}, median {stat.p50}, p95 {stat.p95}
-          </Text>
+        <View style={styles.latRight}>
+          <Text style={styles.latValue}>{stat.mean} {unit}</Text>
+          <Text style={styles.caption}>SD {stat.sd == null ? "-" : stat.sd} · p95 {stat.p95}</Text>
         </View>
       ) : (
         <Text style={styles.latMissing}>Not yet measured</Text>
@@ -171,25 +149,28 @@ export default function Stats() {
   // undefined = not loaded yet, null = the server has no rows for this window
   const [m, setM] = useState<Metrics | null | undefined>(undefined);
   const [trials, setTrials] = useState<TrialsReport | null>(null);
-  const [explain, setExplain] = useState(false);
+  const [saved, setSaved] = useState<number | null>(null);
   const [models, setModels] = useState<Models | undefined>(undefined);
+  const [scenario, setScenario] = useState<Scenario | undefined>(undefined);
 
+  // When the Mac cannot be reached, the copy saved on the last connection is shown instead
+  // (loadJson), and `saved` says when it was saved so it is never mistaken for live data.
   useFocusEffect(
     useCallback(() => {
-      if (status !== "ok") return;
       let alive = true;
+      const connected = status === "ok";
       const load = () => {
-        getJson<Metrics | null>(`/metrics?window=${win}`, host)
-          .then((x) => alive && setM(x))
-          .catch(() => {});
-        getJson<TrialsReport>("/trials", host)
-          .then((x) => alive && setTrials(x))
-          .catch(() => {});
-        getJson<Models>("/models", host)
-          .then((x) => alive && setModels(x))
-          .catch(() => {});
+        loadJson<Metrics | null>(`/metrics?window=${win}`, host, connected).then((x) => {
+          if (!alive || !x) return;
+          setM(x.data);
+          setSaved(x.stale ? x.at : null);
+        });
+        loadJson<TrialsReport>("/trials", host, connected).then((x) => alive && x && setTrials(x.data));
+        loadJson<Models>("/models", host, connected).then((x) => alive && x && setModels(x.data));
+        loadJson<Scenario>("/scenario", host, connected).then((x) => alive && x && setScenario(x.data));
       };
       load();
+      if (!connected) return () => { alive = false; };
       const id = setInterval(load, 5000);
       return () => {
         alive = false;
@@ -198,14 +179,14 @@ export default function Stats() {
     }, [win, status, host]),
   );
 
-  const data = status === "ok" ? m : undefined;
+  const data = m;
   const origin = state?.source === "replay" ? "replay fixture" : "live_log.csv";
   const source = data
     ? `Source: ${origin}, ${data.timeline.length} logged decisions, ${clock(data.window.from)} to ${clock(data.window.to)}`
     : undefined;
   const offline = data?.accuracy.offline;
   // Trial accuracy covers every recorded trial: trials.csv is not windowed.
-  const acc = status === "ok" ? trials : null;
+  const acc = trials;
   const act = data?.activation;
   const tracked = act ? APPLIANCE_KEYS.filter((k) => act.per_appliance[k]) : [];
   const passiveSeconds = data ? PROFILE_ORDER.reduce((a, p) => a + data.profile_distribution[p].seconds, 0) : 0;
@@ -238,12 +219,15 @@ export default function Stats() {
 
       {status !== "ok" && (
         <View style={styles.card}>
-          <Text style={styles.caption}>{problem}</Text>
+          <Text style={styles.caption}>
+            {problem}.{saved ? ` Showing the copy saved ${new Date(saved).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : " Nothing saved on this phone yet."}
+          </Text>
         </View>
       )}
 
       <Card
         title="Trial accuracy"
+        info="stats-path"
         source={[acc?.overall && "Source: trials.csv, all recorded trials", offline && "Offline source: classify_results.csv"]
           .filter(Boolean)
           .join(". ")}
@@ -252,7 +236,7 @@ export default function Stats() {
           <>
             <Text style={styles.hero}><AnimatedNumber value={acc.overall.pct} suffix="%" /></Text>
             <Text style={styles.caption}>
-              Trial accuracy (n={acc.overall.n}): {acc.overall.correct} of {acc.overall.n} live trials correct. The
+              Trial accuracy (n={acc.overall.n}{acc.overall.ci ? `, 95% CI ${acc.overall.ci[0]} to ${acc.overall.ci[1]}` : ""}): {acc.overall.correct} of {acc.overall.n} live trials correct. The
               operator declares the true state and the server scores its own decision.
             </Text>
             <VerticalBars
@@ -287,13 +271,13 @@ export default function Stats() {
       <Card
         title="Response latency"
         source={source}
-        action={
-          data ? (
-            <Pressable style={styles.explainBtn} onPress={() => setExplain(true)} accessibilityLabel="Explain response latency">
-              <Text style={styles.explainText}>Explain</Text>
-            </Pressable>
-          ) : undefined
-        }
+        info="stats-latency"
+        infoExtra={LATENCY_WHY.map(([name, why]) => (
+          <View key={name} style={styles.whyRow}>
+            <Text style={styles.latName}>{name}</Text>
+            <Text style={styles.caption}>{why}</Text>
+          </View>
+        ))}
       >
         {data === null ? (
           <NotMeasured why="No decisions logged in this window." />
@@ -303,19 +287,30 @@ export default function Stats() {
             <LatencyRow name="Decide, active" stat={data?.latency.decide_ms.ACTIVE ?? null} unit="ms" />
             <LatencyRow name="Actuate" stat={data?.latency.actuate_ms ?? null} unit="ms" />
             <LatencyRow name="VLM call" stat={data?.latency.vlm_s ?? null} unit="s" />
-            <View style={[styles.latRow, { borderBottomWidth: 0 }]}>
-              <Text style={styles.latName}>End to end (trials)</Text>
-              <Text style={styles.latMissing}>Not yet measured</Text>
-            </View>
-            <Text style={styles.caption}>
-              Decide is frame to committed decision. Actuate is decision to serial write. End to end comes from trials
-              and will include operator reaction time.
-            </Text>
+            <TrialRow name="End to end, passive (trials)" m={acc?.latency?.PASSIVE.total_ms ?? null} />
+            <TrialRow name="End to end, active (trials)" m={acc?.latency?.ACTIVE.total_ms ?? null} last />
           </>
         )}
       </Card>
 
-      <Card title="Model latency" source="Source: eval_two_models_results.csv, same labelled frames through each model">
+      <Card title="Scripted session" info="stats-scenario" source="Source: archive/scenario_run*.csv, see docs/SCENARIO.md">
+        {!scenario ? (
+          <NotMeasured why={scenario === undefined ? "Loading." : "Run the scripted session in docs/SCENARIO.md."} />
+        ) : (
+          <>
+            <Text style={styles.hero}><AnimatedNumber value={scenario.mean} suffix="%" /></Text>
+            <Text style={styles.caption}>
+              Simulated Appliance Activation Reduction, mean of {scenario.runs.length} run{scenario.runs.length === 1 ? "" : "s"}
+              {scenario.sd === null ? "" : `, SD ${scenario.sd}`}, against an always-on baseline over the fixed script.
+            </Text>
+            {scenario.runs.map((r) => (
+              <Text key={r.file} style={styles.caption}>{r.file}: {r.reduction_pct}% over {Math.round(r.seconds)} s</Text>
+            ))}
+          </>
+        )}
+      </Card>
+
+      <Card title="Model latency" info="stats-models" source="Source: eval_two_models_results.csv, same labelled frames through each model">
         {!models ? (
           <NotMeasured why={models === undefined ? "Loading." : "Needs the offline comparison run (eval_two_models.py)."} />
         ) : (
@@ -348,9 +343,8 @@ export default function Stats() {
         )}
       </Card>
 
-      {explain && data && <LatencyExplain data={data} onClose={() => setExplain(false)} />}
 
-      <Card title="Simulated Appliance Activation Reduction" source={source}>
+      <Card title="Simulated Appliance Activation Reduction" info="stats-activation" source={source}>
         {!data || !act ? (
           <NotMeasured why={data === undefined ? "Loading." : "Needs at least two logged decisions in this window."} />
         ) : (
@@ -390,7 +384,7 @@ export default function Stats() {
         )}
       </Card>
 
-      <Card title="Profile distribution" source={source}>
+      <Card title="Profile distribution" info="stats-distribution" source={source}>
         {!data || passiveSeconds <= 0 ? (
           <NotMeasured why={data === undefined ? "Loading." : "Needs passive decisions with a measurable duration."} />
         ) : (
@@ -453,14 +447,7 @@ const styles = StyleSheet.create({
   source: { fontSize: 11, color: COLORS.subtle, marginTop: 12 },
   caption: { fontSize: 12, color: COLORS.muted, lineHeight: 17, marginTop: 2 },
   notMeasured: { fontSize: 22, fontWeight: "800", color: COLORS.subtle },
-  explainBtn: { backgroundColor: COLORS.chip, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  explainText: { fontSize: 13, fontWeight: "600", color: COLORS.ink },
-  backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.35)", justifyContent: "center", padding: 16 },
-  sheet: { backgroundColor: COLORS.card, borderRadius: 20, padding: 20, maxHeight: "82%" },
-  sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
-  close: { fontSize: 16, fontWeight: "800", color: COLORS.muted },
   whyRow: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: COLORS.hairline, gap: 4 },
-  whyHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   hero: { fontSize: 44, fontWeight: "800", color: COLORS.ink, letterSpacing: -1 },
 
   compare: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.hairline },
@@ -471,10 +458,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    paddingVertical: 6,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.hairline,
   },
+  latRight: { alignItems: "flex-end" },
   latName: { fontSize: 15, fontWeight: "600", color: COLORS.ink },
   latValue: { fontSize: 18, fontWeight: "800", color: COLORS.ink },
   latMissing: { fontSize: 14, fontWeight: "600", color: COLORS.subtle },
