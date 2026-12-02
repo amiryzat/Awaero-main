@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 
 // Vertical bar chart for percentages (0 to 100): faint grid, dashed 100% line,
 // bars that fade toward the baseline, and a tooltip on the selected bar. Bars
-// grow with scaleY from the bottom, the same ease as AnimatedBar. Click a bar to
-// select it; the tallest is selected by default. Mirrors awaero-app's VerticalBars.
+// grow with scaleY from the bottom, the same ease as AnimatedBar. Hover (or focus, or tap) a bar to
+// select it; the tallest is selected when nothing is hovered. Mirrors awaero-app's VerticalBars.
 const LOAD_MS = 950;
 const H = 200;
 const TICKS = [100, 75, 50, 25, 0];
@@ -48,13 +48,15 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
           </div>
         </div>
 
-        <div style={{ position: "relative", display: "flex" }}>
+        <div style={{ position: "relative", display: "flex" }} onMouseLeave={() => setPicked(null)}>
           {bars.map((b) => {
             const on = b.id === sel;
             const frac = b.pct === null ? 0 : Math.max(0, Math.min(1, b.pct / 100));
             return (
               <button
                 key={b.id}
+                onMouseEnter={() => setPicked(b.id)}
+                onFocus={() => setPicked(b.id)}
                 onClick={() => setPicked(b.id)}
                 aria-label={`${b.label}: ${b.pct === null ? "not yet measured" : `${b.pct} percent, ${b.note}`}`}
                 style={{

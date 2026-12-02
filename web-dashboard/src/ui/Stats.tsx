@@ -6,6 +6,7 @@ import type { MetricsWindow } from "../lib/useSystem";
 import RubberSegment from "./RubberSegment";
 import AnimatedNumber from "./AnimatedNumber";
 import VerticalBars from "./VerticalBars";
+import LineChart from "./LineChart";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
@@ -54,6 +55,7 @@ export default function Stats({
       </div>
 
       <AccuracyByPathCard />
+      <ModelsCard />
       {metrics ? (
         <>
           <div className="muted" style={{ fontSize: 13 }}>
@@ -202,6 +204,73 @@ function AccuracyByPathCard() {
             })}
           />
         </>
+      )}
+    </section>
+  );
+}
+
+// Model line colours: profile green and blue, a touch deeper than the bars so thin lines read on white.
+const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
+
+type ModelRow = { engine: string; n: number; correct: number; pct: number; series: number[]; latency_s: { mean: number; sd: number | null; p95: number } | null };
+
+// Offline VLM comparison (eval_two_models.py): the same labelled frames through each
+// engine. Mean latency is the headline; accuracy sits beside it. Real data from /models.
+function ModelsCard() {
+  const [rows, setRows] = useState<ModelRow[] | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    fetch("/models", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => alive && setRows(d?.engines ?? null))
+      .catch(() => alive && setRows(null));
+    return () => { alive = false; };
+  }, []);
+  return (
+    <section className="card" style={{ gridColumn: "1 / -1" }}>
+      <h3 style={{ fontSize: 16 }}>Model latency</h3>
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        Offline comparison: the same labelled frames through each vision model.
+      </p>
+      {rows === undefined ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
+      ) : !rows ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
+      ) : (
+        <div className="grid" style={{ marginTop: 12 }}>
+          {rows.map((m) => (
+            <div key={m.engine} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 14 }}>
+              <div className="muted" style={{ fontSize: 13 }}>{m.engine}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: "var(--navy)", marginTop: 2 }}>
+                {m.latency_s ? <>{m.latency_s.mean.toFixed(2)}<span className="muted" style={{ fontSize: 13, fontWeight: 600 }}> s</span></> : "-"}
+              </div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6, fontVariantNumeric: "tabular-nums" }}>
+                {m.latency_s && <>SD {m.latency_s.sd === null ? "-" : m.latency_s.sd.toFixed(2)} s · p95 {m.latency_s.p95.toFixed(2)} s · </>}n={m.n}
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 600, marginTop: 6 }}>
+                Accuracy {m.pct}% <span className="muted" style={{ fontWeight: 400 }}>({m.correct}/{m.n})</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {rows && rows.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>Latency per frame, in the order the frames were run</div>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 4 }}>
+            {rows.map((m, k) => (
+              <span key={m.engine} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 3, background: MODEL_COLORS[k % MODEL_COLORS.length] }} />
+                <span className="muted">{m.engine}</span>
+              </span>
+            ))}
+          </div>
+          <LineChart
+            unit="s"
+            xLabel="frame"
+            series={rows.map((m, k) => ({ label: m.engine, color: MODEL_COLORS[k % MODEL_COLORS.length], values: m.series }))}
+          />
+        </div>
       )}
     </section>
   );

@@ -3,6 +3,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedNumber from "@/components/AnimatedNumber";
+import LineChart from "@/components/LineChart";
 import VerticalBars from "@/components/VerticalBars";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
@@ -13,6 +14,7 @@ import {
   PROFILE_LABELS,
   TRIAL_PATHS,
   type Metrics,
+  type Models,
   type Profile,
   type Stat,
   type TrialsReport,
@@ -31,6 +33,9 @@ const WINDOWS = [
   ["all", "All"],
 ] as const;
 type Win = (typeof WINDOWS)[number][0];
+
+// Model line colours: profile green and blue, a touch deeper than the bars so thin lines read on white.
+const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
 
 const SHORT: Record<string, string> = { A: "Active", T: "Transit.", B: "Resting", C: "Empty", open_palm: "Palm" };
 
@@ -167,6 +172,7 @@ export default function Stats() {
   const [m, setM] = useState<Metrics | null | undefined>(undefined);
   const [trials, setTrials] = useState<TrialsReport | null>(null);
   const [explain, setExplain] = useState(false);
+  const [models, setModels] = useState<Models | undefined>(undefined);
 
   useFocusEffect(
     useCallback(() => {
@@ -178,6 +184,9 @@ export default function Stats() {
           .catch(() => {});
         getJson<TrialsReport>("/trials", host)
           .then((x) => alive && setTrials(x))
+          .catch(() => {});
+        getJson<Models>("/models", host)
+          .then((x) => alive && setModels(x))
           .catch(() => {});
       };
       load();
@@ -303,6 +312,39 @@ export default function Stats() {
               and will include operator reaction time.
             </Text>
           </>
+        )}
+      </Card>
+
+      <Card title="Model latency" source="Source: eval_two_models_results.csv, same labelled frames through each model">
+        {!models ? (
+          <NotMeasured why={models === undefined ? "Loading." : "Needs the offline comparison run (eval_two_models.py)."} />
+        ) : (
+          models.engines.map((m, i) => (
+            <View key={m.engine} style={[styles.latRow, i === models.engines.length - 1 && { borderBottomWidth: 0 }]}>
+              <Text style={styles.latName}>{m.engine}</Text>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={styles.latValue}>{m.latency_s ? `${m.latency_s.mean.toFixed(2)} s` : "-"}</Text>
+                <Text style={styles.caption}>
+                  {m.latency_s ? `SD ${m.latency_s.sd === null ? "-" : m.latency_s.sd.toFixed(2)}, p95 ${m.latency_s.p95.toFixed(2)}, ` : ""}n={m.n}
+                </Text>
+                <Text style={styles.caption}>accuracy {m.pct}% ({m.correct}/{m.n})</Text>
+              </View>
+            </View>
+          ))
+        )}
+        {models && models.engines.length > 0 && (
+          <View style={{ marginTop: 14 }}>
+            <Text style={styles.caption}>Latency per frame (s), in the order the frames were run</Text>
+            <View style={[styles.legend, { gap: 14, marginVertical: 8 }]}>
+              {models.engines.map((m, k) => (
+                <View key={m.engine} style={styles.legend}>
+                  <View style={[styles.swatch, { backgroundColor: MODEL_COLORS[k % MODEL_COLORS.length] }]} />
+                  <Text style={styles.axisText}>{m.engine}</Text>
+                </View>
+              ))}
+            </View>
+            <LineChart series={models.engines.map((m, k) => ({ label: m.engine, color: MODEL_COLORS[k % MODEL_COLORS.length], values: m.series }))} />
+          </View>
         )}
       </Card>
 

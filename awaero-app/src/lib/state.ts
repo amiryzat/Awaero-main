@@ -142,3 +142,10 @@ export const TRIAL_PATHS = [
 ] as const;
 const TRIAL_LABELS: Record<string, string> = Object.fromEntries(TRIAL_PATHS.map((p) => [p.id, p.label]));
 export const trialLabel = (id: string | null | undefined) => (id ? (TRIAL_LABELS[id] ?? id) : "-");
+
+// GET /models: offline Moondream vs Qwen comparison (eval_two_models_results.csv), or null.
+export type ModelRow = {
+  engine: string; n: number; correct: number; pct: number; series: number[];
+  latency_s: { mean: number; sd: number | null; p95: number } | null;
+};
+export type Models = { engines: ModelRow[] } | null;

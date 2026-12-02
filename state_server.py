@@ -35,6 +35,7 @@ EVAL_PATH = os.path.join(HERE, "classify_results.csv")
 FRAME_PATH = os.path.join(HERE, "live_frame.jpg")   # written by live_system.py
 DIST = os.path.join(HERE, "web-dashboard", "dist")  # the built web dashboard (PRD 6.2)
 TRIALS_PATH = os.path.join(HERE, "trials.csv")      # written by the Trials recorder (RO3)
+MODELS_PATH = os.path.join(HERE, "eval_two_models_results.csv")  # offline Moondream vs Qwen run
 RAW_PATH = os.path.join(HERE, "live_raw.jpg")       # CLEAN frame, written by live_system.py
 EVAL_DIR = os.path.join(HERE, "eval_frames")        # captured labelled frames for the VLM A/B
 EVAL_LABELS = os.path.join(EVAL_DIR, "labels.csv")  # manifest: file,label,time
@@ -234,6 +235,28 @@ def offline_accuracy(path=EVAL_PATH):
     correct = sum(r.get("correct") == "True" for r in rows)
     return {"n": len(rows), "correct": correct,
             "pct": round(100 * correct / len(rows), 1), "captured_at": _iso(captured)}
+
+
+def model_comparison(path=MODELS_PATH):
+    """Offline VLM comparison from eval_two_models.py: per engine accuracy and
+    latency (mean, sample SD, p95) over the same labelled frames. None when absent."""
+    try:
+        with open(path, newline="") as f:
+            rows = list(csv.DictReader(f))
+    except OSError:
+        return None
+    out = []
+    for eng in sorted({r["engine"] for r in rows}):
+        rs = [r for r in rows if r["engine"] == eng]
+        series = [float(r["latency_s"]) for r in rs if r.get("latency_s")]   # frame order, for the line chart
+        lat = sorted(series)
+        k = sum(r["correct"] == "True" for r in rs)
+        mean = sum(lat) / len(lat) if lat else None
+        sd = math.sqrt(sum((x - mean) ** 2 for x in lat) / (len(lat) - 1)) if len(lat) > 1 else None
+        out.append({"engine": eng, "n": len(rs), "correct": k, "pct": round(100 * k / len(rs), 1), "series": series,
+                    "latency_s": {"mean": round(mean, 2), "sd": round(sd, 2) if sd is not None else None,
+                                  "p95": lat[max(0, math.ceil(0.95 * len(lat)) - 1)]} if lat else None})
+    return {"engines": out} if out else None
 
 
 # ---- trials (RO3 live accuracy) ---------------------------------------------
@@ -568,6 +591,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, SRC.metrics(q.get("window", ["session"])[0]))
         elif url.path == "/trials":
             self._send(200, trials_report())
+        elif url.path == "/models":
+            self._send(200, model_comparison())
         elif url.path == "/capture":
             self._send(200, {"counts": capture_counts(), "files": captured_files(),
                              "live": frame_fresh(), "labels": list(CAPTURE_LABELS)})
@@ -780,6 +805,7 @@ def _selftest():
     _selftest_midnight()
     _selftest_trials()
     _selftest_capture()
+    _selftest_models()
 
 
 def _selftest_capture():
@@ -822,6 +848,23 @@ def _selftest_trials():
         assert a["per_profile"]["T"] is None, a["per_profile"]["T"]   # no T trial -> null
         assert live_accuracy(os.path.join(d, "none.csv")) is None     # no file -> no figure
     print("selftest trials ok")
+
+
+def _selftest_models():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "m.csv")
+        with open(p, "w", newline="") as f:
+            f.write("file,true,engine,pred,correct,latency_s,description\n"
+                    "a,X,Fast,X,True,1.0,d\nb,X,Fast,Y,False,3.0,d\nc,X,Slow,X,True,10.0,d\n")
+        m = model_comparison(p)
+        fast = next(e for e in m["engines"] if e["engine"] == "Fast")
+        assert fast["n"] == 2 and fast["correct"] == 1 and fast["pct"] == 50.0
+        assert fast["latency_s"]["mean"] == 2.0 and fast["latency_s"]["sd"] == 1.41
+        assert next(e for e in m["engines"] if e["engine"] == "Slow")["latency_s"]["sd"] is None
+        assert fast["series"] == [1.0, 3.0]                     # file order, not sorted
+        assert model_comparison(os.path.join(d, "missing.csv")) is None
+    print("models selftest ok")
 
 
 if __name__ == "__main__":
