@@ -2,7 +2,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
-import { TitleRow } from "@/components/InfoTip";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -30,7 +29,7 @@ export default function Controls() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
       {...shrinkOnScroll}
     >
-      <TitleRow id="controls" inline><Text style={styles.title}>Controls</Text></TitleRow>
+      <Text style={styles.title}>Controls</Text>
       <ReplayBanner state={state} />
       <Text style={styles.subtitle}>
         Manual override is not connected yet. These show what the system has set.

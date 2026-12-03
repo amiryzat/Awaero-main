@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import InfoTip, { Label } from "./InfoTip";
 
 // Capture: build the VLM A/B evaluation set from the phone. The mounted camera
 // (what production sees) streams here; you get into a position, tap the matching
@@ -101,7 +100,7 @@ export default function Capture() {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
       <div>
         <div className="muted" style={{ fontSize: 14 }}>VLM evaluation set</div>
-        <h1 style={{ fontSize: 26, display: "flex", alignItems: "center", gap: 10 }}>Capture <InfoTip id="capture-camera" /></h1>
+        <h1 style={{ fontSize: 26 }}>Capture</h1>
       </div>
 
       <section className="card" style={{ padding: 0, overflow: "hidden", background: "#11161c",
@@ -173,7 +172,7 @@ export default function Capture() {
           or caught mid-move, so the eval set's ground truth is actually correct. */}
       {total > 0 && (
         <div>
-          <Label id="capture-review">Review &amp; fix labels</Label>
+          <div className="section-title">Review &amp; fix labels</div>
           <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
             Check each one matches its label. Tap ✕ to remove a bad frame.
           </p>

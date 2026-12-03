@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
-import { TitleRow } from "@/components/InfoTip";
 import ReplayBanner from "@/components/ReplayBanner";
 import { isProfile, TRIAL_PATHS, TRIAL_TARGET, trialLabel, type Summ, type TrialsReport } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -137,7 +136,7 @@ export default function Trials() {
       <ReplayBanner state={state} />
 
       <View style={[styles.card, styles.now]}>
-        <TitleRow id="trials-now" inline><Text style={styles.caption}>System reads now</Text></TitleRow>
+        <Text style={styles.caption}>System reads now</Text>
         <Text style={[styles.nowValue, !cur && { color: COLORS.subtle }]}>{cur ? trialLabel(cur.profile) : "Offline"}</Text>
         <Text style={styles.caption}>{cur ? `${cur.mode} mode` : problem}</Text>
         <Text style={[styles.caption, { marginTop: 10, textAlign: "center" }]}>
@@ -146,7 +145,7 @@ export default function Trials() {
         </Text>
       </View>
 
-      <TitleRow id="trials-delay"><Text style={styles.sectionTitle}>Capture delay</Text></TitleRow>
+      <Text style={styles.sectionTitle}>Capture delay</Text>
       <View style={styles.segmented}>
         {DELAYS.map((d) => (
           <Pressable key={d} style={[styles.segment, delay === d && styles.segmentOn]} onPress={() => setDelay(d)}>
@@ -162,21 +161,21 @@ export default function Trials() {
         </View>
       )}
 
-      <TitleRow id="trials-posture"><Text style={styles.sectionTitle}>Record a posture trial</Text></TitleRow>
+      <Text style={styles.sectionTitle}>Record a posture trial</Text>
       <View style={styles.grid}>
         {POSTURES.map((p) => (
           <RecordButton key={p.id} {...p} summ={data?.per_path[p.id]} disabled={blocked} />
         ))}
       </View>
 
-      <TitleRow id="trials-gesture"><Text style={styles.sectionTitle}>Record a gesture trial</Text></TitleRow>
+      <Text style={styles.sectionTitle}>Record a gesture trial</Text>
       <View style={styles.grid}>
         {GESTURES.map((p) => (
           <RecordButton key={p.id} {...p} summ={data?.per_path[p.id]} disabled={blocked} />
         ))}
       </View>
 
-      <TitleRow id="stats-path"><Text style={styles.sectionTitle}>Accuracy so far</Text></TitleRow>
+      <Text style={styles.sectionTitle}>Accuracy so far</Text>
       <View style={styles.card}>
         {data?.overall ? (
           <View style={styles.overall}>
@@ -214,7 +213,7 @@ export default function Trials() {
       {data && data.rows.length > 0 && (
         <>
           <View style={styles.titleRow}>
-            <TitleRow id="trials-recent" inline><Text style={styles.sectionTitle}>Recent</Text></TitleRow>
+            <Text style={styles.sectionTitle}>Recent</Text>
             <Pressable
               style={({ pressed }) => [styles.undo, (busy || !!pending) && styles.dim, pressed && { opacity: 0.6 }]}
               onPress={undo}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import InfoTip, { Label } from "./InfoTip";
 import type { Appliances, SystemState } from "../lib/types";
 
 // Live: the pipeline, for RO2 (PRD 7.2). Legibility over polish. This is the
@@ -16,7 +15,7 @@ export default function Live({ state }: { state: SystemState | null }) {
 
       <CameraFeed key={String(online)} enabled={online && state?.source === "live"} />
 
-      <Label id="live-pipeline">Decision pipeline</Label>
+      <div className="section-title">Decision pipeline</div>
       {cur && online ? (
         <PipelineStrip
           people={cur.people}
@@ -56,7 +55,7 @@ export default function Live({ state }: { state: SystemState | null }) {
 
       <div className="grid">
         <div className="card">
-          <Label id="live-vlm">VLM latency</Label>
+          <div className="section-title" style={{ marginTop: 0 }}>VLM latency</div>
           <div style={{ fontSize: 26, fontWeight: 800 }}>
             {cur?.vlm_latency_s != null ? `${cur.vlm_latency_s.toFixed(2)} s` : "Not yet measured"}
           </div>
@@ -64,7 +63,7 @@ export default function Live({ state }: { state: SystemState | null }) {
         </div>
 
         <div className="card">
-          <Label id="live-phone">Phone flag</Label>
+          <div className="section-title" style={{ marginTop: 0 }}>Phone flag</div>
           <div style={{ fontSize: 18, fontWeight: 700 }}>{cur?.phone ?? "Not yet measured"}</div>
           <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
             metadata only, does not affect control
@@ -73,7 +72,7 @@ export default function Live({ state }: { state: SystemState | null }) {
       </div>
 
       <div className="card">
-        <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>Runs entirely on this device <InfoTip id="live-local" /></div>
+        <div style={{ fontWeight: 700 }}>Runs entirely on this device</div>
         <div style={{ fontSize: 14, marginTop: 4, color: "var(--navy)" }}>
           All inference local on this Mac. No cloud. Video stays on this machine.
         </div>

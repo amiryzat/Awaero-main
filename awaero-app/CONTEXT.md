@@ -41,6 +41,7 @@ with `state_server.py`, the Python wins.
 ## Connection and saved data (2026-12-03)
 Read `../docs/CONNECTIVITY.md` first. The app keeps several paths to the Mac alive at once
 (cable, WiFi, Bonjour name) and switches instantly; it saves logs and statistics whenever connected
-and shows the saved copy when the Mac is out of reach. It keeps the screen awake. Every card has an
-info icon whose plain-language text is in `src/lib/info.ts` (mirrored in the web dashboard).
+and shows the saved copy when the Mac is out of reach. It keeps the screen awake. Every card on the
+Stats tab has an info icon whose plain-language text is in `src/lib/info.ts` (mirrored in the web
+dashboard); the other tabs have none.
 `npm run test:connection` checks the connection logic without a phone.

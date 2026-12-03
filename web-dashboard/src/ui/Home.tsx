@@ -1,5 +1,4 @@
 import type { Appliances, Decision, Metrics, SystemState } from "../lib/types";
-import { Label } from "./InfoTip";
 
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
 // Every value traces to a fixture row. Nothing invented.
@@ -37,7 +36,7 @@ export default function Home({
       <Hero state={state} />
 
       <div>
-        <Label id="home-state">Current state</Label>
+        <div className="section-title">Current state</div>
         <div className="grid-4">
           {PROFILE_ORDER.map((p) => (
             <ProfileCard
@@ -51,7 +50,7 @@ export default function Home({
       </div>
 
       <div>
-        <Label id="home-appliances">Appliances</Label>
+        <div className="section-title">Appliances</div>
         <div className="grid-4">
           <ApplianceTile name="Light" value={applianceState(cur, online, "light")} />
           <ApplianceTile name="Fan" value={applianceState(cur, online, "fan")} />
@@ -62,7 +61,7 @@ export default function Home({
       </div>
 
       <div>
-        <Label id="home-recent">Recent activity</Label>
+        <div className="section-title">Recent activity</div>
         <RecentList history={history} />
       </div>
     </div>

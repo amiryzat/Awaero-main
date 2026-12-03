@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
-import { TitleRow } from "@/components/InfoTip";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, decisionLabel, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
@@ -41,7 +40,7 @@ export default function Home() {
       {...shrinkOnScroll}
     >
       <View style={styles.header}>
-        <TitleRow id="home-state" inline><Text style={styles.title}>Room</Text></TitleRow>
+        <Text style={styles.title}>Room</Text>
         <View style={styles.headerRight}>
           {cur && (
             <View style={styles.modePill}>
@@ -75,7 +74,6 @@ export default function Home() {
         </View>
       </View>
 
-      <TitleRow id="home-appliances"><Text style={styles.sectionTitle}>Appliances</Text></TitleRow>
       <View style={[styles.tiles, !cur && styles.dim]}>
         {APPLIANCE_KEYS.map((k) => {
           // Every decision row logs the full appliance vector (gesture rows
@@ -99,7 +97,7 @@ export default function Home() {
         })}
       </View>
 
-      <TitleRow id="home-recent"><Text style={styles.sectionTitle}>Recent decisions</Text></TitleRow>
+      <Text style={styles.sectionTitle}>Recent decisions</Text>
       <View style={styles.card}>
         {history.length === 0 && <Text style={[styles.muted, { paddingVertical: 14 }]}>No decisions logged yet</Text>}
         {history.slice(0, 5).map((d, i) => (

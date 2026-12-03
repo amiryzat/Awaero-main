@@ -72,13 +72,3 @@ export function CardTitle({ title, id, extra }: { title: string; id: InfoId; ext
     </div>
   );
 }
-
-// Small uppercase section label with its info button beside it.
-export function Label({ children, id }: { children: ReactNode; id: InfoId }) {
-  return (
-    <div className="section-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <span>{children}</span>
-      <InfoTip id={id} />
-    </div>
-  );
-}

@@ -1,69 +1,12 @@
-// Plain-language help for every card. Short sentences, everyday words, no jargon:
+// Plain-language help for the cards on the Statistics page. Short sentences, everyday words, no jargon:
 // anyone should understand it without knowing what a "model" or "latency" is.
 // The same text lives in awaero-app/src/lib/info.ts. Change both together.
 export const INFO = {
-  "home-state": {
-    title: "Current state",
-    text: [
-      "This shows what the system thinks you are doing right now.",
-      "Active means sitting. Transitional means standing or walking. Resting means lying down. Unoccupied means nobody is in the room.",
-      "The highlighted card is the one happening now. The percentage is how much of the time the room was in that state.",
-    ],
-  },
-  "home-appliances": {
-    title: "Appliances",
-    text: [
-      "These are the things the system can switch on or off: light, fan, TV, desk lamp and air conditioner.",
-      "In this project small lights stand in for the real appliances. A lit tile means that appliance is on.",
-    ],
-  },
-  "home-recent": {
-    title: "Recent activity",
-    text: [
-      "A list of the last things the system decided, with the newest at the top.",
-      "Each line shows the state it saw and the time it happened.",
-    ],
-  },
-  "live-pipeline": {
-    title: "Decision pipeline",
-    text: [
-      "This shows the steps the system takes, one after another.",
-      "First it counts the people it can see. Then it works out what they are doing. Then it decides what to switch. Last, it switches the appliances.",
-    ],
-  },
-  "live-vlm": {
-    title: "Picture-reading time",
-    text: [
-      "The system uses a program that looks at the camera picture and says what the person is doing.",
-      "This number is how many seconds that program took to answer last time. A smaller number means a faster answer.",
-    ],
-  },
-  "live-phone": {
-    title: "Phone flag",
-    text: [
-      "This says if a phone was seen in the camera picture.",
-      "It is only extra information. It never changes what the system does.",
-    ],
-  },
   "stats-logs": {
     title: "Logs",
     text: [
       "These are the records the system saves while it runs: what it saw, what it decided, and the results of every test.",
       "Download a file to keep a copy or to open it in a spreadsheet. The newest files are at the top.",
-    ],
-  },
-  "live-local": {
-    title: "Runs on this computer",
-    text: [
-      "Everything is worked out on this computer. No pictures or data are sent over the internet.",
-      "That means it keeps working with no internet connection.",
-    ],
-  },
-  "controls": {
-    title: "Controls",
-    text: [
-      "This shows which appliances are on right now.",
-      "You cannot switch them from here yet. The system decides by itself from what the camera sees.",
     ],
   },
   "stats-path": {
@@ -127,59 +70,6 @@ export const INFO = {
     text: [
       "This shows how the time was shared between the four states while someone was in the room.",
       "A longer bar means the room spent more time in that state.",
-    ],
-  },
-  "trials-now": {
-    title: "System reads now",
-    text: [
-      "This is what the system thinks is happening this moment.",
-      "If it says offline, the system is not running yet, so tests cannot be recorded.",
-    ],
-  },
-  "trials-delay": {
-    title: "Capture delay",
-    text: [
-      "After you tap a test, the system waits this many seconds before it checks. This gives you time to move into position.",
-      "Use 20 seconds for Unoccupied, because the room needs time to look empty.",
-    ],
-  },
-  "trials-posture": {
-    title: "Record a posture trial",
-    text: [
-      "Tap what the system should see, then sit, stand, lie down or leave before the countdown ends.",
-      "The system checks its own answer at the end of the countdown and counts it as right or wrong.",
-      "The ticks show progress. Ten ticks means 10 tests are done, which is the number we aim for.",
-    ],
-  },
-  "trials-gesture": {
-    title: "Record a gesture trial",
-    text: [
-      "Tap the hand sign you will make, then make it before the countdown ends.",
-      "The system checks its own answer at the end and counts it as right or wrong.",
-      "The ticks show progress. Ten ticks means 10 tests are done.",
-    ],
-  },
-  "trials-recent": {
-    title: "Recent",
-    text: [
-      "The latest test results. The first word is what you asked for. The word after the arrow is what the system saw.",
-      "A tick means the system was right. A cross means it was wrong.",
-      "Undo last removes the newest result if you made a mistake.",
-    ],
-  },
-  "capture-camera": {
-    title: "Capture",
-    text: [
-      "Use this to build a set of photos for testing the picture-reading programs.",
-      "Get into a position, then tap the matching name. The system saves the current camera picture with that name.",
-      "Try to save 10 photos for each name. The camera must be running.",
-    ],
-  },
-  "capture-review": {
-    title: "Review and fix labels",
-    text: [
-      "These are the photos you saved. Check that each one matches its name.",
-      "If a photo is wrong or blurry, tap the X to delete it.",
     ],
   },
 } as const;

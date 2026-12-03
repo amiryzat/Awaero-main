@@ -190,7 +190,7 @@ library 1.4.7, Adafruit Unified Sensor.
   silence 0.67 s to 0.76 s, WiFi data within 0.58 s. Simulated tests: `awaero-app` `npm run test:connection`.
   A watcher mistake is recorded for honesty: one early log was read after 20 s and wrongly reported as a
   full run; it proved nothing and was corrected. Info icons with plain-language text on every card of
-  both apps. Remote access is future work, see `docs/CONNECTIVITY.md`.
+  the Stats page of both apps (removed from the other pages by request). Remote access is future work, see `docs/CONNECTIVITY.md`.
 - **2026-12-03 (connectivity)**: Phone and dashboard connection hardening, see `docs/CONNECTIVITY.md`.
   Server: `GET /logs` and `/logs/<name>` (read-only CSV downloads, exact-name whitelist, traversal
   tested), `/health` lists every Mac address (`ips`), `GET /clients` shows which devices fetched what.

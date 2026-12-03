@@ -36,19 +36,8 @@ export default function InfoTip({ id, extra }: { id: InfoId; extra?: ReactNode }
   );
 }
 
-// A heading with its info icon: pushed to the far right, or right beside the text when `inline`.
-export function TitleRow({ id, children, inline }: { id: InfoId; children: ReactNode; inline?: boolean }) {
-  return (
-    <View style={[styles.row, inline ? { gap: 8 } : { justifyContent: "space-between" }]}>
-      {children}
-      <InfoTip id={id} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   btn: { padding: 2 },
-  row: { flexDirection: "row", alignItems: "center" },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.35)", justifyContent: "center", padding: 16 },
   sheet: { backgroundColor: COLORS.card, borderRadius: 20, padding: 20, maxHeight: "82%", ...CARD_SHADOW },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },

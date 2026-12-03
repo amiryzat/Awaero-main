@@ -23,7 +23,8 @@ Built and installed on the iPhone 17 as **Awaero**, next to the old
 - **New screens and cards:** Capture tab, Point and Rock trial paths, animated numbers, vertical bar
   chart and line chart (`react-native-svg`), Response time (trials), Model latency, Scripted session,
   confidence interval, SD on the latency rows, web palette, page fade-in, and an info icon with a
-  plain-language explanation on every card (`src/lib/info.ts`, same wording as the web).
+  plain-language explanation on every card of the Stats tab (`src/lib/info.ts`, same wording as the
+  web). The other tabs have none, by request.
 - **Tests:** `npm run test:connection` runs 5 files in `scripts/connection-tests/` against the real
   `useSystem.ts` and `offline.ts` with a fake Mac: failover with a hanging cable, no blinking under
   20% packet loss and 15% hanging requests, a changed Mac address, a new USB address, the offline cache.

@@ -558,7 +558,7 @@ Controls (`override.json`) remains v2.
   by request. Accuracy by response path is a vertical bar chart with a hover tooltip.
 - **Trials:** the capture delay is a segmented control; each record card shows ten ticks for the ten
   trials RO3 asks for.
-- **Info buttons:** every card has an "i" button that opens a short plain-language explanation
-  (`src/lib/info.ts`, shared wording with the phone app).
+- **Info buttons:** every card on the Stats page has an "i" button that opens a short plain-language
+  explanation (`src/lib/info.ts`, shared wording with the phone app). Other pages have none, by request.
 - **Server endpoints used:** `/trials` (now with `latency` and confidence intervals), `/models`,
   `/scenario`, `/logs` and `/logs/<name>`. Verified in headless Chrome with no console errors.
