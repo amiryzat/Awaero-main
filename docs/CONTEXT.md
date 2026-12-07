@@ -26,8 +26,11 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   blocked; NOT proven, other causes such as power noise were not ruled out); mitigated by
   draining serial inside the firmware's OLED draw loop. Firmware recompiled and uploaded.
   (3) Desk lamp lit when sitting on the bed (Moondream listed room inventory like "a laptop" even
-  when the person was on the couch, triggering `at_desk`); fixed in `scene_activity.py` with ON_BED
-  phrases that suppress `at_desk`. All selftests pass.
+  when the person was on the couch, triggering `at_desk`); fixed in `scene_activity.py`: a person
+  described ON a bed/couch is no longer at the desk and reads RESTING (B), so the main light goes off
+  there too (change `interpret()` if unwanted). A self-audit replaying 5469 saved descriptions found
+  my first version misread a STANDING person near a bed as lying; guarded and tested. Amir tested the
+  bed live: reads B. All selftests pass.
 - **Fresh RO3 trials on the fixed code (2026-12-07): 79/90 = 87.8% (Wilson 95% CI 79.4 to 93.0),
   all 9 paths at n=10.** Postures 35/40, gestures 44/50, macro-F1 0.881. Per path: B, open_palm,
   peace 10/10; C 9/10; A, T, fist, point, rock 8/10. Passive trigger-to-hardware 2390 ms (SD 741,
@@ -37,8 +40,21 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
 - **Shutdown safety:** the Arduino now turns every appliance off after 10 s without any line from
   the Mac (watchdog in `room_node.ino`), and `live_system.py` resends the appliance state every 3 s
   as a heartbeat. `Actuator.close()` also waits 150 ms before closing the port.
-- **Still to do:** the scripted activation-reduction session (`docs/SCENARIO.md`, optional) has not
-  been run; the cardboard house is partly built; Chapters 3-5.
+- **Scripted activation-reduction session:** thesis p.48 says the adaptive on-time is compared with
+  a fixed-on baseline "using an equivalent test session", so a session is needed. A SIMULATED version
+  exists (`scripts/simulate_scenario.py`, replays the script through the real `drive_vector`): 64.0%
+  mean at ideal timing, 64.1% with the measured lag, 40.0% for light+fan+lamp only (TV and AC score
+  100% by construction). Amir says the lecturer allows a proof-of-concept simulation; get that in
+  writing. Amir STILL WANTS the real 10-minute run: one attempt on 2026-12-07 was aborted at launch
+  ("not now"), nothing was scored, no run files exist. To run it: follow `docs/SCENARIO.md`; I extract
+  the run's rows from `live_log.csv` (note the row count first) into `archive/scenario_run1.csv` and
+  score with `python stats_report.py scenario archive/scenario_run1.csv`. Do not start it until Amir says go.
+- **Still to do:** the real 10-minute run (above); cardboard house; 1000 uF capacitor then fan tuning;
+  the 5 manual connectivity tests; rebuild the phone app before any demo; Chapters 3-5 (Chapter 4
+  results first; thesis p.48 still says "Simulated Energy Reduction", use "Simulated Appliance
+  Activation Reduction"). Last commit of this work: see `git log`.
+- **Global tooling:** Caveman hooks were removed from `~/.claude/settings.json` (backup:
+  `settings.json.bak-caveman-removal`) because they collapsed function bodies and hid log rows.
 
 ## Update 2026-12-03
 - **Connection.** The phone app now holds several paths to the Mac at once (USB cable, WiFi, Bonjour

@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-12-07 (fresh 9-path trials).
+Last updated: 2026-12-07 (late).
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -212,6 +212,7 @@ Last updated: 2026-12-07 (fresh 9-path trials).
 - [~] Scripted test session for the activation reduction: `docs/SCENARIO.md`. SIMULATED version done
       2026-12-07 (`scripts/simulate_scenario.py`: 64.0% ideal, 64.1% with measured lag; 40.0% for
       light+fan+lamp; lecturer permission per Amir). A live measured run is still not done
+      (one attempt aborted at launch 2026-12-07; Amir still wants it, start only when he says go)
       (10 minute script, fixed-on baseline, scored with `stats_report.py scenario`)
 
 #### Optional extras, NOT required by thesis 3.2.5 (added 2026-12-03, from a review of all the CSVs)

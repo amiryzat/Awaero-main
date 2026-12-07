@@ -190,6 +190,20 @@ library 1.4.7, Adafruit Unified Sensor.
   ("Amvx") excluded.
 
 ## Session log
+- **2026-12-07 (late)**: Self-audit, simulation and shutdown observations. (1) Replayed all 5469 saved
+  Moondream descriptions through the old and new `scene_activity.interpret`: found my ON_BED rule
+  turned 4 STANDING descriptions into RESTING; fixed (rule skips "standing") with a selftest; after the
+  fix only STUDYING to RESTING changes remain (331, mostly "sitting on a bed/couch"). The 19:06:20 A
+  to B trial miss is NOT from this change (old and new parser agree; it was the debounce lag after the
+  lying phase). (2) Verified `atexit` cleanup on Ctrl-C and on a crash (each close once, idempotent).
+  (3) Amir observed: clean close and hard kill both turn all LEDs off; the LEDs stay lit while running
+  (heartbeat fine); sitting on the bed reads B. (4) `serial_actuator.py` self-test now cycles the 5
+  LEDs. (5) `scripts/simulate_scenario.py`: simulated activation reduction 64.0% ideal, 64.1% with
+  measured lag (5 s occupied, 13 s leaving), 40.0% for light+fan+lamp; TV and AC 100% by construction;
+  lag cuts both ways. Labelled SIMULATED; lecturer permission is Amir's report. (6) Thesis p.48 requires
+  the baseline comparison "using an equivalent test session"; the real run is still wanted by Amir and
+  was aborted once at launch (no data). Commits 8047743, d14a728, 4138aea, 2859484 plus the docs commit
+  after. Caveman hooks removed from the global settings.
 - **2026-12-07 (night)**: Fresh RO3 trials on the fixed code and a shutdown fix. Trials: 90, all 9
   paths at n=10, 79/90 = 87.8% (95% CI 79.4 to 93.0); postures 35/40, gestures 44/50, macro-F1 0.881;
   passive trigger-to-hardware 2390 ms SD 741 (n=23), active 69.8 ms SD 55.1 (n=43). Old set archived
@@ -370,6 +384,10 @@ library 1.4.7, Adafruit Unified Sensor.
 - **2026-11-10**: Arduino LED actuation built and wired (`HANDOFF.md`).
 
 ## Next
+- **2026-12-07 handover:** (1) real 10-minute scripted session when Amir says go (`docs/SCENARIO.md`);
+  (2) Chapter 4 results draft from `trials.csv` + `stats_report.py` + the simulation, disclosing the
+  rock re-record; (3) Chapter 3 fusion alignment; (4) capacitor + fan tuning, model house, connectivity
+  tests, phone rebuild before demo. Evaluation data for RO3 is otherwise complete.
 - **DONE (2026-11-22): the full camera->VLM->LED live run with 5 appliances.**
   Exclusive cooling, sticky gesture toggle and the revised policy all validated
   through the camera pipeline (see the session log). Nothing left to drive-test.
