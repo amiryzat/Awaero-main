@@ -1,9 +1,9 @@
-// The "All results" page. Shows the saved copy (data.json), or the Mac's server when it
-// can be reached: opened on the Mac or its Wi-Fi, or the hosted copy with ?live.
+// The "All results" page. Shows the saved copy (data.json), or the Mac's server when
+// base.js says it can be read.
 import saved from "./data.json";
+import { found } from "./base.js";
 
-const local = ["localhost", "127.0.0.1"].includes(location.hostname) || /^(192\.168\.|10\.)|\.local$/.test(location.hostname);
-const base = local ? "" : new URLSearchParams(location.search).has("live") ? "http://localhost:8000" : null;
+let base = null;
 
 const APPLIANCES = { light: "Main light", fan: "Fan", tv: "TV", lamp: "Desk lamp", ac: "Air conditioner" };
 const ACTIVITIES = { A: ["Sitting", "var(--accent)"], T: ["Standing", "#a49c90"], B: ["Lying down or resting", "#585858"], C: ["Room empty", "#d6d0c4"] };
@@ -143,6 +143,9 @@ function render() {
   $("status").textContent = isLive
     ? "Live: reading the Awaero server on the Mac."
     : `A saved copy. Data up to ${date(data.taken)} ${new Date(data.taken).getFullYear()}, ${time(data.taken)}.`;
+  if (!isLive) $("status").insertAdjacentHTML("beforeend", base === null
+    ? ' <a class="text-link" href="?live">On the Mac that runs Awaero? Show live numbers</a>'
+    : " The Mac could not be reached.");
 }
 
 async function load() {
@@ -175,5 +178,9 @@ let resize;
 addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { $("sessions").innerHTML = sessions(data.windows[choice]); }, 150); });
 
 render();
-load();
-if (base !== null) setInterval(load, 15000);
+found.then(value => {
+  base = value;
+  if (base === null) return;
+  load();
+  setInterval(load, 15000);
+});

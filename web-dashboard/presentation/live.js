@@ -1,8 +1,8 @@
 // Overlays the dashboard server's numbers on the page. The HTML holds the 7 Dec snapshot.
-// A hosted copy only looks for the Mac with ?live, so visitors get no local-network prompt.
-const local = ["localhost", "127.0.0.1"].includes(location.hostname) || /^(192\.168\.|10\.)|\.local$/.test(location.hostname);
-const base = local ? "" : new URLSearchParams(location.search).has("live") ? "http://localhost:8000" : null;
+// base.js decides whether the server can be read.
+import { found } from "./base.js";
 
+let base = null;
 const APPLIANCES = ["light", "fan", "tv", "lamp", "ac"];
 const APPLIANCE_NAMES = ["Main light", "Fan", "TV", "Desk lamp", "Air conditioner"];
 const PATHS = ["T", "A", "B", "C", "open_palm", "peace", "point", "rock", "fist"];
@@ -88,4 +88,7 @@ async function refresh() {
   setTimeout(refresh, 3000);
 }
 
-if (base !== null) refresh();
+found.then(value => {
+  base = value;
+  if (base !== null) refresh();
+});

@@ -6,7 +6,7 @@
 |---|---|
 | Presentation (public, anyone can open) | https://awaero-presentation.vercel.app |
 | All results, explained (public) | https://awaero-presentation.vercel.app/data.html |
-| Presentation with live numbers (Chrome on the Mac, click Allow) | https://awaero-presentation.vercel.app/?live |
+| Live numbers on the public address: open this once in Chrome on the Mac and click Allow. After that the normal links are live there | https://awaero-presentation.vercel.app/data.html?live |
 | Presentation on the Mac (has your speaker notes) | http://localhost:8000/presentation.html |
 | Dashboard | http://localhost:8000/ |
 | Dashboard, Live page | http://localhost:8000/?tab=live |
