@@ -278,6 +278,30 @@ export default function Stats() {
         )}
       </Card>
 
+      {(data?.sessions?.length ?? 0) > 1 && (
+        <Card title="Latency by session" info="stats-latency" source={`Source: ${origin}. Median per run, runs with under 5 timed decisions left out. Tap a bar for its start time.`}>
+          {([["Decision", "decide_ms", " ms", INK], ["VLM call", "vlm_s", " s", "#8aa4d6"]] as const).map(([name, key, unit, color]) => {
+            const runs = data!.sessions!;
+            return (
+              <View key={key} style={{ marginTop: 10 }}>
+                <Text style={styles.latName}>{name} ({unit.trim()})</Text>
+                <VerticalBars
+                  unit={unit}
+                  max={Math.max(1, Math.ceil(Math.max(...runs.map((r) => r[key]?.p50 ?? 0)) / 4)) * 4}
+                  bars={runs.map((r) => ({
+                    id: r.at,
+                    label: new Date(r.at).toLocaleDateString([], { day: "numeric", month: "short" }),
+                    pct: r[key]?.p50 ?? null,
+                    note: new Date(r.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }),
+                    color,
+                  }))}
+                />
+              </View>
+            );
+          })}
+        </Card>
+      )}
+
       <Card title="Scripted session" info="stats-scenario" source="Source: archive/scenario_run*.csv, see docs/SCENARIO.md">
         {!scenario ? (
           <NotMeasured why={scenario === undefined ? "Loading." : "Run the scripted session in docs/SCENARIO.md."} />

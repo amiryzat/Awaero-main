@@ -83,6 +83,7 @@ export type Metrics = {
     actuate_ms: Stat | null;
     vlm_s: Stat | null;
   };
+  sessions?: { at: string; decide_ms: Stat; vlm_s: Stat | null }[]; // absent in an older saved copy
   profile_distribution: Record<Profile, { seconds: number; pct: number }>;
   // One entry per logged row in the window, oldest first.
   timeline: { at: string; seconds: number; mode: Mode; profile: string; appliances: Appliances }[];

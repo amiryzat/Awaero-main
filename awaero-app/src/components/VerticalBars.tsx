@@ -7,10 +7,11 @@ import { COLORS } from "@/lib/theme";
 // Vertical bar chart: faint grid, dashed 100% line, bars that fade toward the
 // baseline, and a tooltip on the selected bar. Bars grow with scaleY from the
 // bottom over LOAD_MS (same ease as the web's AnimatedBar), replayed when the tab
-// is reopened. Tap a bar to select it. 0 to 100 only: every value is a percent.
+// is reopened. Tap a bar to select it. Percent by default; pass max and unit for
+// anything else (`pct` then holds the raw value). The axis always starts at 0.
 const LOAD_MS = 950;
 const H = 150; // plot height
-const TICKS = [100, 75, 50, 25, 0];
+const TICKS = [1, 0.75, 0.5, 0.25, 0]; // fractions of max
 const SLICES = 64; // stacked slices fake a vertical fade without a gradient library
 
 export type Bar = { id: string; label: string; pct: number | null; note: string; color: string };
@@ -25,16 +26,16 @@ function Fade({ color, from }: { color: string; from: number }) {
   );
 }
 
-function Column({ bar, on, onPress, replay, shift }: { bar: Bar; on: boolean; onPress: () => void; replay: number; shift: number }) {
+function Column({ bar, on, onPress, replay, shift, max, unit }: { bar: Bar; on: boolean; onPress: () => void; replay: number; shift: number; max: number; unit: string }) {
   const [grow] = useState(() => new Animated.Value(0));
-  const frac = bar.pct === null ? 0 : Math.max(0, Math.min(1, bar.pct / 100));
+  const frac = bar.pct === null ? 0 : Math.max(0, Math.min(1, bar.pct / max));
   useEffect(() => {
     grow.setValue(0);
     Animated.timing(grow, { toValue: frac, duration: LOAD_MS, easing: EASE_OUT, useNativeDriver: true }).start();
   }, [frac, replay, grow]);
   const rise = frac > 0 ? grow.interpolate({ inputRange: [0, frac], outputRange: [0, -frac * H] }) : 0;
   return (
-    <Pressable style={styles.col} onPress={onPress} accessibilityLabel={`${bar.label} ${bar.pct ?? "no"} percent`}>
+    <Pressable style={styles.col} onPress={onPress} accessibilityLabel={`${bar.label} ${bar.pct ?? "no"}${unit} ${bar.note}`}>
       <View style={styles.plot}>
         {bar.pct === null ? (
           <View style={styles.stub} />
@@ -46,7 +47,7 @@ function Column({ bar, on, onPress, replay, shift }: { bar: Bar; on: boolean; on
         {on && bar.pct !== null && (
           <Animated.View style={[styles.tipWrap, { transform: [{ translateY: rise }, { translateX: shift }] }]}>
             <View style={styles.tip}>
-              <Text style={styles.tipText}>{bar.pct}% · {bar.note}</Text>
+              <Text style={styles.tipText}>{bar.pct}{unit} · {bar.note}</Text>
             </View>
             <View style={styles.caret} />
           </Animated.View>
@@ -57,7 +58,7 @@ function Column({ bar, on, onPress, replay, shift }: { bar: Bar; on: boolean; on
   );
 }
 
-export default function VerticalBars({ bars }: { bars: Bar[] }) {
+export default function VerticalBars({ bars, max = 100, unit = "%" }: { bars: Bar[]; max?: number; unit?: string }) {
   const [replay, setReplay] = useState(0);
   // Bump on every focus so the bars grow again when the tab is reopened.
   useFocusEffect(useCallback(() => setReplay((n) => n + 1), []));
@@ -69,13 +70,13 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
     <View style={styles.wrap}>
       <View style={styles.axis}>
         {TICKS.map((t) => (
-          <Text key={t} style={[styles.tick, { top: (1 - t / 100) * H - 6 }]}>{t}</Text>
+          <Text key={t} style={[styles.tick, { top: (1 - t) * H - 6 }]}>{t * max}</Text>
         ))}
       </View>
       <View style={styles.chart}>
         <View style={styles.grid} pointerEvents="none">
           {TICKS.map((t) => (
-            <View key={t} style={[styles.line, t === 100 && styles.dashed, { top: (1 - t / 100) * H }]} />
+            <View key={t} style={[styles.line, t === 1 && styles.dashed, { top: (1 - t) * H }]} />
           ))}
           <View style={styles.vlines}>
             {bars.map((b) => <View key={b.id} style={styles.vline} />)}
@@ -83,7 +84,7 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
         </View>
         <View style={styles.row}>
           {bars.map((b, i) => (
-            <Column key={b.id} bar={b} on={b.id === sel} onPress={() => setPicked(b.id)} replay={replay} shift={i === 0 ? 24 : i === bars.length - 1 ? -24 : 0} />
+            <Column key={b.id} bar={b} on={b.id === sel} onPress={() => setPicked(b.id)} replay={replay} max={max} unit={unit} shift={i === 0 ? 24 : i === bars.length - 1 ? -24 : 0} />
           ))}
         </View>
       </View>

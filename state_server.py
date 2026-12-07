@@ -208,7 +208,19 @@ def metrics(rows, window="session", tail=0.0, now=None):
     vlm_rows = [r for r in win if r.get("mode") == "VLM"]
     vlm_s = stat(col("vlm_latency_s", src=vlm_rows) if vlm_rows else col("vlm_latency_s"))
 
+    # Median per run, so one slow first inference does not set the bar. Runs with
+    # fewer than 5 timed decisions are left out: too few to compare.
+    sessions = []
+    for sid in dict.fromkeys(r["session"] for r in win):
+        run = [r for r in win if r["session"] == sid]
+        decide = col("decide_latency_ms", src=run)
+        vlm = col("vlm_latency_s", src=[r for r in run if r.get("mode") == "VLM"])
+        if len(decide) >= 5:
+            sessions.append({"at": _iso(run[0]["ts"]), "decide_ms": stat(decide),
+                             "vlm_s": stat(vlm)})
+
     return {
+        "sessions": sessions,
         "window": {"from": _iso(sel[0]["ts"]), "to": _iso(sel[-1]["ts"] + durs[-1]),
                    "seconds": round(total, 1)},
         "activation": activation,
@@ -1034,6 +1046,10 @@ def _selftest():
     assert m["timeline"][2]["profile"] == "A" and m["timeline"][2]["appliances"]["fan"] is True
 
     s = metrics(rows, "session")                                      # newest session only
+    run = [{**rows[0], "session": n, "decide_latency_ms": str(ms), "mode": "PASSIVE"}
+           for n, count in ((0, 5), (1, 4)) for ms in range(10, 10 * count + 1, 10)]
+    got = metrics(run, "all")["sessions"]                             # 4 decisions: left out
+    assert len(got) == 1 and got[0]["decide_ms"]["p50"] == 30 and got[0]["vlm_s"] is None
     assert s["window"]["seconds"] == 100 and s["activation"]["reduction_pct"] == 100.0
     assert metrics(rows, "session", tail=100)["activation"]["per_appliance"]["tv"]["reduction_pct"] == 50.0
     assert metrics([], "all") is None and metrics(rows[-1:], "all")["activation"] is None
