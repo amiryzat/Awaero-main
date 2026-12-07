@@ -53,6 +53,12 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   the 5 manual connectivity tests; rebuild the phone app before any demo; Chapters 3-5 (Chapter 4
   results first; thesis p.48 still says "Simulated Energy Reduction", use "Simulated Appliance
   Activation Reduction"). Last commit of this work: see `git log`.
+- **Repo and restore point (end of 2026-12-07):** everything is pushed to GitHub `amiryzat/Awaero-main`
+  (a PUBLIC repo, so logs and VLM descriptions are public; Amir accepted this). Known-good tag
+  `stable-2026-12-07` (on 50d89a5): `git checkout stable-2026-12-07`, then `git checkout main` to return.
+  The presentation website was removed from the repo (built and hosted separately); a verified copy is in
+  `~/Documents/awaero-presentation-backup` (includes the .pptx and speaker notes). Dashboard build input
+  and the two "Back to presentation" links were removed; `gsap` and `tailwindcss` stay in package.json.
 - **Global tooling:** Caveman hooks were removed from `~/.claude/settings.json` (backup:
   `settings.json.bak-caveman-removal`) because they collapsed function bodies and hid log rows.
 

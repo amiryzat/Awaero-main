@@ -190,6 +190,9 @@ library 1.4.7, Adafruit Unified Sensor.
   ("Amvx") excluded.
 
 ## Session log
+- **2026-12-07 (end)**: Presentation site removed from the repo (verified backup in
+  `~/Documents/awaero-presentation-backup`; vite input and two links fixed; tsc and build pass). All commits
+  and the logs pushed to the public repo; restore tag `stable-2026-12-07` on 50d89a5. Working tree clean.
 - **2026-12-07 (late)**: Self-audit, simulation and shutdown observations. (1) Replayed all 5469 saved
   Moondream descriptions through the old and new `scene_activity.interpret`: found my ON_BED rule
   turned 4 STANDING descriptions into RESTING; fixed (rule skips "standing") with a selftest; after the
