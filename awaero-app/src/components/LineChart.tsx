@@ -1,18 +1,19 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Animated, View } from "react-native";
-import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { EASE_OUT } from "@/components/Reveal";
 import { COLORS } from "@/lib/theme";
 
 // Line chart for a few series: hairline grid, muted tick labels, a soft fade
 // under each line, and a square marker where each line ends. Lines draw in left
 // to right over LOAD_MS (same ease as the bars), replayed when the tab opens.
-// Mirrors the web dashboard's LineChart.
+// Mirrors the web dashboard's LineChart. A series may `start` part-way along, which
+// leaves a gap between periods; `labels` names the x positions and dots each point.
 const LOAD_MS = 950;
 const H = 150, L = 30, R = 12, T = 10, B = 22;
 
-export type Series = { label: string; color: string; values: number[] };
+export type Series = { label: string; color: string; values: number[]; start?: number };
 
 const APath = Animated.createAnimatedComponent(Path);
 const ARect = Animated.createAnimatedComponent(Rect);
@@ -21,7 +22,7 @@ function niceStep(max: number) {
   return [1, 2, 5, 10, 20, 50].find((s) => max / s <= 5) ?? 100;
 }
 
-export default function LineChart({ series }: { series: Series[] }) {
+export default function LineChart({ series, labels }: { series: Series[]; labels?: string[] }) {
   const [w, setW] = useState(0);
   const [p] = useState(() => new Animated.Value(0));
   useFocusEffect(
@@ -30,7 +31,7 @@ export default function LineChart({ series }: { series: Series[] }) {
       Animated.timing(p, { toValue: 1, duration: LOAD_MS, easing: EASE_OUT, useNativeDriver: false }).start();
     }, [p]),
   );
-  const n = Math.max(...series.map((s) => s.values.length));
+  const n = Math.max(...series.map((s) => (s.start ?? 0) + s.values.length));
   const max = Math.max(...series.flatMap((s) => s.values), 1);
   const step = niceStep(max);
   const top = Math.ceil(max / step) * step;
@@ -60,12 +61,12 @@ export default function LineChart({ series }: { series: Series[] }) {
             </G>
           ))}
           {xTicks.map((i) => (
-            <SvgText key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill={COLORS.subtle}>{i + 1}</SvgText>
+            <SvgText key={i} x={x(i)} y={H - 6} textAnchor={labels && i === n - 1 ? "end" : labels && i === 0 ? "start" : "middle"} fontSize="10" fill={COLORS.subtle}>{labels?.[i] ?? i + 1}</SvgText>
           ))}
           {series.map((s, k) => {
-            const pts = s.values.map((v, i) => [x(i), y(v)] as const);
+            const pts = s.values.map((v, i) => [x((s.start ?? 0) + i), y(v)] as const);
             const line = `M${pts.map(([a, b]) => `${a},${b}`).join(" L")}`;
-            const area = `${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
+            const area = `${line} L${pts[pts.length - 1][0]},${y(0)} L${pts[0][0]},${y(0)} Z`;
             const len = pts.reduce((acc, [a, b], i) => (i ? acc + Math.hypot(a - pts[i - 1][0], b - pts[i - 1][1]) : 0), 0);
             const [lx, ly] = pts[pts.length - 1];
             return (
@@ -75,6 +76,7 @@ export default function LineChart({ series }: { series: Series[] }) {
                   d={line} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
                   strokeDasharray={[len, len]} strokeDashoffset={p.interpolate({ inputRange: [0, 1], outputRange: [len, 0] })}
                 />
+                {labels && pts.map(([a, b]) => <Circle key={a} cx={a} cy={b} r={2.5} fill={s.color} />)}
                 <ARect x={lx - 5} y={ly - 5} width={10} height={10} rx={2} fill={s.color} opacity={markerFade} />
               </G>
             );

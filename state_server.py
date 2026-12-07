@@ -154,6 +154,31 @@ def _iso(ts):
     return datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
 
 
+def by_session(rows):
+    """Latency per run. Median, so one slow first inference does not set the point.
+    Runs with fewer than 5 timed decisions are left out: too few to compare."""
+    out = []
+    for sid in dict.fromkeys(r["session"] for r in rows):
+        run = [r for r in rows if r["session"] == sid]
+        decide = [x for x in (_num(r.get("decide_latency_ms")) for r in run) if x is not None]
+        vlm = [x for x in (_num(r.get("vlm_latency_s")) for r in run if r.get("mode") == "VLM")
+               if x is not None]
+        if len(decide) >= 5:
+            out.append({"at": _iso(run[0]["ts"]), "decide_ms": stat(decide), "vlm_s": stat(vlm)})
+    return out
+
+
+def older_sessions(path=None):
+    """The November log, for the by-session chart only. It has no date column: 16 Nov
+    as its last day puts the first rows on 14 Nov, which matches the git commits of
+    15 Nov that already contain them."""
+    try:
+        with open(path or os.path.join(HERE, "live_log_20261117_131614.csv"), newline="") as f:
+            return by_session(parse_log(f.read(), date(2026, 11, 16)))
+    except OSError:
+        return []
+
+
 def metrics(rows, window="session", tail=0.0, now=None):
     """tail = seconds the newest row has been running (only while live)."""
     if window == "session":
@@ -208,19 +233,8 @@ def metrics(rows, window="session", tail=0.0, now=None):
     vlm_rows = [r for r in win if r.get("mode") == "VLM"]
     vlm_s = stat(col("vlm_latency_s", src=vlm_rows) if vlm_rows else col("vlm_latency_s"))
 
-    # Median per run, so one slow first inference does not set the bar. Runs with
-    # fewer than 5 timed decisions are left out: too few to compare.
-    sessions = []
-    for sid in dict.fromkeys(r["session"] for r in win):
-        run = [r for r in win if r["session"] == sid]
-        decide = col("decide_latency_ms", src=run)
-        vlm = col("vlm_latency_s", src=[r for r in run if r.get("mode") == "VLM"])
-        if len(decide) >= 5:
-            sessions.append({"at": _iso(run[0]["ts"]), "decide_ms": stat(decide),
-                             "vlm_s": stat(vlm)})
-
     return {
-        "sessions": sessions,
+        "sessions": by_session(win),
         "window": {"from": _iso(sel[0]["ts"]), "to": _iso(sel[-1]["ts"] + durs[-1]),
                    "seconds": round(total, 1)},
         "activation": activation,
@@ -595,7 +609,10 @@ class Source:
         rows, now = self.load(), time.time()
         dec = [r for r in rows if is_decision(r)]
         live = dec and not self.replay and self.online(rows, now)
-        return metrics(rows, window, tail=now - dec[-1]["ts"] if live else 0.0, now=now)
+        out = metrics(rows, window, tail=now - dec[-1]["ts"] if live else 0.0, now=now)
+        if out and window == "all" and not self.replay:
+            out["sessions"] = older_sessions() + out["sessions"]
+        return out
 
 
 def frame_fresh(now=None):
