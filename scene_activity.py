@@ -27,6 +27,10 @@ PERSON = ("person", "man", "woman", "boy", "girl", "people", "someone",
 NO_PERSON = ("no person", "no one", "no people", "nobody", "not occupied",
              "unoccupied", "empty room", "no visible", "there are no")
 DESK = ("desk", "laptop", "computer", "keyboard", "monitor", "working", "studying")
+# A person described as being ON one of these is not at the desk, even when desk
+# objects appear elsewhere in the description (Moondream lists room inventory).
+ON_BED = ("on a bed", "on the bed", "on a couch", "on the couch", "on a sofa",
+          "on the sofa", "on a mattress", "on the mattress", "in bed")
 # Whole words only (below): "laying" must NOT fire inside "playing a video game",
 # and "lie" must not fire inside "believe" - a substring match got both wrong.
 LIE = ("lying", "laying", "lie", "lies", "reclining", "reclined", "asleep", "sleeping")
@@ -72,12 +76,16 @@ def interpret(description):
     if not present(t):
         return "UNOCCUPIED", {"present": False, "at_desk": False, "posture": "none"}
 
-    at_desk = _has(t, DESK)
+    on_bed = _has(t, ON_BED)
+    at_desk = _has(t, DESK) and not on_bed   # desk items as room inventory don't count
     sitting = _has(t, SIT)
 
     # Lying beats the rest, but only when the person is not clearly sitting
     # (otherwise "sitting ... next to a bed" would read as resting).
+    # A person sitting ON a bed/couch who is not at the desk is RESTING, not STUDYING.
     if _has(t, LIE) or (_has(t, BED) and not sitting and not at_desk and not _has(t, STAND)):
+        return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
+    if on_bed and not at_desk:
         return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
     if _has(t, STAND) and not sitting:
         return "TRANSITIONAL", {"present": True, "at_desk": at_desk, "posture": "stand"}
@@ -127,6 +135,20 @@ def _selftest():
         # a mattress/bed in the scene must not beat an explicit 'standing'
         ("A young man is standing on a green mattress in the room.",
          "TRANSITIONAL", False),
+        # 2026-12-07: sitting on a couch/bed with desk objects in the room
+        # must be RESTING, not STUDYING. Moondream describes room inventory
+        # ("a laptop, a keyboard") even when the person is on the bed.
+        ("In the image, there is a person sitting on a couch in a living room, "
+         "holding a cell phone. The room appears to be cluttered, with various "
+         "items scattered around, including a TV, a laptop, and a keyboard.",
+         "RESTING", False),
+        ("A person is sitting on a couch in a room, using a laptop. The room "
+         "appears to be a living space or a bedroom, with a TV on the wall.",
+         "RESTING", False),
+        # but sitting AT a desk with a bed in the background is still STUDYING
+        ("A man sitting at a desk in a room, working on his laptop. The room "
+         "appears to be a bedroom, as there is a bed in the background.",
+         "STUDYING", True),
     ]
     for desc, want_act, want_desk in cases:
         act, detail = interpret(desc)

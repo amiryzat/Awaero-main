@@ -1,6 +1,6 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-12-02
+Last updated: 2026-12-07 (fresh trials, shutdown watchdog)
 
 ## Status: working end to end, live-tested on the iPhone 12 + Arduino
 
@@ -33,7 +33,7 @@ evaluated alternative.
   changes; the overlay shows `[MANUAL Ns]`.
 - **Actuation**: `FUSED_APP` maps the profile to (light, fan, tv, lamp, ac) on
   pins 9/10/11/8/7 via `serial_actuator.py` (variadic). The LCD runs on the SAME
-  Arduino (`arduino/room_node.ino`, 0x27); `display_node.py` shares the actuator's
+  Arduino (`arduino/room_node/room_node.ino`, 0x27); `display_node.py` shares the actuator's
   open port. Policy follows `FYP_Room_Activity_and_Appliance_Decision_Profiles.md`.
 
 | Profile | Meaning | light | fan | tv | lamp | ac |
@@ -59,7 +59,8 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
 | leaving -> C | 8 s, or never if pose sees phantoms | 10-18 s |
 
 ## Hardware (rebuilt 2026-11-21: 5 appliances + LCD + OLED on ONE Uno)
-- Board: Arduino UNO, port `/dev/cu.usbmodem1101`, FQBN `arduino:avr:uno`.
+- Board: Arduino UNO, port `/dev/cu.usbmodem1201` (last seen; it changes, run
+  `arduino-cli board list`; `serial_actuator.py` finds it by itself), FQBN `arduino:avr:uno`.
 - Toolchain: `arduino-cli` (no IDE); Rosetta 2 required for the AVR toolchain.
 - 5 LEDs, one colour each (2026-11-30): pin 9 light WHITE, 10 fan YELLOW, 11 tv
   RED, 8 desk lamp GREEN, 7 aircond BLUE. Each pin -> 1 kOhm
@@ -72,13 +73,16 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
   when TV=1, blank when TV=0. Uses U8g2 page-buffer mode (low RAM).
   NOTE: sharing hardware I2C between LCD and OLED caused library conflicts; software
   I2C on separate pins was the fix.
-- Stepper fan (PARKED, too slow): 28BYJ-48 + ULN2003 on pins 2-5, spins when the
-  fan value is on. Being replaced by a fast DC motor + IRF520 MOSFET module.
-- Firmware: `arduino/room_node.ino`. Accepts `"l,f,t,d,a\n"` for the LEDs (variable
-  count; an old `"a,b,c"` still works) and `"top|bottom\n"` for the LCD, at 9600
-  baud. The TV value (index 2) also drives the OLED. Probes 0x27 at boot and skips
-  LCD calls if none answers. RAM: 1018 bytes globals, 1030 free. Full pin map
-  in `docs/WIRING.md`.
+- Physical fan: a plain DC motor through an IRF520 MOSFET module, PWM on pin 3.
+  The fan value starts it with a short kick, ramps to a steady speed in about 4 s,
+  and stops it when off (speed constants in the firmware). The old 28BYJ-48 stepper
+  is removed (too slow). Waiting on a 1000 uF capacitor to finish the motor circuit.
+- Firmware: `arduino/room_node/room_node.ino`. Accepts `"l,f,t,d,a\n"` for the LEDs
+  (variable count; an old `"a,b,c"` still works) and `"top|bottom\n"` for the LCD, at
+  9600 baud. The fan value (index 1) also runs the DC motor; the TV value (index 2)
+  also drives the OLED. Probes 0x27 at boot and skips LCD calls if none answers.
+  RAM figures predate the motor code (1018 bytes globals when last compiled); recompile
+  to get new ones. Full pin map in `docs/WIRING.md`.
 
 ## Key files
 - `live_system.py` - main entrypoint. Pure logic (`decide_mode`, `fuse_label`,
@@ -152,6 +156,12 @@ each figure is +/- 1 s. 45 transitions, one run.
   :15/:22/:33 cycled TV on/off/on/off, one ACTIVE_ENTER per raise). By design, not
   a bug; same operator-timing class as the T-lag. Mitigation: raise once, hold
   briefly, lower.
+- **VLM room inventory hallucination (mitigated 2026-12-07).** Moondream
+  sometimes lists desk objects ("a laptop, a keyboard") as room furnishings even
+  when the person is on the bed/couch, triggering `at_desk=True` and lighting the
+  desk lamp. The ON_BED fix in `scene_activity.py` catches descriptions that say
+  "on a couch/bed"; if Moondream omits the furniture entirely ("a person sitting")
+  it can still misread as STUDYING.
 
 ## Run
 ```bash
@@ -168,7 +178,7 @@ so they don't share the GPU (`ollama stop qwen3-vl:4b`).
 ## Re-flash firmware (only if changed)
 ```bash
 arduino-cli compile --fqbn arduino:avr:uno arduino/room_node
-arduino-cli upload -p /dev/cu.usbmodem1101 --fqbn arduino:avr:uno arduino/room_node
+arduino-cli upload -p /dev/cu.usbmodem1201 --fqbn arduino:avr:uno arduino/room_node   # port: arduino-cli board list
 ```
 Arduino libs installed: LiquidCrystal I2C 1.1.2, U8g2 2.36.19, DHT sensor
 library 1.4.7, Adafruit Unified Sensor.
@@ -180,6 +190,32 @@ library 1.4.7, Adafruit Unified Sensor.
   ("Amvx") excluded.
 
 ## Session log
+- **2026-12-07 (night)**: Fresh RO3 trials on the fixed code and a shutdown fix. Trials: 90, all 9
+  paths at n=10, 79/90 = 87.8% (95% CI 79.4 to 93.0); postures 35/40, gestures 44/50, macro-F1 0.881;
+  passive trigger-to-hardware 2390 ms SD 741 (n=23), active 69.8 ms SD 55.1 (n=43). Old set archived
+  (`archive/trials_before_fixes_2026-12-07.csv`). Rock was recorded twice (5/10 deleted unarchived,
+  then 8/10). Shutdown: LEDs stayed lit after quitting, because `close()` wrote the zeros and closed
+  the port at once. Fixes: 150 ms wait in `Actuator.close()`; firmware watchdog (all appliances off
+  after 10 s without any line, also covers crash and `kill -9`); `live_system.py` resends the
+  appliance state every 3 s so a stall cannot leave the board dark while the Mac thinks it is on.
+  Firmware 14908 B flash, 1015 B RAM, uploaded. Selftests pass. Watchdog and close() behaviour on the
+  real LEDs: see the next entry once observed.
+- **2026-12-07 (evening)**: Live test run (Moondream, 10.5 min, 222 log rows, exit 0). Found and fixed
+  three bugs: (1) LEDs stayed lit after Ctrl-C because `main()` had no cleanup on abnormal exit; fixed
+  with `atexit.register(_cleanup, ...)` so the Arduino always gets 0,0,0,0,0. (2) LCD and OLED stopped
+  working halfway through the run (garbage symbols on LCD, OLED not reacting to gestures); root cause
+  was the OLED page-buffer redraw blocking serial reads long enough to overflow the 64-byte AVR input
+  buffer; fixed by draining serial inside the `do/while(nextPage())` loop in the firmware. (3) Desk lamp
+  lit when sitting on the bed; Moondream described room inventory ("a laptop, a keyboard") even when the
+  person was on the couch, tripping the at_desk keyword match; fixed in `scene_activity.py` with ON_BED
+  phrases ("on a couch", "on a bed", etc.) that suppress at_desk. Firmware recompiled (14752B flash,
+  1010B RAM) and uploaded. All selftests pass. VLM latency this run: mean 2.31 s, max 3.8 s (155 reads).
+  Fan and AC were never on together (0 violations). Point, fist and C (leaving) were not tested.
+- **2026-12-07**: Hardware docs brought in line with what is on the desk. The stepper is gone; the
+  fan is a DC motor on pin 3 through an IRF520 MOSFET module (firmware in commit `0634b08`), waiting
+  on a 1000 uF capacitor. New Awaero logo; the Logs card moved from Stats to Trials. Launch agent
+  checked: `com.awaero.state-server` is the live one (server current); `com.amiryzat.awaero.server`
+  is an unloaded leftover.
 - **2026-12-03 (end of day)**: Two-path connection and live test. The phone app probes every address
   continuously (cable, WiFi, name), uses the best, asks the runner-up in parallel and switches in under
   a second; a 3 s grace stops one dropped packet blanking the screen; the screen stays awake; the Mac
@@ -262,7 +298,7 @@ library 1.4.7, Adafruit Unified Sensor.
   Commits f50dfe9, 8ab027d. Full handoff: `awaero-app/PROGRESS.md`.
 - **2026-11-16**: Hardware day - 3 appliances -> 5. Wired light/fan/tv/desk-lamp/
   aircond LEDs (pins 9/10/11/8/7), each tested lit; built a shared blue (-) ground
-  rail + red (+) 5V rail. Moved the LCD onto the SAME Arduino (`arduino/room_node.ino`,
+  rail + red (+) 5V rail. Moved the LCD onto the SAME Arduino (`arduino/room_node/room_node.ino`,
   0x27) - the old "random symbols" was an uninitialised screen (firmware hung probing
   a missing LCD; now it probes 0x27 and skips LCD calls when absent). Rewrote
   `FUSED_APP` to the supervisor's profiles doc (TV off when sitting, fan held when
@@ -335,12 +371,13 @@ library 1.4.7, Adafruit Unified Sensor.
 - **DONE (2026-11-22): the full camera->VLM->LED live run with 5 appliances.**
   Exclusive cooling, sticky gesture toggle and the revised policy all validated
   through the camera pipeline (see the session log). Nothing left to drive-test.
-- **Build the cardboard model house** - materials have arrived. Mount the 5 LEDs
-  as labelled appliances on extended jumper wires, LCD + OLED visible; all 5V/USB.
-- Wire the DHT22 (pin 6) for temperature-based AC.
-- Fast DC motor swap for the physical fan (DC motor + fan blade + IRF520 module).
+- **Finish the cardboard model house** - partly built. Mount the 5 LEDs as labelled
+  appliances on extended jumper wires, LCD + OLED visible; all 5V/USB.
+- Wire the DHT22 (pin 6) for temperature-based AC (optional).
+- Finish the DC fan: wait for the 1000 uF capacitor, then tune `MOTOR_START` and
+  `MOTOR_STEADY` on the bench.
 - The three live-run fixes are DONE + validated. RO3 postures AND gestures now have
-  >=10 trials each (A 11, T 12, B 10, C 10, open_palm 12, peace 12, fist 10).
+  >=10 trials each (superseded 2026-12-07: all 9 paths re-recorded at n=10, 87.8%).
 - End-to-end response time per transition: table DONE (see "Response time per
   transition"), measured from the first correct VLM read. Optional: a timed
   human-to-LED run for the true wall-clock figure.

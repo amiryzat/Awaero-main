@@ -404,6 +404,10 @@ def main():
     vlm = {"label": None, "phone": "", "latency": "", "ts": 0.0, "pose_ctx": None,
            "person_ts": 0.0, "at_desk": False}   # at_desk: scene shows them at the desk
     shared = {"frame": None, "want": False, "stop": False, "pose_ctx": None}
+
+    # Ensure LEDs turn off even on Ctrl-C or unhandled exception.
+    import atexit
+    atexit.register(_cleanup, shared, lcd, act, cap)
     vlm_lock = threading.Lock()
 
     def vlm_worker():
@@ -464,6 +468,7 @@ def main():
     vctx = None                              # pose reading the VLM was judging
     snap = None                              # set on a decision -> saved after overlay
     last_relay = 0.0                         # last write of live_frame.jpg
+    last_resend = 0.0                        # last heartbeat resend of the appliance state
     frame_i = 0
     pose_label, people = None, []            # cached between pose runs
     gesture_seen_time = 0.0                  # last time a gesture was being held
@@ -693,6 +698,11 @@ def main():
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, c, 2)
 
             lcd.show(*status_lines(mode, committed, stable, appl))   # model-house screen
+            # Heartbeat: the board turns everything off after 10 s of silence, so
+            # restate the appliances every 3 s (also recovers a stalled frame loop).
+            if time.time() - last_resend >= 3.0:
+                last_resend = time.time()
+                act.set(*appl)
 
             # --- overlay ---
             mcolor = (0, 200, 255) if mode == "ACTIVE" else (0, 255, 0)
@@ -763,6 +773,15 @@ def main():
                         cap = cv2.VideoCapture(idx)
                         print(f"Switched to camera index {idx}.")
 
+    _cleanup(shared, lcd, act, cap)
+
+
+def _cleanup(shared, lcd, act, cap):
+    """Turn everything off and release hardware. Called on normal exit and
+    registered with atexit so Ctrl-C / crashes also clean up."""
+    if shared.get("_cleaned"):
+        return
+    shared["_cleaned"] = True
     shared["stop"] = True
     lcd.close()
     act.close()

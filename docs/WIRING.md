@@ -13,7 +13,7 @@ All LED short legs (green included) return to the blue rail.
 Per LED: pin -> aN ; resistor bN -> b(N+5) ; fem-male a(N+5) -> LED long
 leg (+) ; fem-male LED short leg (-) -> blue rail.
 
-Firmware: arduino/room_node.ino, protocol "light,fan,tv,lamp,ac\n".
+Firmware: arduino/room_node/room_node.ino, protocol "light,fan,tv,lamp,ac\n".
 
 | Appliance   | Pin | Signal in | Resistor    | Wire to LED + | LED - (ground) |
 |-------------|:---:|:---------:|:-----------:|:-------------:|----------------|
@@ -61,10 +61,25 @@ caused library conflicts (U8g2 vs LiquidCrystal_I2C). The fix was to put the
 OLED on software I2C (pins 12/13). The LCD stays on hardware I2C (A4/A5).
 The OLED chip is SH1106, not SSD1306 (tested: SSD1306 driver shows nothing).
 
-## Pin map (updated 2026-11-21)
+NOTE (2026-12-07): The OLED page-buffer redraw (`do/while nextPage()`) blocks
+long enough to overflow the 64-byte AVR serial input buffer when the Mac sends
+rapid LED and LCD commands. The firmware now drains serial between pages.
+
+## DC fan (the physical fan, 2026-12-07)
+A plain DC motor driven through an IRF520 MOSFET module. The Arduino sends PWM on
+pin 3 to the module's signal input. The fan value (index 1 of the serial line) runs
+the motor: on = a short kick, then a slow ramp to a steady speed (about 4 s); off =
+stopped. The yellow fan LED on pin 10 still follows the same value. The old 28BYJ-48
+stepper (pins 2-5) is gone: it was too slow (about 10-15 rpm).
+Speed is tuned in the firmware constants `MOTOR_KICK`, `MOTOR_START`, `MOTOR_STEADY`
+(0-255). The IRF520 is not fully on at 5 V, so the motor never gets full power.
+Status: waiting on a 1000 uF capacitor before the motor wiring is finished.
+
+## Pin map (updated 2026-12-07)
 | Pin | Use |
 |-----|-----|
-| 2-5 | stepper (parked, too slow) |
+| 2, 4, 5 | free (were the stepper) |
+| 3 | DC fan motor, PWM to the MOSFET module |
 | 6 | (reserved for DHT22) |
 | 7 | AC LED |
 | 8 | Desk lamp LED |
@@ -78,5 +93,5 @@ The OLED chip is SH1106, not SSD1306 (tested: SSD1306 driver shows nothing).
 
 ## Still to do
 - DHT22 temperature/humidity sensor on pin 6
-- DC motor + IRF520 MOSFET on pin 3 (PWM) to replace the parked stepper
+- 1000 uF capacitor for the DC motor circuit (on order), then retune the motor speed
 - optional: relay module for a higher-current appliance demo

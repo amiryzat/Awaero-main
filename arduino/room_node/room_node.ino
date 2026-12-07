@@ -58,6 +58,8 @@ char buf[40];
 uint8_t n = 0;
 unsigned long lastText = 0;
 bool stale = false;
+unsigned long lastRx = 0;           // last complete line of ANY kind from the Mac
+bool idleOff = false;                // outputs already forced off by the watchdog
 
 void row(uint8_t r, const char* s) {
   if (!hasLcd) return;
@@ -80,6 +82,8 @@ void runFan() {
 
 void handleLine() {
   buf[n] = 0;
+  lastRx = millis();
+  idleOff = false;
   char* sep = strchr(buf, '|');
   if (sep) {                         // LCD text
     *sep++ = 0;
@@ -127,6 +131,7 @@ void setup() {
   oled.begin();
   hasOled = true;
   lastText = millis();
+  lastRx = millis();
 }
 
 void loop() {
@@ -141,7 +146,9 @@ void loop() {
   }
   runFan();                          // non-blocking: updates the PWM when due
 
-  // OLED TV screen: redraw only when the tv state changes
+  // OLED TV screen: redraw only when the tv state changes.
+  // The page-buffer loop blocks while bit-banging software I2C, so drain the
+  // serial buffer between pages to avoid losing bytes from the Mac.
   if (hasOled && tvChanged) {
     tvChanged = false;
     oled.firstPage();
@@ -152,8 +159,22 @@ void loop() {
         oled.setFont(u8g2_font_6x10_tr);
         oled.drawStr(40, 50, "TV is ON");
       }
-      // tv off: draw nothing (blank screen)
+      // drain serial between pages so the 64-byte AVR buffer doesn't overflow
+      while (Serial.available()) {
+        char c = Serial.read();
+        if (c == '\n') { handleLine(); n = 0; }
+        else if (c != '\r' && n < sizeof(buf) - 1) buf[n++] = c;
+      }
     } while (oled.nextPage());
+  }
+
+  // Watchdog: if the Mac goes quiet (quit, crash, cable out) turn every appliance off,
+  // so nothing stays lit. The Mac sends a heartbeat every 3 s while it runs.
+  if (!idleOff && millis() - lastRx > TIMEOUT_MS) {
+    for (int i = 0; i < NPINS; i++) digitalWrite(PINS[i], LOW);
+    fanOn = false;
+    if (tvOn) { tvOn = false; tvChanged = true; }
+    idleOff = true;
   }
 
   if (hasLcd && !stale && millis() - lastText > TIMEOUT_MS) {

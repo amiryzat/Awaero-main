@@ -81,6 +81,7 @@ class Actuator:
         if self.ser:
             try:
                 self.set(0, 0, 0, 0, 0)
+                time.sleep(0.15)   # let the Arduino process before DTR reset
                 self.ser.close()
             except Exception:
                 pass

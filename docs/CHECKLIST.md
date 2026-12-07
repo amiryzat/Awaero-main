@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-11-22.
+Last updated: 2026-12-07 (fresh 9-path trials).
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -42,7 +42,7 @@ Last updated: 2026-11-22.
 - [x] **Five appliance LEDs** (2026-11-16; recoloured 2026-11-30: light white,
       fan yellow, tv red, desk lamp green, aircond blue) - pin 9 light, 10 fan,
       11 tv, 8 desk lamp, 7 aircond; `FUSED_APP` maps T/A/B/C to 5-tuples. Firmware is
-      `arduino/room_node.ino` (variadic CSV), uploaded. Holes in `docs/WIRING.md`
+      `arduino/room_node/room_node.ino` (variadic CSV), uploaded. Holes in `docs/WIRING.md`
 - [x] **Revised decision policy** (2026-11-16) from
       `FYP_Room_Activity_and_Appliance_Decision_Profiles.md`: sitting no longer
       turns the TV on, standing no longer turns the fan off (both pinned by
@@ -57,6 +57,18 @@ Last updated: 2026-11-22.
       diagnostics and posture ratio
 - [x] GPU contention fixed: detection at 960 px, pose every 2nd frame, display
       at full resolution, hands at full resolution (small far hands)
+- [x] **Shutdown watchdog (2026-12-07):** firmware turns all appliances off after 10 s with no
+      line from the Mac, so a crash, kill or pulled cable cannot leave LEDs lit; the Mac resends
+      the appliance state every 3 s as a heartbeat; `Actuator.close()` waits 150 ms before
+      closing the port (the LEDs stayed lit after quitting because the zeros raced the close).
+      Hardware observation of both paths: see PROGRESS.md session log
+- [x] **Cleanup on exit (2026-12-07):** `atexit.register(_cleanup, ...)` ensures
+      the Arduino gets 0,0,0,0,0 (all off) even on Ctrl-C or unhandled exceptions.
+      Previously only the `q`-quit path cleaned up
+- [x] **Desk lamp false positive on bed FIXED (2026-12-07):** `scene_activity.py`
+      now checks for ON_BED phrases ("on a couch", "on a bed", etc.) and suppresses
+      `at_desk` when the person is described as being on a bed/couch, even if desk
+      objects appear elsewhere in the VLM description. 3 new selftest cases added
 
 ### Camera
 - [x] `camera.py` PINNED to index 1 (iPhone 12), verified by
@@ -76,10 +88,10 @@ Last updated: 2026-11-22.
 - [x] Model study written up: `docs/EVAL_passive_vlm.md` Runs 0-13
 
 ### Hardware / demo assets
-- [x] Arduino UNO, 5 LEDs + LCD + stepper on `arduino/room_node.ino`, `serial_actuator.py` (variadic). `power_leds`/`display_node` sketches kept as history
+- [x] Arduino UNO, 5 LEDs + LCD + OLED + DC fan motor on `arduino/room_node/room_node.ino`, `serial_actuator.py` (variadic). `power_leds`/`display_node` sketches kept as history
 - [x] **LCD on ONE Arduino with the LEDs (2026-11-16):** the 16x2 I2C LCD (0x27,
       GND->blue rail, VCC->red rail, SDA->A4, SCL->A5) runs on the SAME Uno as the
-      5 LEDs via `arduino/room_node.ino` - no second board. Shows two lines sent
+      5 LEDs via `arduino/room_node/room_node.ino` - no second board. Shows two lines sent
       by the Mac, NO SIGNAL after 10 s silence. `display_node.py` shares the
       actuator's open port (`LcdDisplay(ser=act.ser)`) and renders 5 appliances
       ("L+ F+ T- D+ A+") to fit 16 columns
@@ -87,15 +99,19 @@ Last updated: 2026-11-22.
       screen, not a fault - the firmware hung in setup() probing a not-yet-wired
       LCD, so nothing drove any pin. Firmware now probes 0x27 and skips all LCD
       calls when absent, so the LEDs never hang. Verified writing text at 0x27
+- [x] **LCD/OLED mid-run failure RESOLVED (2026-12-07):** the OLED page-buffer
+      redraw blocked serial reads long enough to overflow the 64-byte AVR input
+      buffer, causing lost bytes and garbled LCD text. Fixed by draining serial
+      inside the OLED `do/while(nextPage())` loop. Firmware recompiled and uploaded
 - [ ] 7-segment display: verified common anode (dot lit) but parked; the LCD
       replaced it (needs 4 wires instead of 8)
 - [x] **Ground + 5V rails built (2026-11-16):** one Arduino GND -> blue (-) rail
       (every LED short leg + LCD GND return there); one 5V -> red (+) rail (LCD
       VCC). Solves the old 3-GND-hole shortage for 5 LEDs + LCD
-- [~] **Stepper fan (PARKED):** 28BYJ-48 + ULN2003 wired as the physical fan on
-      pins 2-5, spins non-blocking mirroring the fan value (commit 887bcec). But
-      the geared motor tops out ~10-15 rpm - too slow. Being replaced by a fast
-      DC motor (DC motor + fan blade + IRF520 MOSFET module), on order
+- [~] **DC fan:** plain DC motor through an IRF520 MOSFET module, PWM on pin 3,
+      mirrors the fan value with a kick and slow ramp (firmware commit 0634b08).
+      Replaced the 28BYJ-48 stepper (too slow, ~10-15 rpm). Still to do: fit the
+      1000 uF capacitor (on order), then tune `MOTOR_START` / `MOTOR_STEADY`
 - [x] 3D room model in Blender (`blender/room_model.py`): open-front cutaway,
       roof, ceiling fan, 2 lamps, wall AC, desk + laptop, TV facing the bed
 
@@ -173,9 +189,12 @@ Last updated: 2026-11-22.
 - [x] **Gesture accuracy - DONE (>=10 each).** open_palm 12/12 (100%), peace 9/12,
       fist 9/10 - in `trials.csv`. Early peace/fist misses were gesture-registration
       while learning, not the posture path
-- [ ] **Point and Rock trials - NOT DONE (0 rows).** The 9-path protocol needs at least
-      10 trials each. Both gestures exist and are in the Trials tab, but `trials.csv` has
-      no point or rock rows, so the gesture result above covers only 3 of 5 gestures
+- [x] **All 9 paths re-recorded on the fixed code (2026-12-07): 79/90 = 87.8%** (95% CI
+      79.4 to 93.0), n=10 each: B, open_palm, peace 10/10; C 9/10; A, T, fist, point, rock
+      8/10. Postures 35/40, gestures 44/50, macro-F1 0.881. This supersedes the two
+      earlier sets above (old 78 archived: `archive/trials_before_fixes_2026-12-07.csv`).
+      Point and Rock now have trials. Rock was recorded twice (first set 5/10, deleted
+      and not archived; second 8/10 reported): state this if asked
 - [~] End-to-end response time per transition (camera -> LED): each trial row now
       carries `vlm_latency_s` (detection) + `decide_latency_ms` + `actuate_latency_ms`;
       decide ~24 ms p50, actuate ~0.1 ms, VLM ~1.4-1.9 s. Still need the
@@ -184,9 +203,8 @@ Last updated: 2026-11-22.
       dashboard shows it live (15.6% last window); pull the final number for Ch 4
 
 #### Required by thesis 3.2.5 (added 2026-12-03)
-- [x] Accuracy: >=10 trials on each of the 7 evaluated responses (78 trials, 89.7%).
-      Re-run planned after the gesture work, so `trials.csv` will be replaced; rerun
-      `python stats_report.py` to refresh the numbers
+- [x] Accuracy: >=10 trials on each of the 9 evaluated responses (90 trials, 87.8%, 2026-12-07);
+      `python stats_report.py` regenerates the numbers
 - [x] Latency mean and SD per mode (shown in the dashboard and phone Stats, 2026-12-03): `python stats_report.py` prints it (passive
       trigger-to-hardware 1429.6 ms SD 169.2, n=14, active 47.7 ms SD 28.6, n=28, from the current
       `trials.csv`). Only 14 passive trials logged the VLM time, so the new trial run will raise n
@@ -212,15 +230,17 @@ Computable now from existing data, not computed yet:
 - [ ] LED flip rate (switches per hour and per event) from `live_log.csv`, to back the
       "pose guessing made the LEDs switch twice per event" claim
 - [ ] VLM latency over all 1,635 live log rows (1.91 s mean, 2.9 s p95); trials carry only 14 values
-- [ ] Full 9-path confusion matrix (complete only after the Point and Rock trials)
+- [x] Full 9-path confusion matrix (2026-12-07, from `trials.csv`). All misses: T to A and B;
+      A to T and B; C to B; fist to A and T; point to A twice; rock to fist and A. A gesture
+      miss reading as A/T/fist means the gesture was not registered or was read as another shape
 
 Already computed (2026-12-03, `trials.csv` n=78): overall 89.7% (Wilson 95% CI 81.0 to 94.7);
 postures 90.9%, macro-F1 91.6%; gestures 88.2%; Moondream 97.5% vs Qwen 92.5% on 40 frames,
 McNemar p about 0.63 (not significant), Moondream about 7x faster.
 
 ### Demo build
-- [ ] Physical cardboard model house with the LEDs as labelled appliances
-      (**materials arrived 2026-11-22, ready to build**)
+- [~] Physical cardboard model house with the LEDs as labelled appliances
+      (**partly built**, materials arrived 2026-11-22)
 - [ ] LEDs extended off the breadboard on jumper wires (m-f)
 - [~] Wireless phone<->Mac for the viva (updated 2026-12-03, see `docs/CONNECTIVITY.md`). Done: the
       app keeps cable and WiFi paths alive together and switches in under a second, saves logs
@@ -252,3 +272,7 @@ McNemar p about 0.63 (not significant), Moondream about 7x faster.
 - A person BENT OVER the desk can read as A (sitting) then self-correct to T: standing
   vs sitting when bent forward is genuinely ambiguous from one camera. The debounce
   cut the flicker; the residual case is a documented VLM limitation, not a bug
+- Moondream sometimes describes room inventory (a laptop on the desk, a keyboard)
+  even when the person is on the bed/couch. The ON_BED fix (2026-12-07) catches
+  descriptions that say "on a couch/bed", but if Moondream just says "a person
+  sitting" with no furniture mention, it can still misread as STUDYING

@@ -19,7 +19,27 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
-## Update 2026-12-03 (read this first)
+## Update 2026-12-07 (read this first)
+- **Live test run** (Moondream, 10.5 min, 222 log rows). Three bugs found and fixed:
+  (1) LEDs stayed lit after Ctrl-C (no cleanup on abnormal exit); fixed with `atexit` in `main()`.
+  (2) LCD/OLED died halfway (serial buffer overflow during OLED page-buffer redraw); fixed by
+  draining serial inside the firmware's OLED draw loop. Firmware recompiled and uploaded.
+  (3) Desk lamp lit when sitting on the bed (Moondream listed room inventory like "a laptop" even
+  when the person was on the couch, triggering `at_desk`); fixed in `scene_activity.py` with ON_BED
+  phrases that suppress `at_desk`. All selftests pass.
+- **Fresh RO3 trials on the fixed code (2026-12-07): 79/90 = 87.8% (Wilson 95% CI 79.4 to 93.0),
+  all 9 paths at n=10.** Postures 35/40, gestures 44/50, macro-F1 0.881. Per path: B, open_palm,
+  peace 10/10; C 9/10; A, T, fist, point, rock 8/10. Passive trigger-to-hardware 2390 ms (SD 741,
+  n=23), active 69.8 ms (SD 55.1, n=43). Old 78 trials archived in
+  `archive/trials_before_fixes_2026-12-07.csv`. **Disclosure:** the rock path was recorded twice; the
+  first set (5/10) was deleted and not archived, the second (8/10) is the one reported.
+- **Shutdown safety:** the Arduino now turns every appliance off after 10 s without any line from
+  the Mac (watchdog in `room_node.ino`), and `live_system.py` resends the appliance state every 3 s
+  as a heartbeat. `Actuator.close()` also waits 150 ms before closing the port.
+- **Still to do:** the scripted activation-reduction session (`docs/SCENARIO.md`, optional) has not
+  been run; the cardboard house is partly built; Chapters 3-5.
+
+## Update 2026-12-03
 - **Connection.** The phone app now holds several paths to the Mac at once (USB cable, WiFi, Bonjour
   name) and switches within a second; it saves logs and statistics when connected and shows the saved
   copy when it cannot reach the Mac; it keeps the screen on. No software can guarantee a connection on
@@ -30,8 +50,7 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   interval, response time mean and SD per mode, model latency (Moondream vs Qwen), the scripted
   session, logs download, and plain-language help on every card. `stats_report.py` regenerates the
   numbers from the CSVs; `docs/SCENARIO.md` is the scripted session still to be run.
-- **Still to do:** run the scripted session, re-run the live test and trials including Point and Rock,
-  fill the open items in `docs/CHECKLIST.md`. Remote access from outside the room is future work
+- **Still to do:** run the scripted session, fill the open items in `docs/CHECKLIST.md`. Remote access from outside the room is future work
   (`docs/CONNECTIVITY.md`).
 
 ## Current state (2026-11-22)
@@ -42,8 +61,8 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   considered and rejected: AC cools in minutes, so a few-second delay gives no real
   overlap and breaks the never-together invariant). Gesture toggle double-fire is a
   documented Q&A limitation, not a bug.
-- **Physical model-house build materials have arrived** - the cardboard house is
-  ready to build (LEDs become labelled appliances; all 5V/USB, never mains).
+- **Physical model house is partly built** (LEDs become labelled appliances; all
+  5V/USB, never mains).
 - **app-monitor** (phone app) works over the USB cable through PRD Phase 4;
   auto-discovery rewritten and installed on the iPhone 17. **Wireless
   phone-to-Mac is a dead end on the borrowed WiFi** (two APs share one
@@ -75,7 +94,7 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   It refuses to fall back to the Mac webcam.
 - **Five appliances (revised 2026-11-16):** pin 9 light, 10 fan, 11 tv, 8 desk
   lamp, 7 aircond. LED colours (2026-11-30): light white, fan yellow, tv red,
-  desk lamp green, aircond blue. The LCD runs on the SAME Arduino (`arduino/room_node.ino`, 0x27),
+  desk lamp green, aircond blue. The LCD runs on the SAME Arduino (`arduino/room_node/room_node.ino`, 0x27),
   no second board. A **0.96" SH1106 OLED** (added 2026-11-21) on software I2C
   (pins 12/13) represents the TV: shows content when TV=1, blank when TV=0. The
   LCD stays on hardware I2C (A4/A5). Both screens + 5 LEDs on one Uno, tested.
@@ -120,9 +139,10 @@ evaluated alternative in Chapter 4.
 - Physical build: cardboard model house, the LEDs become labelled appliances,
   extended on female-to-male jumper wires. Everything 5V/USB, never 240V mains.
   A relay with a low-voltage load is optional.
-- Physical fan: a 28BYJ-48 stepper was wired and spins but is too slow (~10-15 rpm,
-  geared); being replaced by a fast plain DC motor (+ IRF520 MOSFET module). The
-  fan value drives the motor, so no protocol change when it is swapped.
+- Physical fan: a plain DC motor through an IRF520 MOSFET module, PWM on pin 3
+  (firmware ramps it up slowly like a house fan). The 28BYJ-48 stepper was dropped
+  as too slow (~10-15 rpm). The fan value drives the motor, so the protocol did not
+  change. Waiting on a 1000 uF capacitor to finish the circuit.
 - A spare servo is kept for an optional AC vent flap (opens when AC turns on).
 - 3D room model already done in Blender (`blender/room_model.py`).
 - Present VLM limitations honestly with the measured mitigations.
@@ -140,15 +160,14 @@ evaluated alternative in Chapter 4.
 - RO3 still open: end-to-end camera->LED response time per transition, and the
   final Simulated Appliance Activation Reduction figure. (Mandated term; "energy saving performance" and
   "Simulated Energy Reduction" are banned.)
-- **RO3 statistics gap list (2026-12-03):** Point and Rock have 0 trials (need >=10 each);
-  controlled repeated activation-reduction run; presence and gesture false-trigger rates;
+- **RO3 statistics gap list (2026-12-03, Point and Rock trials done 2026-12-07):** controlled repeated activation-reduction run; presence and gesture false-trigger rates;
   before/after significance and LED flip rate (computable now). Full list in `CHECKLIST.md`
   under Evaluation (RO3).
 - ~~One full camera->VLM->LED live run with the 5 appliances~~ **DONE 2026-11-22**
   (validated end to end; see Current state).
-- Fast DC motor swap for the physical fan; optional DHT11 for real AC temperature.
-- **Physical model house: materials arrived, ready to build**; optional presence
-  status LED.
+- Finish the DC motor fan (1000 uF capacitor, then tune speed); optional DHT11 for
+  real AC temperature.
+- **Physical model house: partly built, finish it**; optional presence status LED.
 - Chapters 4 and 5.
 
 ## How the user likes to work
@@ -163,6 +182,7 @@ evaluated alternative in Chapter 4.
 ## Key files
 - `live_system.py` (main entrypoint: mode select, fusion, LEDs, logging,
   snapshots), `moondream_vlm.py` (default VLM engine),
+  `scene_activity.py` (VLM description to activity + at_desk; drives the lamp),
   `live_passive.py` (pose engine), `live_active.py` (gesture engine),
   `classify_passive.py` (Qwen prompts + offline evaluator), `camera.py`
   (pinned index + probe), `serial_actuator.py`, `arduino/power_leds`.
