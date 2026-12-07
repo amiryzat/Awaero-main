@@ -200,7 +200,8 @@ library 1.4.7, Adafruit Unified Sensor.
   appliance state every 3 s so a stall cannot leave the board dark while the Mac thinks it is on.
   Firmware 14908 B flash, 1015 B RAM, uploaded. Selftests pass. Watchdog and close() behaviour on the
   real LEDs: observed by Amir, both the clean close and the hard kill turned everything off. A 70 s live run after
-  the change was clean (no errors, correct profiles). The 3 s heartbeat itself is not visible in the log.
+  the change was clean (no errors, correct profiles). The 3 s heartbeat is not visible in the log, but Amir observed the LEDs stay lit while the system runs and go
+  dark when it stops, so it works. Sitting on the bed was tested live afterwards: it reads B (resting), not A.
 - **2026-12-07 (evening)**: Live test run (Moondream, 10.5 min, 222 log rows, exit 0). Found and fixed
   three bugs: (1) LEDs stayed lit after Ctrl-C because `main()` had no cleanup on abnormal exit; fixed
   with `atexit.register(_cleanup, ...)` so the Arduino always gets 0,0,0,0,0. (2) LCD and OLED stopped

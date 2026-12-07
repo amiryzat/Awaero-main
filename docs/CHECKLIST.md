@@ -69,7 +69,7 @@ Last updated: 2026-12-07 (fresh 9-path trials).
       now checks for ON_BED phrases ("on a couch", "on a bed", etc.) and suppresses
       `at_desk` when the person is described as being on a bed/couch, even if desk
       objects appear elsewhere in the VLM description. 4 new selftest cases added (incl. a standing-near-bed guard; sitting on a bed/couch now reads
-      as RESTING, so the main light goes off there: change `interpret()` if that is not wanted)
+      as RESTING, so the main light goes off there: change `interpret()` if that is not wanted). Tested live by Amir 2026-12-07: sitting on the bed reads B
 
 ### Camera
 - [x] `camera.py` PINNED to index 1 (iPhone 12), verified by
