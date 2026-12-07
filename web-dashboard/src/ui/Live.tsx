@@ -11,7 +11,7 @@ export default function Live({ state }: { state: SystemState | null }) {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <h1 style={{ fontSize: 26 }}>Live pipeline</h1>
+      <h1>Live pipeline</h1>
 
       <CameraFeed key={String(online)} enabled={online && state?.source === "live"} />
 

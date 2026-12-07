@@ -46,12 +46,14 @@ export default function Stats({
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ fontSize: 26 }}>Evaluation</h1>
+        <h1>Evaluation</h1>
         <RubberSegment
           options={WINDOWS}
           value={win}
           onChange={onWindow}
-          containerStyle={{ position: "relative", background: "#e9e9ec", borderRadius: 11, padding: 3 }}
+          thumbRadius={4}
+          itemStyle={{ borderRadius: 4 }}
+          containerStyle={{ position: "relative", background: "var(--card)", borderRadius: 4, padding: 3 }}
         />
       </div>
 
@@ -198,7 +200,7 @@ function AccuracyByPathCard({ data }: { data: TrialsData | null }) {
         </div>
       ) : (
         <>
-          <div style={{ ...big, marginTop: 6 }}>
+          <div className="stat-result" style={{ ...big, marginTop: 6 }}>
             <AnimatedNumber value={data.overall.pct} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               overall · n={data.overall.n}{data.overall.ci ? ` · 95% CI ${data.overall.ci[0]} to ${data.overall.ci[1]}` : ""}
@@ -293,7 +295,7 @@ function ScenarioCard() {
         <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured. Run the scripted session in docs/SCENARIO.md.</div>
       ) : (
         <>
-          <div style={{ ...big, marginTop: 6 }}>
+          <div className="stat-result" style={{ ...big, marginTop: 6 }}>
             <AnimatedNumber value={d.mean} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               mean of {d.runs.length} run{d.runs.length === 1 ? "" : "s"}{d.sd === null ? "" : ` · SD ${d.sd}`}
@@ -536,7 +538,7 @@ function AnimatedBar({ label, pct, suffix, color }: { label: string; pct: number
   );
 }
 
-const big: React.CSSProperties = { fontSize: 32, fontWeight: 800, color: "var(--navy)" };
+const big: React.CSSProperties = { fontSize: 48, fontWeight: 300, color: "var(--accent)", letterSpacing: "-0.03em" };
 
 // Seconds to a readable span, no invented precision.
 function secs(s: number): string {

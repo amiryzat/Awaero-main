@@ -47,7 +47,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
           intro="none"
         />
       </div>
-      <h1 style={{ fontSize: 34, lineHeight: 1.15, marginBottom: 14 }}>
+      <h1 style={{ lineHeight: 1.15, marginBottom: 14 }}>
         Feel comfort
         <br />
         and in control

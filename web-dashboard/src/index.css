@@ -1,22 +1,20 @@
 :root {
   color-scheme: light;
 
-  /* shadcn-style hybrid (DESIGN.md): monochrome chrome, semantic colours kept.
-     Token names like --navy / --slate are preserved so every component that
-     already references them re-skins automatically. */
-  --bg: #f6f7f8; /* canvas (reference IMG_0446: clean, faintly cool) */
-  --card: #ffffff; /* paper */
-  --surface-alt: #fafafa; /* sidebar, subtle fills */
-  --navy: #0a0a0a; /* ink: headings and primary text */
+  --bg: #faf9f6;
+  --card: #f1eee9;
+  --surface-alt: #faf9f6;
+  --navy: #111111;
   --ink-soft: #171717; /* strong secondary text */
-  --slate: #737373; /* mid-gray: muted text, labels */
+  --slate: #414141;
   --subtle: #a3a3a3;
-  --hairline: #e8e8ec; /* borders, card edges (light hairline, no shadow) */
-  --primary: #0a0a0a; /* dark filled buttons / active nav */
+  --hairline: #dedbd6;
+  --primary: #111111;
+  --accent: #0007cb;
   --ember: #e7000b; /* destructive only */
   --red: #e46a46; /* status red: not running, miss (reference coral) */
-  --radius: 24px; /* cards */
-  --radius-ui: 18px; /* buttons, badges, inputs */
+  --radius: 4px;
+  --radius-ui: 4px;
   --shadow:
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 4px 16px rgba(0, 0, 0, 0.06);
@@ -53,12 +51,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--navy);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   font-feature-settings: "ss01" on;
   -webkit-font-smoothing: antialiased;
 }
@@ -68,25 +61,23 @@ h2,
 h3 {
   color: var(--navy);
   margin: 0;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
+h1 { font-size: clamp(2.5rem, 4vw, 3.375rem); line-height: 1; font-weight: 300; }
+h2, h3 { font-weight: 400; }
 
-/* Card: borderless, soft elevation (owner preference over DESIGN.md's hairline). */
-/* Clean card: a light hairline, no shadow (reference IMG_0446). Floating
-   surfaces that need lift (the Explain modal, the capture banner) set their own
-   box-shadow inline, which overrides this. */
 .card {
   background: var(--card);
+  min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--hairline);
   box-shadow: none;
-  padding: 20px;
+  padding: 24px;
   /* Strip native button chrome so a <button class="card"> matches a <div>. */
   appearance: none;
   -webkit-appearance: none;
 }
 
-/* Primary filled button: dark on light, the one chromatic inversion. */
 .pill {
   border: none;
   border-radius: var(--radius-ui);
@@ -133,7 +124,7 @@ h3 {
 
 /* Web-first layout system. Reused by every screen; usable down to phone width. */
 .topbar {
-  background: var(--card);
+  background: var(--bg);
   border-bottom: 1px solid var(--hairline);
   padding: 14px clamp(16px, 4vw, 40px);
   display: flex;
@@ -145,19 +136,24 @@ h3 {
 }
 
 .brand {
-  font-weight: 700;
+  font-weight: 500;
   color: var(--navy);
   letter-spacing: 0.02em;
   font-size: 20px;
 }
 
 .container {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: clamp(16px, 4vw, 32px);
   padding-bottom: 104px; /* clear the floating tab bar */
   display: grid;
-  gap: 16px;
+  gap: 24px;
+}
+
+.fade-in, .fade-in > div, .stats-grid, .grid { min-width: 0; }
+@media (max-width: 520px) {
+  .stat-result .muted { display: block; margin: 2px 0 0 !important; line-height: 1.35; }
 }
 
 .tabbar {
@@ -167,9 +163,10 @@ h3 {
   transform: translateX(-50%);
   display: flex;
   gap: 4px;
-  background: var(--card);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
   padding: 6px;
   z-index: 20;
 }
@@ -260,11 +257,11 @@ h3 {
 
 .section-title {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--slate);
+  font-weight: 500;
+  color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  margin: 6px 2px 2px;
+  letter-spacing: 0.1em;
+  margin: 10px 0 12px;
 }
 
 /* ---- Web sidebar + desktop layout (>=900px). Phone keeps topbar + tab bar. ---- */
@@ -281,10 +278,10 @@ h3 {
   background: transparent;
   color: var(--slate);
   font: inherit;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 15px;
   padding: 11px 14px;
-  border-radius: var(--radius-ui);
+  border-radius: 4px;
   cursor: pointer;
   transition:
     background 160ms var(--ease-out),
@@ -319,7 +316,7 @@ h3 {
     left: 0;
     bottom: 0;
     width: 232px;
-    padding: 24px 16px;
+    padding: 28px 16px;
     background: var(--surface-alt);
     border-right: 1px solid var(--hairline);
     z-index: 30;
@@ -331,8 +328,8 @@ h3 {
 
   /* Use the width instead of a narrow centered column. */
   .container {
-    max-width: 1600px;
-    padding: 32px 40px;
+    max-width: 1400px;
+    padding: clamp(32px, 4vw, 64px);
     padding-bottom: 40px; /* no bottom tab bar to clear on web */
   }
 }

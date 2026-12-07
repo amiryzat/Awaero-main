@@ -83,7 +83,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ fontSize: 26 }}>Trials</h1>
+        <h1>Trials</h1>
         <span className="muted" style={{ fontSize: 14 }}>RO3 instrument</span>
       </div>
 
@@ -111,9 +111,9 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
           value={String(delay) as (typeof DELAY_OPTS)[number]}
           onChange={(v) => setDelay(Number(v))}
           label={(v) => `${v}s`}
-          thumbRadius={12}
-          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15, borderRadius: 12 }}
-          containerStyle={{ display: "flex", width: "100%", background: "#e9e9ec", borderRadius: 16, padding: 4 }}
+          thumbRadius={4}
+          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15, borderRadius: 4 }}
+          containerStyle={{ display: "flex", width: "100%", background: "var(--card)", borderRadius: 4, padding: 4 }}
         />
         <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
           Use 20s for Unoccupied: the room needs time to read empty.

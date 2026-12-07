@@ -100,7 +100,7 @@ export default function Capture() {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
       <div>
         <div className="muted" style={{ fontSize: 14 }}>VLM evaluation set</div>
-        <h1 style={{ fontSize: 26 }}>Capture</h1>
+        <h1>Capture</h1>
       </div>
 
       <section className="card" style={{ padding: 0, overflow: "hidden", background: "#11161c",

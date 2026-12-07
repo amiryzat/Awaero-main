@@ -28,7 +28,7 @@ export default function Home({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <div>
           <div className="muted" style={{ fontSize: 14 }}>Welcome back</div>
-          <h1 style={{ fontSize: 26 }}>Your room</h1>
+          <h1>Your room</h1>
         </div>
         {cur && online && <span className="chip">{cur.mode}</span>}
       </div>
@@ -101,7 +101,7 @@ function Hero({ state }: { state: SystemState | null }) {
         style={{
           width: 76,
           height: 76,
-          borderRadius: 20,
+          borderRadius: 4,
           background: isProfile ? meta.accent : "var(--a)",
           color: "var(--navy)",
           display: "grid",
@@ -220,7 +220,7 @@ function RecentList({ history }: { history: Decision[] }) {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "13px 18px",
-              borderTop: i === 0 ? "none" : "1px solid #eef1f4",
+              borderTop: i === 0 ? "none" : "1px solid var(--hairline)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
