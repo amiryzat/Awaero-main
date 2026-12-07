@@ -175,9 +175,49 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
   .pipeline li:not(:last-child)::after { content: none; }
   .overview-footer { grid-template-columns: 1fr; gap: .7rem; }
 }
+/* Phones. Nothing here applies to the projector or laptop view. */
 @media (max-width: 620px) {
-  .hardware-gallery[data-accordion] { flex-direction: column; height: 32rem; perspective: none; }
-  .hardware-gallery[data-accordion] figcaption { padding: 1.25rem .85rem .65rem; }
+  .shell { width: calc(100% - 2.5rem); }
+  .top-inner { padding-top: .5rem; min-height: 0; }
+  .brand img { width: 28px; height: 28px; }
+  .live-link { padding: .4rem .7rem; font-size: .8rem; }
+  .chapters a { font-size: .82rem; }
+  .chapter { padding-block: 1.5rem 2rem; }
+  .eyebrow { font-size: .68rem; letter-spacing: .08em; margin-bottom: .6rem; }
+  .chapter h2 { font-size: 1.9rem; line-height: 1.1; text-wrap: balance; }
+  .chapter h3 { font-size: 1.3rem; }
+  .lede { font-size: .95rem; }
+  .hero-lead { font-size: 1.3rem; }
+
+  .scenario-controls { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .scenario-controls button { padding-inline: .3rem; font-size: .8rem; }
+  .pipeline { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+  .pipeline li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; align-items: baseline; background: none; border-width: 0 0 1px; border-radius: 0; padding: .65rem 0; }
+  .pipeline li[data-step-active] { background: var(--panel); }
+  .pipeline strong { font-size: .85rem; }
+  .pipeline span { margin-top: 0; }
+  .output-lights { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* Photos with their captions underneath, instead of the hover accordion. */
+  .hardware-gallery[data-accordion] { display: grid; grid-template-columns: 1fr; gap: 1.5rem; height: auto; perspective: none; }
+  .hardware-gallery[data-accordion] figure { overflow: visible; background: none; border-radius: 0; }
+  .hardware-gallery[data-accordion] .bench-image { position: relative; border: 1px solid var(--line); border-radius: 6px; }
+  .hardware-gallery[data-accordion] img { height: auto; filter: none; }
+  .hardware-gallery[data-accordion] figcaption { position: static; margin-top: .6rem; padding: 0; color: var(--ink); background: none; }
+  .hardware-gallery[data-accordion] figcaption span { display: block; color: var(--muted); }
+  .hardware-photo-select { display: none; }
+
+  .phone-app-content { grid-template-columns: 1fr; gap: .9rem; }
+  .phone-preview { width: min(100%, 13rem); justify-self: center; grid-row: 2; }
+  .phone-app p { max-width: none; }
+
+  .timeline { margin-block: 1.25rem; gap: 0; }
+  .timeline strong { margin-top: .2rem; }
+  .chart li { grid-template-columns: 5.5rem minmax(1rem, 1fr) 3.2rem; font-size: .85rem; }
+  .data-table { font-size: .75rem; }
+  .data-table :is(th, td) { padding: .55rem .25rem; }
+  .data-table thead { font-size: .7rem; }
+  .notes p { font-size: .9rem; }
 }
 @media (hover: hover) and (pointer: fine) {
   .action:hover { transform: translateY(-1px); }
