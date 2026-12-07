@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
@@ -8,7 +8,7 @@ import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
-import { baseUrl, useSystem } from "@/lib/useSystem";
+import { baseUrl, getJson, useSystem } from "@/lib/useSystem";
 
 const ROWS: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   light: { label: "Light", icon: "bulb-outline" },
@@ -68,7 +68,23 @@ async function sendOverride(appliance: keyof Appliances | "auto", on?: boolean) 
 
 export default function Controls() {
   const insets = useSafeAreaInsets();
-  const { state, current: cur } = useSystem();
+  const { host, state, current: cur } = useSystem();
+  // Which appliances are set by hand (GET /override). null = unknown, so no label.
+  const [forced, setForced] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!host) return;
+    let alive = true;
+    const check = () =>
+      getJson<{ forced: string[] | null }>("/override", host)
+        .then((b) => alive && setForced(b.forced))
+        .catch(() => alive && setForced(null));
+    check();
+    const id = setInterval(check, 1500);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [host]);
   // The tapped position is shown until the next poll brings the real state back.
   const [pending, setPending] = useState<{ key: keyof Appliances | "auto"; on?: boolean } | null>(null);
 
@@ -98,7 +114,14 @@ export default function Controls() {
         {APPLIANCE_KEYS.map((k, i) => (
           <View key={k} style={[styles.toggleRow, i > 0 && styles.divider]}>
             <Ionicons name={ROWS[k].icon} size={22} color={COLORS.muted} />
-            <Text style={styles.toggleLabel}>{ROWS[k].label}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.toggleLabel}>{ROWS[k].label}</Text>
+              {cur && forced && (
+                <Text style={[styles.source, forced.includes(k) && styles.byYou]}>
+                  {forced.includes(k) ? "Set by you" : "Automatic"}
+                </Text>
+              )}
+            </View>
             <Switch
               accessibilityLabel={ROWS[k].label}
               value={(pending?.key === k ? pending.on : cur?.appliances[k]) ?? false}
@@ -132,7 +155,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: COLORS.card, borderRadius: 18, paddingHorizontal: 18, ...CARD_SHADOW },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16 },
   divider: { borderTopWidth: 1, borderTopColor: COLORS.hairline },
-  toggleLabel: { flex: 1, fontSize: 17, fontWeight: "600", color: COLORS.ink },
+  toggleLabel: { fontSize: 17, fontWeight: "600", color: COLORS.ink },
+  source: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
+  byYou: { color: "#b45309", fontWeight: "600" },
   auto: { backgroundColor: COLORS.ink, paddingVertical: 14, borderRadius: 999, alignItems: "center" },
   autoText: { color: "#fafafa", fontSize: 15, fontWeight: "700" },
 });

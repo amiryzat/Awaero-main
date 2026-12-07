@@ -716,6 +716,14 @@ def override_control(appliance, on, pin, send=manual_override.send, pin_path=Non
     return 503, {"error": "The live system did not answer. Is it running?"}
 
 
+def override_status(send=manual_override.send):
+    """GET /override: which appliances are set by hand. null = no running system to ask."""
+    reply = send("status", timeout=0.5)
+    if not reply or len(reply) != len(APPLIANCES):
+        return {"forced": None}
+    return {"forced": [name for name, c in zip(APPLIANCES, reply) if c != "-"]}
+
+
 # ---- http -------------------------------------------------------------------
 
 SRC = None
@@ -801,6 +809,8 @@ class Handler(BaseHTTPRequestHandler):
                              "lan_ip": lan_ip(), "ips": all_ips(), "local_name": local_name()})
         elif url.path == "/live":
             self._send(200, {"running": live_running() or time.time() - _live["started"] < START_GRACE_S})
+        elif url.path == "/override":
+            self._send(200, override_status())
         elif url.path == "/state":
             self._send(200, SRC.state())
         elif url.path == "/history":
@@ -1092,6 +1102,10 @@ def _selftest_live():
         assert sw("tv", True) == 409
         answer[0] = None
         assert sw("tv", True) == 503
+
+    status = lambda reply: override_status(send=lambda c, timeout: reply)["forced"]
+    assert status("--1-0") == ["tv", "ac"] and status("-----") == []
+    assert status(None) is None and status("bad") is None
     _live.update(started=0.0, bad=0, locked_until=0.0)
     real, src, rows = live_running, Source(os.devnull, False), [{"ts": time.time()}]
     try:

@@ -15,8 +15,11 @@ ADDR = ("127.0.0.1", 8765)
 
 def apply(cmd, override, room_empty):
     """Change the sticky override list from 'tv 1', 'tv 0' or 'auto'.
-    Returns 'ok', 'empty' (the empty-room reset would undo it at once) or 'bad'."""
+    Returns 'ok', 'empty' (the empty-room reset would undo it at once) or 'bad'.
+    'status' changes nothing and returns one character per appliance: - 0 1."""
     parts = cmd.split()
+    if parts == ["status"]:
+        return "".join("-" if o is None else str(o) for o in override)
     if parts == ["auto"]:
         override[:] = [None] * len(override)
         return "ok"
@@ -79,6 +82,8 @@ def _selftest():
     for junk in ("", "tv", "tv 2", "oven 1", "tv 1 1", "auto 1"):
         assert apply(junk, o, False) == "bad", junk
     assert o == [None] * 5
+    assert apply("status", o, True) == "-----"
+    assert apply("status", [1, None, 0, None, None], False) == "1-0--"
 
     server = listen(("127.0.0.1", 0))
     addr = server.getsockname()

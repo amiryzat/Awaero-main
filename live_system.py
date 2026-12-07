@@ -366,6 +366,15 @@ def drive_vector(committed, override, at_desk):
     final = [auto[i] if override[i] is None else override[i] for i in range(NAPP)]
     return list(exclusive_cooling(final))
 
+def settle(value, history, current, n=POSTURE_DEBOUNCE_N):
+    """The 'at the desk' cue gets the posture rule: move only when the last n reads
+    agree. One stray read used to switch the desk lamp off and on again."""
+    history.append(value)
+    while len(history) > n:
+        history.popleft()
+    return value if len(history) == n and len(set(history)) == 1 else current
+
+
 def debounce_vlm(label, history, stable, n=POSTURE_DEBOUNCE_N):
     """Call once per NEW VLM read. Returns the posture to feed fusion; mutates
     history (a deque of the last n real reads) in place. A None / phone-only read
@@ -463,7 +472,8 @@ def main():
     vlm_stable = None                        # posture after debounce (fed to fusion)
     vlm_hist = deque()                        # last N distinct VLM reads
     last_vts = -1.0                           # ts of the last read we debounced
-    at_desk_now = False                       # latest scene cue: person at the desk
+    at_desk_now = False                       # scene cue (debounced): person at the desk
+    desk_hist = deque()
     vlm_phone = ""
     vlm_lat = ""
     vctx = None                              # pose reading the VLM was judging
@@ -655,12 +665,13 @@ def main():
                     with vlm_lock:
                         v, vlm_phone = vlm["label"], vlm["phone"]
                         vlm_lat, vts, vctx = vlm["latency"], vlm["ts"], vlm["pose_ctx"]
-                        at_desk_now = vlm["at_desk"]
+                        desk = vlm["at_desk"]
                     if now - vts > VLM_STALE_SECONDS:   # too old to trust
                         v = None
                     elif vts != last_vts:               # a NEW distinct VLM read
                         last_vts = vts
                         vlm_stable = debounce_vlm(v, vlm_hist, vlm_stable)
+                        at_desk_now = settle(desk, desk_hist, at_desk_now)
                 else:
                     v, vlm_phone, vlm_lat, vctx = None, "", "", None
 
@@ -692,6 +703,11 @@ def main():
                 if nxt != appl:
                     appl[:] = nxt
                     act_ms = timed_set(act, appl)
+                    if not switched:    # e.g. the desk lamp alone: without a row the
+                        log_row(time=time.strftime("%H:%M:%S"), mode="PASSIVE",   # app and
+                                people=len(people), profile=committed,   # on-time are stale
+                                light=appl[0], fan=appl[1], tv=appl[2],
+                                lamp=appl[3], ac=appl[4])
 
                 if switched:
                     print(f"[{time.strftime('%H:%M:%S')}] passive -> {committed}: "
@@ -866,6 +882,13 @@ def _selftest():
     assert debounce_vlm("T", h, "A", n=2) == "T"            # T,T -> now switches
     assert debounce_vlm(None, h, "T", n=2) == "T"           # None read: ignored
     assert list(h) == ["T", "T"]                            # None didn't enter history
+
+    d = deque()                              # desk cue: two agreeing reads to move
+    seen, cur = [], False
+    for read in (True, True, False, True, False, False):
+        cur = settle(read, d, cur, n=2)
+        seen.append(cur)
+    assert seen == [False, True, True, True, True, False]
 
     # drive_vector: auto policy -> at-desk lamp -> sticky overrides -> AC/fan rule
     _none = [None] * NAPP

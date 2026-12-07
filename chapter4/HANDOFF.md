@@ -18,6 +18,11 @@ for the five gesture errors; the log shows that is wrong for three of them.
 App switches (manual override from the iPhone) were built after the 90 trials and the scripted
 run. If Chapter 4 mentions them, say they were not part of the evaluated build.
 
+**Desk lamp logging limit in the scored run:** an automatic lamp change without a profile change
+was not logged. The log gives 246 s lamp on-time; rebuilding from `vlm_descriptions.csv` gives
+about 239 s (estimate, not a re-score). Recorded results are unchanged. Later the same night the
+code was changed to log these changes and to require two agreeing "at desk" reads.
+
 ## Chapters 1 to 3 that no longer match the build
 | Where | Says | Build |
 |---|---|---|

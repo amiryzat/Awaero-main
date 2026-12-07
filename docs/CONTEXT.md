@@ -26,7 +26,11 @@ Controls tab now turns each output on or off, plus "Back to automatic". PIN prot
 `state_server.py` POST `/override` sends to the running loop through `manual_override.py` (UDP,
 this Mac only). Same sticky rules as gestures; refused while the room reads empty; a fan tap
 turns the AC override off. Logged as `MANUAL` rows. Verified with the real loop and server on a
-fake camera and board; NOT yet tested with the real camera, Arduino and phone. No web switches.
+fake camera and board. No web switches.
+Amir's first real test (23:41) showed the switches working; the lamp moved by itself because the
+"at desk" cue flipped between reads (now needs two agreeing reads), automatic changes are now
+logged, and the app labels each switch "Set by you" or "Automatic" (GET `/override`). NOT yet
+retested on the real hardware after these three fixes.
 
 **The progress presentation is 2026-12-08.** Present from `http://localhost:8000/presentation.html`
 (it has the speaker notes and updates its numbers live). The opening cue no longer names a group; say it aloud if asked to.
