@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-12-07 (late).
+Last updated: 2026-12-07 (night).
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -10,7 +10,7 @@ Last updated: 2026-12-07 (late).
       data-integrity check, findings + per-frame CSV. Method: `docs/EVAL_two_models.md`
 - [x] Web **Capture tab**: capture labelled frames from the phone off the mounted
       camera (clean `live_raw.jpg`), review thumbnails + delete to fix labels
-- [ ] Capture >=10 frames/activity, run the A/B, record the result in Chapter 4
+- [x] Capture >=10 frames/activity, run the A/B, record the result in Chapter 4 (40 frames; Section 4.4.4)
 - [x] Wire the activity->appliance logic (2026-11-19): scene_activity drives the
       live label; desk lamp on only when at the desk (at_desk scene cue)
 - [x] Gestures (2026-11-19): point = desk lamp, rock = AC. AC/fan mutual
@@ -48,9 +48,9 @@ Last updated: 2026-12-07 (late).
       turns the TV on, standing no longer turns the fan off (both pinned by
       selftest). "No change" rows use a HOLD sentinel (`resolve_hold`); T holds
       TV + AC. AC is an ASSUMED policy (no temp sensor), stated as such
-- [x] **Gesture override** - per appliance (peace = light, open palm = TV, fist =
-      all), held 60 s or until the room context changes, then automation resumes.
-      Overlay shows `[MANUAL Ns]`
+- [x] **Gesture override** - per appliance (peace = light, open palm = TV, point = lamp,
+      rock = AC, fist = all), stays until gestured again or the room empties.
+      Overlay shows `[MANUAL]`
 - [x] Decision logging (`live_log.csv`): profile changes, gestures, activations,
       and one row per VLM inference (latency stats not double-counted)
 - [x] Annotated snapshot per decision (`snapshots/`), on-screen `HAND:` gate
@@ -115,6 +115,9 @@ Last updated: 2026-12-07 (late).
       1000 uF capacitor (on order), then tune `MOTOR_START` / `MOTOR_STEADY`
 - [x] 3D room model in Blender (`blender/room_model.py`): open-front cutaway,
       roof, ceiling fan, 2 lamps, wall AC, desk + laptop, TV facing the bed
+
+- [x] **Start/Stop button (2026-12-07):** web and phone start and stop the live system with a PIN.
+      Confirmed by Amir on the real phone (LEDs off on Stop); stopped status now shows in about 1 s
 
 ## Not done
 
@@ -200,8 +203,7 @@ Last updated: 2026-12-07 (late).
       carries `vlm_latency_s` (detection) + `decide_latency_ms` + `actuate_latency_ms`;
       decide ~24 ms p50, actuate ~0.1 ms, VLM ~1.4-1.9 s. Still need the
       per-transition camera->LED wall-clock table
-- [ ] Report Simulated Appliance Activation Reduction (exact mandated term) - the
-      dashboard shows it live (15.6% last window); pull the final number for Ch 4
+- [ ] Write the Simulated Appliance Activation Reduction (exact mandated term) into Ch 4: 63.2% (see below)
 
 #### Required by thesis 3.2.5 (added 2026-12-03)
 - [x] Accuracy: >=10 trials on each of the 9 evaluated responses (90 trials, 87.8%, 2026-12-07);
@@ -209,11 +211,7 @@ Last updated: 2026-12-07 (late).
 - [x] Latency mean and SD per mode (shown in the dashboard and phone Stats, 2026-12-03): `python stats_report.py` prints it (passive
       trigger-to-hardware 1429.6 ms SD 169.2, n=14, active 47.7 ms SD 28.6, n=28, from the current
       `trials.csv`). Only 14 passive trials logged the VLM time, so the new trial run will raise n
-- [~] Scripted test session for the activation reduction: `docs/SCENARIO.md`. SIMULATED version done
-      2026-12-07 (`scripts/simulate_scenario.py`: 64.0% ideal, 64.1% with measured lag; 40.0% for
-      light+fan+lamp; lecturer permission per Amir). A live measured run is still not done
-      (one attempt aborted at launch 2026-12-07; Amir still wants it, start only when he says go)
-      (10 minute script, fixed-on baseline, scored with `stats_report.py scenario`)
+- [x] REAL scripted session done 2026-12-07 21:27 (`archive/scenario_run1.csv`, 593 s counted): Simulated Appliance Activation Reduction 63.2% mean of 5 (light 39.3, fan 18.0, TV 100, lamp 58.5, AC 100); light+fan+lamp only 38.6%. Simulation was 64.0% / 40.0%. All script profiles appeared in order, changes 5 to 22 s after the cue (includes moving time); gesture mode opened 3 times but no gesture fired. Disclose: 3 earlier attempts that evening were not scored (6.5 min incomplete; 8.4 min with a fist gesture; stopped at 9:59 for other people in the room). Scorer fixed the same evening to count the time after the last change.
 
 #### Optional extras, NOT required by thesis 3.2.5 (added 2026-12-03, from a review of all the CSVs)
 Needs new data:
@@ -256,7 +254,9 @@ McNemar p about 0.63 (not significant), Moondream about 7x faster.
 
 ### Writing
 - [ ] Chapter 3: align to the settled fusion and the chosen VLM
-- [ ] Chapter 4 (results) - numbers are in `docs/EVAL_passive_vlm.md`
+- [~] Chapter 4 (results and discussion): `chapter4/chapter4_results_revised.*` written and checked
+      against the data. Open: Live page screenshot, cited papers, UiTM format (`chapter4/HANDOFF.md`)
+- [x] Progress presentation published: https://awaero-presentation.vercel.app (presenting 2026-12-08)
 - [ ] Chapter 5 (conclusion / future work: IR camera for darkness, depth for
       posture, room ROI to exclude the hallway, remote access from outside the room through an
       encrypted private connection with a login: see `docs/CONNECTIVITY.md`, Future work)

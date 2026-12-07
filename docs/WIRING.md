@@ -35,16 +35,14 @@ Wiring and pins are unchanged, only the LED colour was swapped.
 
 One-time: male-male wire Arduino GND (POWER row) -> blue (-) rail.
 
-## Policy (live in code as of 2026-11-16, commit 3ff8338)
-Implements FYP_Room_Activity_and_Appliance_Decision_Profiles.md section 4.
-Order light,fan,tv,lamp,ac. HOLD = "No change" (keeps whatever is on).
-  A sitting  : light ON, fan ON, TV OFF, lamp ON,  AC ON
-  T standing : light ON, fan ON, TV HOLD, lamp OFF, AC HOLD
-  B lying    : light OFF,fan ON, TV OFF, lamp OFF, AC ON
+## Policy (as in `live_system.py`, checked 2026-12-07)
+Order light,fan,tv,lamp,ac.
+  A sitting  : light ON,  fan ON,  TV OFF, lamp ON if at desk, AC OFF
+  T standing : light ON,  fan ON,  TV OFF, lamp OFF,           AC OFF
+  B lying    : light OFF, fan ON,  TV OFF, lamp OFF,           AC OFF
   C empty    : all OFF
-AC is an ASSUMED policy (no temperature sensor). If a DHT11 is added later it
-becomes genuinely temperature-aware; until then the writing must call it a
-configurable assumption, per the doc.
+Gestures override per appliance until gestured again or the room empties. AC is switched only by the
+rock gesture (no temperature sensor), and AC on forces the fan off.
 
 ## 16x2 LCD (status display)
 I2C at 0x27, on hardware I2C (A4 SDA, A5 SCL). Direct wires to the Arduino,

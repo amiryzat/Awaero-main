@@ -1,0 +1,72 @@
+# Awaero: links and commands
+
+## Links
+
+| What | Link |
+|---|---|
+| Presentation (public, anyone can open) | https://awaero-presentation.vercel.app |
+| Presentation with live numbers (Chrome on the Mac, click Allow) | https://awaero-presentation.vercel.app/?live |
+| Presentation on the Mac (has your speaker notes) | http://localhost:8000/presentation.html |
+| Dashboard | http://localhost:8000/ |
+| Dashboard, Live page | http://localhost:8000/?tab=live |
+| Dashboard from phone or another laptop (same Wi-Fi) | http://Amirv-Mac.local:8000/ |
+| GitHub (public) | https://github.com/amiryzat/Awaero-main |
+
+If the `.local` link does not open on the phone, use `http://192.168.0.57:8000/`
+(this number changes on a different Wi-Fi).
+
+## Commands
+
+Run this first in any new Terminal window:
+
+```
+cd ~/fyp-prototype
+```
+
+### Live system
+
+| What | Command |
+|---|---|
+| Start (or use Start on the dashboard Home page; PIN is in `live_pin.txt`) | `venv/bin/python live_system.py` |
+| Stop (or press `q` in the camera window) | `pkill -INT -f live_system.py` |
+| Check which camera is which | `venv/bin/python camera.py probe` |
+
+### Dashboard server (starts by itself when you log in)
+
+| What | Command |
+|---|---|
+| Is it running? | `scripts/server_autostart.sh status` |
+| Restart it | `launchctl kickstart -k gui/$(id -u)/com.awaero.state-server` |
+
+### Results
+
+| What | Command |
+|---|---|
+| Accuracy and latency | `venv/bin/python stats_report.py` |
+| Score the 10-minute run | `venv/bin/python stats_report.py scenario archive/scenario_run1.csv` |
+| Model of the 10-minute run | `venv/bin/python scripts/simulate_scenario.py` |
+| Do a new 10-minute spoken run (turns on camera) | `venv/bin/python scripts/run_scenario.py` |
+
+### Presentation
+
+| What | Command |
+|---|---|
+| Open the public one | `open https://awaero-presentation.vercel.app` |
+| Rebuild after editing | `(cd web-dashboard && npm run build)` |
+| Publish to Vercel | `python3 scripts/publish_presentation.py` |
+
+### Chapter 4
+
+| What | Command |
+|---|---|
+| Open the current PDF | `open chapter4/chapter4_results_revised.pdf` |
+| Rebuild after editing the `.md` | `venv/bin/python chapter4/build.py chapter4_results_revised.md` |
+| What is still missing | `open chapter4/HANDOFF.md` |
+
+### iPhone app (do this before any demo; it stops working after 7 days)
+
+Plug in the iPhone 17, then:
+
+```
+(cd awaero-app && npm run ios:phone)
+```

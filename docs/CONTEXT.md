@@ -19,7 +19,45 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
-## Update 2026-12-07 (read this first)
+## Handover 2026-12-07 night (read this first)
+
+**The progress presentation is 2026-12-08.** Present from `http://localhost:8000/presentation.html`
+(it has the speaker notes and updates its numbers live). Replace "[your group]" in the opening cue.
+All links and commands: `LINKS.md` at the repo root.
+
+Done on 2026-12-07 evening and night:
+- Start/Stop button for the live system (web and phone), PIN protected.
+- Real scripted 10-minute run scored: 63.2% (38.6% light, fan, lamp).
+- Presentation restored to the repo (by Amir, with Codex) and published:
+  https://awaero-presentation.vercel.app (republish: `npm run build` in `web-dashboard/`, then
+  `python3 scripts/publish_presentation.py`).
+- Chapter 4: current version is `chapter4/chapter4_results_revised.*`, written to
+  `Awaero_Chapter_4_Claude_Brief.md`. Open items and the Chapter 1 to 3 statements that no longer
+  match the build are in `chapter4/HANDOFF.md`. The older `chapter4_results.*` is superseded.
+- Trial audit: in 7 of the 11 misses the expected response is in `live_log.csv` within 5 s of the
+  scoring moment. The score stays 79/90. Do not claim "no gesture was registered" for all five
+  gesture misses: three of them have a matching gesture entry.
+
+Next, in order:
+1. Live page screenshot for Section 4.3.1, taken only when Amir is alone in view.
+2. Chapters 1 to 3 alignment (table in `chapter4/HANDOFF.md`).
+3. Hardware and demo: 1000 uF capacitor then fan tuning, finish the model house, the 5 manual
+   connectivity tests, rebuild the phone app before any demo.
+
+## Scripted session result
+REAL scripted session done 2026-12-07 21:27 (`archive/scenario_run1.csv`, 593 s counted): Simulated Appliance Activation Reduction 63.2% mean of 5 (light 39.3, fan 18.0, TV 100, lamp 58.5, AC 100); light+fan+lamp only 38.6%. Simulation was 64.0% / 40.0%. All script profiles appeared in order, changes 5 to 22 s after the cue (includes moving time); gesture mode opened 3 times but no gesture fired. Disclose: 3 earlier attempts that evening were not scored (6.5 min incomplete; 8.4 min with a fist gesture; stopped at 9:59 for other people in the room). Scorer fixed the same evening to count the time after the last change.
+
+## Start/Stop button (2026-12-07, evening)
+Web dashboard Home and the Awaero app Home can start and stop `live_system.py` (`state_server.py`
+`/live`; Start opens `scripts/start_live.command` in Terminal, Stop sends Ctrl+C). PIN is in
+`live_pin.txt` on the Mac (not in git; no file = disabled; 5 wrong tries locks for 60 s). Mac must be
+awake and logged in. `live_system.py`, firmware and `trials.csv` unchanged. Verified: real start/stop
+through the background server (camera reading in about 8 s), web click test in headless Chrome against
+a stand-in server, app renders in a simulator, installed on the iPhone 17. Amir confirmed on the real
+phone that Stop works and all LEDs go off. Fixed after that test: the status stayed "running" for up to
+30 s after Stop (log-staleness rule); the server now also checks the process, measured 0.6 s.
+
+## Update 2026-12-07 (earlier the same day)
 - **Live test run** (Moondream, 10.5 min, 222 log rows). Three bugs found and fixed:
   (1) LEDs stayed lit after Ctrl-C (no cleanup on abnormal exit); fixed with `atexit` in `main()`.
   (2) LCD/OLED died halfway (most likely cause: serial bytes lost while the OLED page-buffer redraw
@@ -56,9 +94,8 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
 - **Repo and restore point (end of 2026-12-07):** everything is pushed to GitHub `amiryzat/Awaero-main`
   (a PUBLIC repo, so logs and VLM descriptions are public; Amir accepted this). Known-good tag
   `stable-2026-12-07` (on 50d89a5): `git checkout stable-2026-12-07`, then `git checkout main` to return.
-  The presentation website was removed from the repo (built and hosted separately); a verified copy is in
-  `~/Documents/awaero-presentation-backup` (includes the .pptx and speaker notes). Dashboard build input
-  and the two "Back to presentation" links were removed; `gsap` and `tailwindcss` stay in package.json.
+  The presentation website was removed that evening and restored later the same night
+  (commit 42a294c); a copy also remains in `~/Documents/awaero-presentation-backup`.
 - **Global tooling:** Caveman hooks were removed from `~/.claude/settings.json` (backup:
   `settings.json.bak-caveman-removal`) because they collapsed function bodies and hid log rows.
 
@@ -111,7 +148,7 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   ~12-19 s live) remains available: `python live_system.py qwen`.
 - **Mode selection:** a hand raised above the FACE (eye/ear landmarks) enters
   ACTIVE; any gesture-shaped hand keeps it; 6 s idle returns to PASSIVE. Gesture
-  overrides are per appliance, held 60 s or until the room context changes.
+  overrides are per appliance and stay until gestured again or the room empties.
 - **Camera:** `camera.py` is PINNED to index 1 (iPhone 12), verified by
   `python camera.py probe`. Name-matching via system_profiler was unreliable.
   It refuses to fall back to the Mac webcam.
@@ -128,17 +165,16 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   every judged frame + its description.
 
 ## THE APPLIANCE POLICY (revised 2026-11-16, from the supervisor's profiles doc)
-Five appliances now, in pin order light, fan, tv, lamp, ac. `FUSED_APP`:
-- A sitting: light ON, fan ON, **TV OFF**, lamp ON, AC ON
-- T standing: light ON, **fan ON**, TV hold, lamp OFF, AC hold
-- B lying: light OFF, fan ON, TV OFF, lamp OFF, AC ON
+Five appliances now, in pin order light, fan, tv, lamp, ac. `FUSED_APP` (as in the code):
+- A sitting: light ON, fan ON, TV OFF, lamp ON (only if at the desk), AC OFF
+- T standing: light ON, fan ON, TV OFF, lamp OFF, AC OFF
+- B lying: light OFF, fan ON, TV OFF, lamp OFF, AC OFF
 - C empty: all OFF
 
-Two deliberate changes from the first prototype, both pinned by selftest so they
-cannot regress: **sitting no longer turns the TV on** (sitting is not proof of
-watching), and **standing no longer turns the fan off** (standing is a transition,
-not a departure). "No change" rows use a HOLD sentinel resolved by `resolve_hold`
-against whatever the appliance is currently doing; T holds TV and AC.
+Two deliberate changes from the first prototype: **sitting no longer turns the TV on** (sitting is
+not proof of watching), and **standing no longer turns the fan off** (standing is a transition, not
+a departure). A gesture override sits on top of the profile and persists until gestured again or the
+room empties, so T does not need to "hold" TV or AC.
 
 **AC is NOT auto-on (changed 2026-11-19).** It is off in the automatic policy and
 comes on only by the ROCK gesture, or by temperature when the DHT22 arrives. The

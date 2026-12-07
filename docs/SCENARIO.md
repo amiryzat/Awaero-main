@@ -24,6 +24,13 @@ be compared.
 
 ## How to run it
 
+Easiest (2026-12-07): `venv/bin/python scripts/run_scenario.py`. It starts the system, speaks each
+step, stops at 10:00, saves `archive/scenario_runN.csv` and scores it. The manual steps below do the
+same. Two incomplete attempts on 2026-12-07 evening (20:55, 6.5 min; 21:03, 8.4 min with a fist
+gesture) were not scored; their rows remain in `live_log.csv`.
+A third attempt (21:14, spoken cues) was stopped by Amir at about 9:59 of 10:00 because of other
+people and distractions in the room; not scored, kept as `archive/scenario_aborted_212433.csv`.
+
 1. Stop the live system and the dashboard server's log writer if either is running.
 2. Move the old log aside so the run starts clean:
    `mv live_log.csv archive/live_log_before_scenario.csv`

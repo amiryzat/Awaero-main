@@ -1,6 +1,18 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-12-07 (fresh trials, shutdown watchdog)
+Last updated: 2026-12-07 night (Chapter 4 revised, presentation published)
+
+**2026-12-07 late night:** presentation restored (commit 42a294c), updated with the scripted result,
+given live numbers (`web-dashboard/presentation/live.js`) and published to
+https://awaero-presentation.vercel.app. Chapter 4 rewritten to Amir's brief
+(`chapter4/chapter4_results_revised.*`, builder `chapter4/build.py`); trial audit and open items in
+`chapter4/HANDOFF.md`. Added `LINKS.md`. Not verified: Chrome's local-network Allow prompt for the
+`?live` link, the cited papers, UiTM page format.
+
+**2026-12-07 night:** REAL scripted session done 2026-12-07 21:27 (`archive/scenario_run1.csv`, 593 s counted): Simulated Appliance Activation Reduction 63.2% mean of 5 (light 39.3, fan 18.0, TV 100, lamp 58.5, AC 100); light+fan+lamp only 38.6%. Simulation was 64.0% / 40.0%. All script profiles appeared in order, changes 5 to 22 s after the cue (includes moving time); gesture mode opened 3 times but no gesture fired. Disclose: 3 earlier attempts that evening were not scored (6.5 min incomplete; 8.4 min with a fist gesture; stopped at 9:59 for other people in the room). Scorer fixed the same evening to count the time after the last change.
+
+**2026-12-07 evening:** Start/Stop button for the live system on the web dashboard and phone app
+(PIN protected). Details and what is unverified: top of `CONTEXT.md`.
 
 ## Status: working end to end, live-tested on the iPhone 12 + Arduino
 
@@ -28,9 +40,9 @@ evaluated alternative.
   (eye/ear landmarks) enters ACTIVE. While ACTIVE, any gesture-shaped hand can
   gesture; 6 s with no gesture returns to PASSIVE.
 - **Gestures** (from `live_active.py`, with upright/consistency/hold/re-arm
-  gates): open palm = TV, peace = light, fist = all off. Each holds the
-  appliance it touched for 60 s (`OVERRIDE_SECONDS`) or until the profile
-  changes; the overlay shows `[MANUAL Ns]`.
+  gates): open palm = TV, peace = light, point = desk lamp, rock = AC, fist =
+  all off. An override stays until gestured again or the room empties; the
+  overlay shows `[MANUAL]`.
 - **Actuation**: `FUSED_APP` maps the profile to (light, fan, tv, lamp, ac) on
   pins 9/10/11/8/7 via `serial_actuator.py` (variadic). The LCD runs on the SAME
   Arduino (`arduino/room_node/room_node.ino`, 0x27); `display_node.py` shares the actuator's
