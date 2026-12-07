@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Awaero’s CSP650 project progress presentation, from the Arduino prototype to live trial results.">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="./presentation/presentation.css">
+  <title>Awaero · Project progress</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#overview" aria-label="Awaero presentation overview">
+        <img src="/favicon.png" alt="" width="34" height="34"> Awaero
+      </a>
+      <nav class="chapters" aria-label="Presentation chapters">
+        <a href="#overview">Overview</a><a href="#system">System</a><a href="#hardware">Hardware</a><a href="#apps">Apps</a>
+        <a href="#clips">Videos</a><a href="#evaluation">Evaluation</a><a href="#progress">Progress</a>
+      </nav>
+      <a class="live-link" href="/?tab=live">Dashboard <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="shell stage" tabindex="-1">
+    <section class="chapter" id="overview" aria-labelledby="overview-title">
+      <div class="hero grid lg:grid-cols-2">
+        <div class="hero-copy">
+          <p class="eyebrow" data-enter>CSP650 Project progress · 8 Dec 2026</p>
+          <h1 id="overview-title" tabindex="-1" data-enter>Awaero</h1>
+          <p class="hero-lead" data-enter>Vision-based power management for one room</p>
+          <p class="lede" data-enter>A camera reads the room. An Arduino drives the appliance indicators. The web dashboard and iPhone app show what the system is doing.</p>
+          <div class="flex flex-wrap items-center gap-4" data-enter>
+            <a class="action" href="/?tab=live">Open live dashboard <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#hardware">See the hardware <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <figure class="hero-image" data-hero-image>
+          <video data-src="/presentation-media/standing.mp4" data-loop-preview poster="./presentation/standing-poster.webp" aria-labelledby="standing-caption" width="1692" height="1080" muted loop playsinline preload="none"></video>
+          <figcaption id="standing-caption" class="image-label">Standing detection · recorded test</figcaption>
+        </figure>
+      </div>
+      <div class="overview-footer">
+        <div><strong>Mohamad Amir Izzat Bin Rosdi</strong><span>Universiti Teknologi MARA</span></div>
+        <div><strong>Five appliance outputs</strong><span>One Arduino Uno</span></div>
+        <div><a class="text-link" href="#apps"><strong>Web and iPhone apps</strong></a><span>Both read the same local server</span></div>
+      </div>
+      <details class="notes"><summary>Opening cue</summary><p>“Assalamualaikum, good morning. I’m Mohamad Amir Izzat Bin Rosdi from [your group]. My project is Context-Aware Vision-Based Smart Power Management System for Room-Level Energy Optimisation Based on Activity Detection. My research area is computer vision and edge AI for smart energy management. My supervisor is Ts. Dr. Zaaba Bin Ahmad. I’ll start by showing the live system.”</p></details>
+    </section>
+
+    <section class="chapter" id="system" aria-labelledby="system-title">
+      <p class="eyebrow">RO1 · Appliance decisions &nbsp; / &nbsp; RO2 · Local vision</p>
+      <h2 id="system-title" tabindex="-1">How Awaero makes a decision</h2>
+      <p class="lede">A mounted iPhone 12 sees the room. Inference and control run on the Mac.</p>
+      <div class="system-example">
+        <div class="system-example-head">
+          <p class="eyebrow">Simulated examples</p>
+          <div class="scenario-controls" role="group" aria-label="Choose a system scenario" hidden>
+            <button type="button" data-scenario="desk" aria-pressed="true">Sitting at desk</button>
+            <button type="button" data-scenario="palm" aria-pressed="false">Open palm</button>
+            <button type="button" data-scenario="empty" aria-pressed="false">Empty room</button>
+          </div>
+        </div>
+        <ol class="pipeline" aria-label="Five stages of the system">
+          <li><strong>Perception</strong><span>Camera sees an occupant at the desk</span></li>
+          <li><strong>Mode selection</strong><span>Passive mode</span></li>
+          <li><strong>Inference</strong><span>MediaPipe detects presence. Moondream confirms a seated occupant.</span></li>
+          <li><strong>Decision</strong><span>Sitting profile with desk lamp</span></li>
+          <li><strong>Actuation</strong><span>Mac sends the output states to Arduino over USB</span></li>
+        </ol>
+        <div class="output-strip">
+          <h3>Arduino outputs</h3>
+          <ul class="output-lights">
+            <li data-on style="--led: #777"><i aria-hidden="true"></i><span>Main light <b>On</b></span></li>
+            <li data-on style="--led: #986800"><i aria-hidden="true"></i><span>Fan <b>On</b></span></li>
+            <li style="--led: #b63b36"><i aria-hidden="true"></i><span>TV <b>Off</b></span></li>
+            <li data-on style="--led: #307348"><i aria-hidden="true"></i><span>Desk lamp <b>On</b></span></li>
+            <li style="--led: #335ba4"><i aria-hidden="true"></i><span>Air conditioner <b>Off</b></span></li>
+          </ul>
+        </div>
+        <p class="fine scenario-result" aria-live="polite">The main light, fan and desk lamp turn on. The TV and air conditioner stay off.</p>
+      </div>
+      <details class="notes"><summary>How the two modes work</summary>
+        <p><strong>Passive.</strong> MediaPipe Pose proposes presence. Moondream interprets posture and confirms presence. Two agreeing model reads help prevent abrupt profile changes. A separate absence delay protects against momentary detection loss.</p>
+        <p><strong>Active.</strong> A raised hand selects gesture mode. MediaPipe Hands reads deliberate signs. An open palm toggles the TV output. Overrides can persist across profile changes and clear when the room becomes unoccupied.</p>
+      </details>
+      <details class="notes"><summary>Speaker notes</summary><p>I split presence from posture because leaning over a desk can confuse 2D pose geometry and furniture can produce false landmarks. Moondream adds scene context. For example, sitting at the desk can turn on the lamp while the TV stays off. Standing up keeps the main light and fan on.</p></details>
+    </section>
+
+    <section class="chapter" id="hardware" aria-labelledby="hardware-title">
+      <p class="eyebrow">Prototype hardware</p>
+      <h2 id="hardware-title" tabindex="-1">Camera, Arduino and model house</h2>
+      <div class="hardware hardware-gallery" aria-label="Hardware photos" role="group">
+        <figure>
+          <div class="bench-image"><img src="./presentation/arduino.webp" alt="Arduino Uno connected to LEDs on a breadboard during an early bench test" width="1150" height="863"></div>
+          <figcaption><strong id="arduino-photo-label">Arduino Uno</strong><span id="arduino-photo-detail">Early LED bench test. The current node drives five indicators, a status LCD and the TV OLED.</span></figcaption>
+          <button type="button" class="hardware-photo-select" aria-labelledby="arduino-photo-label" aria-describedby="arduino-photo-detail" hidden></button>
+        </figure>
+        <figure>
+          <div class="bench-image"><img class="tripod-mounted-iphone" src="./presentation/tripod-mounted-iphone.webp" alt="iPhone clamped horizontally to a tripod, with a power bank attached below it" width="1080" height="1440"></div>
+          <figcaption><strong id="camera-photo-label">Tripod-mounted iPhone 12</strong><span id="camera-photo-detail">The tripod keeps the camera in a fixed position during tests.</span></figcaption>
+          <button type="button" class="hardware-photo-select" aria-labelledby="camera-photo-label" aria-describedby="camera-photo-detail" hidden></button>
+        </figure>
+        <figure>
+          <div class="bench-image"><img class="model-house-assembly" src="./presentation/model-house-assembly.webp" alt="Arduino and wired breadboard inside the cardboard model house base, with LED leads extending out" width="1160" height="1450"></div>
+          <figcaption><strong id="house-photo-label">Model house</strong><span id="house-photo-detail">Assembly in progress. The Arduino and breadboard are in the cardboard base, with LED leads ready for mounting.</span></figcaption>
+          <button type="button" class="hardware-photo-select" aria-labelledby="house-photo-label" aria-describedby="house-photo-detail" hidden></button>
+        </figure>
+        <figure>
+          <div class="bench-image">
+            <img src="./presentation/appliance-indicators.webp" alt="Breadboard, appliance LEDs and displays during a bench test" width="1440" height="810">
+            <video data-hover-preview="/presentation-media/appliance-indicators.mp4" aria-hidden="true" muted loop playsinline preload="none"></video>
+          </div>
+          <figcaption><strong id="indicators-photo-label">Appliance indicators</strong><span id="indicators-photo-detail">The LEDs and OLED display represent appliance outputs during a bench test.</span></figcaption>
+          <button type="button" class="hardware-photo-select" aria-labelledby="indicators-photo-label" aria-describedby="indicators-photo-detail" hidden></button>
+        </figure>
+      </div>
+      <details class="notes"><summary>Arduino pin map</summary>
+          <table class="data-table">
+            <caption class="sr-only">Current appliance outputs and Arduino pins</caption>
+            <thead><tr><th scope="col">Appliance</th><th scope="col">Indicator</th><th scope="col">Pin</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Main light</th><td><i class="dot white"></i>White</td><td>9</td></tr>
+              <tr><th scope="row">Fan</th><td><i class="dot yellow"></i>Yellow</td><td>10</td></tr>
+              <tr><th scope="row">TV</th><td><i class="dot red"></i>Red + OLED</td><td>11</td></tr>
+              <tr><th scope="row">Desk lamp</th><td><i class="dot green"></i>Green</td><td>8</td></tr>
+              <tr><th scope="row">Air conditioner</th><td><i class="dot blue"></i>Blue</td><td>7</td></tr>
+            </tbody>
+          </table>
+          <p class="fine mt-4">The DC motor follows the fan output via PWM on pin 3.</p>
+      </details>
+      <details class="notes"><summary>Profile and gesture reference</summary>
+        <div class="grid md:grid-cols-2 gap-6">
+          <p><strong>Automatic profiles.</strong> Sitting: main light and fan, plus the lamp at the desk. Standing or walking: main light and fan. Resting: fan. Unoccupied: everything off.</p>
+          <p><strong>Gestures.</strong> Open palm toggles TV, Peace toggles the main light, Point toggles the desk lamp, Rock toggles AC, and Fist requests all off. AC takes priority over the fan.</p>
+        </div>
+      </details>
+      <details class="notes"><summary>Speaker notes</summary><p>The Mac sends five output states to the Arduino over USB. The LEDs represent household appliances using low-voltage signals. The LCD shows system status and the OLED acts as the TV screen. The AC output is an assumed policy with a manual gesture, because the prototype has no temperature input.</p></details>
+    </section>
+
+    <section class="chapter" id="apps" aria-labelledby="apps-title">
+      <p class="eyebrow">Web and mobile development</p>
+      <h2 id="apps-title" tabindex="-1">One system, two apps</h2>
+      <p class="lede">Both Awaero apps read the same local Python server on the Mac.</p>
+      <div class="apps-grid grid lg:grid-cols-[1.6fr_1fr] gap-8">
+        <article>
+          <h3 class="mb-3">Web dashboard</h3>
+          <a class="app-preview" href="/?tab=live" aria-label="Open the Awaero web dashboard on its Live tab">
+            <img src="./presentation/dashboard.webp" alt="Awaero web dashboard showing its Stats screen and recorded trial results" width="1200" height="750">
+          </a>
+          <p class="fine mt-2">Show the camera, room profile and appliance states in Live. Stats shows the evaluation results, and Trials records new ones.</p>
+          <a class="text-link mt-3 inline-block" href="/?tab=live">Open dashboard <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="phone-app">
+          <h3 class="mb-3">Native iPhone app</h3>
+          <div class="phone-app-content">
+            <a class="phone-preview" href="/presentation-media/iphone-stats-framed.webp" aria-label="Enlarge the framed Awaero iPhone Stats screenshot">
+              <img src="/presentation-media/iphone-stats-framed.webp" alt="Awaero Stats in a black iPhone 17 frame, showing 89.7% trial accuracy from the earlier 78-trial run" width="960" height="1985">
+            </a>
+            <div>
+              <p class="fine">The iPhone app shows the same trial results as the web dashboard and saves the latest stats for offline viewing. This screenshot shows the earlier run.</p>
+              <a class="text-link mt-3 inline-block" href="/presentation-media/iphone-stats-framed.webp">Enlarge screenshot <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <details class="notes"><summary>What to show</summary><p>“I built both interfaces. On the projector, the web dashboard shows the whole pipeline. On the iPhone 17, the Awaero app reads the same data, so I can see the same room profile and trial results from the phone.” Show Home or Stats on the phone. Keep the mounted iPhone 12 in place as the camera input.</p></details>
+    </section>
+
+    <section class="chapter" id="clips" aria-labelledby="clips-title">
+      <p class="eyebrow">Progress demonstration</p>
+      <h2 id="clips-title" tabindex="-1">From detection to hardware</h2>
+      <p class="lede">Follow the same test on the dashboard and at the Arduino.</p>
+      <div class="clips-grid grid lg:grid-cols-2 gap-8">
+        <article>
+          <h3 id="detection-clip-title">Detection and gestures</h3>
+          <div class="clip-player" data-clip-player>
+            <video aria-labelledby="detection-clip-title" data-src="/presentation-media/detection-demo.mp4" data-loop-preview poster="./presentation/open-palm-poster.webp" width="1692" height="1080" muted loop playsinline preload="metadata" hidden></video>
+            <p class="clip-status">Screen recording pending</p>
+          </div>
+          <p class="fine mt-3">The live system marks the hand landmarks and shows the open-palm command for the TV.</p>
+        </article>
+        <article>
+          <h3 id="hardware-clip-title">Appliance response</h3>
+          <div class="clip-player" data-clip-player>
+            <video aria-labelledby="hardware-clip-title" data-src="/presentation-media/appliance-demo.mp4" data-loop-preview poster="./presentation/tv-poster.webp" width="1692" height="1080" muted loop playsinline preload="metadata" hidden></video>
+            <p class="clip-status">Hardware recording pending</p>
+          </div>
+          <p class="fine mt-3">The Arduino’s status LCD shows the open-palm gesture, and the OLED TV display lights up.</p>
+        </article>
+      </div>
+      <details class="notes"><summary>What to say</summary>
+        <p>“I first worked on detecting presence and deciding the room profile. I then connected those decisions to the Arduino. The first clip shows the decision on the dashboard. The second shows the physical output changing. That path is working. I’ve recorded ten trials for each response path. I’m still measuring movement-to-output response time.”</p>
+      </details>
+    </section>
+
+    <section class="chapter" id="evaluation" aria-labelledby="evaluation-title">
+      <p class="eyebrow">RO3 · Evaluation</p>
+      <h2 id="evaluation-title" tabindex="-1">Live trial results</h2>
+      <div class="evaluation grid lg:grid-cols-[0.8fr_1.2fr] gap-8">
+        <div class="result">
+          <strong data-result>87.8<span>%</span></strong>
+          <p>79 of 90 live decisions correct</p>
+          <p class="fine">95% Wilson interval: 79.4–93.0%</p>
+          <div class="modes">
+            <div><b>2.39 s</b><span>Passive logged latency<br>SD 0.74 s · n=23</span></div>
+            <div><b>69.77 ms</b><span>Active logged latency<br>SD 55.11 ms · n=43</span></div>
+          </div>
+          <p class="fine">Logged processing and serial-write timings. Direct movement-to-LED timing is pending.</p>
+        </div>
+        <div class="trial-figure" aria-label="Correct trials by response path">
+          <h3>Accuracy by response path</h3>
+          <ul class="chart">
+            <li><span>Standing</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
+            <li><span>Sitting</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
+            <li><span>Resting</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
+            <li><span>Unoccupied</span><i aria-hidden="true" style="--score:90%"><span class="chart-fill"></span></i><b>9 / 10</b></li>
+            <li><span>Open palm</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
+            <li><span>Peace</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
+            <li><span>Point</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
+            <li><span>Rock</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
+            <li><span>Fist</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
+          </ul>
+          <p class="fine mt-4">Ten trials each for all nine response paths, including Point and Rock.</p>
+        </div>
+      </div>
+      <details class="notes">
+        <summary>More evaluation results</summary>
+        <h3>Offline model comparison</h3>
+        <p>Both models saw the same 40 labelled frames and used the same prompt and scoring rules. The latency difference drove the choice of Moondream.</p>
+        <table class="data-table">
+          <caption class="sr-only">Offline accuracy and inference latency across 40 frames per model</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Mean (0–15 s)</th><th scope="col">SD</th><th scope="col">p95</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Moondream</th><td>97.5% (39/40)</td><td>1.87 s <meter class="evaluation-meter" min="0" max="15" value="1.87" aria-hidden="true"></meter></td><td>0.49 s</td><td>2.62 s</td></tr>
+            <tr><th scope="row">Qwen</th><td>92.5% (37/40)</td><td>12.85 s <meter class="evaluation-meter" min="0" max="15" value="12.85" aria-hidden="true"></meter></td><td>5.68 s</td><td>23.33 s</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="mt-6">Trial timing breakdown</h3>
+        <p>Mean, standard deviation (SD) and sample count for each logged stage. The sample count varies because some trials do not contain every measurement.</p>
+        <table class="data-table">
+          <caption class="sr-only">Logged passive and gesture timing components</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Passive</th><th scope="col">Gesture</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vision model</th><td>2.37 s · SD 0.73 s · n=29</td><td>Not applicable</td></tr>
+            <tr><th scope="row">Decision</th><td>43.87 ms · SD 25.06 ms · n=37</td><td>68.32 ms · SD 54.15 ms · n=45</td></tr>
+            <tr><th scope="row">Serial write</th><td>0.12 ms · SD 0.05 ms · n=30</td><td>0.14 ms · SD 0.06 ms · n=43</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="mt-6">Simulated Appliance Activation Reduction</h3>
+        <p>In one 20 min 40 s prototype session, total indicator on-time was 49.2% lower than a baseline with all five indicators continuously on. This measures simulated appliance activity. No electrical energy was measured.</p>
+        <table class="data-table">
+          <caption class="sr-only">Indicator on-time and reduction compared with the continuously-on baseline</caption>
+          <thead><tr><th scope="col">Output</th><th scope="col">On-time</th><th scope="col">Reduction</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Main light</th><td>8 min 46 s</td><td>57.6% <meter class="evaluation-meter" min="0" max="100" value="57.6" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Fan</th><td>7 min 10 s</td><td>65.3% <meter class="evaluation-meter" min="0" max="100" value="65.3" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">TV</th><td>16 min 50 s</td><td>18.5% <meter class="evaluation-meter" min="0" max="100" value="18.5" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Desk lamp</th><td>6 min 12 s</td><td>70.0% <meter class="evaluation-meter" min="0" max="100" value="70" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Air conditioner</th><td>13 min 30 s</td><td>34.7% <meter class="evaluation-meter" min="0" max="100" value="34.7" aria-hidden="true"></meter></td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="mt-6">Profile distribution</h3>
+        <p>Share of the 20 min 2 s logged in passive mode during the same session.</p>
+        <div class="distribution-bar" aria-hidden="true">
+          <span style="flex-grow: 714; --swatch: var(--accent)"></span>
+          <span style="flex-grow: 344; --swatch: #585858"></span>
+          <span style="flex-grow: 144; --swatch: #a49c90"></span>
+        </div>
+        <ul class="distribution-legend" aria-label="Passive profile shares">
+          <li style="--swatch: var(--accent)">Resting <strong>59.4%</strong></li>
+          <li style="--swatch: #585858">Sitting <strong>28.6%</strong></li>
+          <li style="--swatch: #a49c90">Standing <strong>12.0%</strong></li>
+          <li>Unoccupied <strong>0%</strong></li>
+        </ul>
+        <p><strong>Scripted 10-minute test.</strong> Still pending. The session above was a prototype run outside the scripted test.</p>
+      </details>
+      <details class="notes"><summary>Speaker notes</summary><p>The expected response matched 79 of 90 live trials, with ten for each of the four automatic profiles and five gestures. Resting, Open palm and Peace each scored 10 out of 10. Point and Rock each scored 8 out of 10. The current dataset covers one room, one camera position and one occupant.</p></details>
+    </section>
+
+    <section class="chapter" id="progress" aria-labelledby="progress-title">
+      <p class="eyebrow">Milestones and remaining work</p>
+      <h2 id="progress-title" tabindex="-1">Integration is complete. Evaluation continues.</h2>
+      <ol class="timeline grid md:grid-cols-4">
+        <li><time datetime="2026-11-14">14 Nov</time><strong>Model selected</strong><span>Settled on Moondream for local scene interpretation.</span></li>
+        <li><time datetime="2026-11-22">22 Nov</time><strong>Five outputs live-tested</strong><span>Verified the camera-to-Arduino path.</span></li>
+        <li><time datetime="2026-12-03">3 Dec</time><strong>Metrics added</strong><span>Added evaluation reporting to the dashboard and phone app.</span></li>
+        <li><time datetime="2026-12-07">7 Dec</time><strong>DC fan firmware</strong><span>Added ramp-up control. Circuit finishing and tuning remain.</span></li>
+      </ol>
+      <div class="story">
+        <h3>Evaluation plan</h3>
+        <ol class="plan">
+          <li><strong>Review trial misses.</strong> Examine where the system missed the expected profile or gesture across the completed 90 trials.</li>
+          <li><strong>Measure full response time.</strong> Film the occupant’s movement and the LED in the same shot.</li>
+          <li><strong>Run a fixed 10-minute scenario.</strong> Compare output on-time against a baseline with all five outputs continuously on.</li>
+        </ol>
+        <p class="fine">Simulated Appliance Activation Reduction measures time on. The prototype does not measure watt-hours.</p>
+      </div>
+      <details class="notes"><summary>Speaker notes</summary><p>Requirements and design led to the November implementation and integration milestones. I’m now in structured evaluation. I will hold the camera position and software version fixed, archive each run and apply the same scoring script. I’ll report activation reduction against the fixed-on baseline as simulated appliance on-time.</p></details>
+    </section>
+
+  </main>
+
+  <footer class="player" hidden>
+    <div class="shell player-inner">
+      <a id="previous" class="step-link" href="#overview"><span aria-hidden="true">←</span> Previous</a>
+      <span id="chapter-indicator" aria-live="polite"></span>
+      <a id="next" class="step-link" href="#system">Next <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+  <script type="module" src="./presentation/presentation.js"></script>
+</body>
+</html>

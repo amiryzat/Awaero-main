@@ -40,7 +40,10 @@ const NAV: { id: Tab; label: string; icon: React.ReactNode }[] = [
 ];
 
 function Dashboard({ onSignOut }: { onSignOut: () => void }) {
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>(() => {
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    return NAV.find(item => item.id === tabParam)?.id ?? "home";
+  });
   const [win, setWin] = useState<MetricsWindow>("session");
   const { state, history, metrics, conn } = useSystem(win);
   const canRecord = state?.online && state.source === "live" && !!state.current;
@@ -119,6 +122,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         style={{ fontSize: 12, marginTop: 8, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}
       >
         <ConnLine conn={conn} online={state?.online} stale={state?.stale_seconds} />
+        <a href="/presentation.html#overview">Back to presentation</a>
         <span>build {__BUILD_STAMP__}</span>
       </footer>
     </>
