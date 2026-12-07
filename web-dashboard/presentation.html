@@ -19,7 +19,7 @@
       </a>
       <nav class="chapters" aria-label="Presentation chapters">
         <a href="#overview">Overview</a><a href="#system">System</a><a href="#hardware">Hardware</a><a href="#apps">Apps</a>
-        <a href="#clips">Videos</a><a href="#evaluation">Evaluation</a><a href="#progress">Progress</a>
+        <a href="#clips">Videos</a><a href="#evaluation">Evaluation</a><a href="#progress">Progress</a><a href="./data.html">All results</a>
       </nav>
       <a class="live-link" href="/?tab=live">Dashboard <span aria-hidden="true">↗</span></a>
     </div>
@@ -205,13 +205,14 @@
         <div class="result">
           <strong data-result>87.8<span>%</span></strong>
           <p data-live="count">79 of 90 live decisions correct</p>
-          <p class="fine" data-live="ci">95% Wilson interval: 79.4–93.0%</p>
+          <p class="fine" data-live="ci">Likely true range: 79.4–93.0% (95% interval)</p>
           <div class="modes">
-            <div><b data-live="passive">2.39 s</b><span data-live="passive-sd">Passive logged latency<br>SD 0.74 s · n=23</span></div>
-            <div><b data-live="active">69.77 ms</b><span data-live="active-sd">Active logged latency<br>SD 55.11 ms · n=43</span></div>
+            <div><b data-live="passive">2.39 s</b><span data-live="passive-sd">to react while watching<br>varies by about 0.74 s · 23 tests</span></div>
+            <div><b data-live="active">69.77 ms</b><span data-live="active-sd">to react to a hand sign<br>varies by about 55 ms · 43 tests</span></div>
           </div>
           <p class="fine">Logged processing and serial-write timings. Direct movement-to-LED timing is pending.</p>
           <p><strong data-live="reduction">63.2%</strong> Simulated Appliance Activation Reduction in <span data-live="runs">one scripted 10-minute run</span>.</p>
+          <p><a class="text-link" href="./data.html">All results, explained in simple words</a></p>
           <p class="fine" data-live="status">Figures as of 7 Dec 2026, 21:37.</p>
         </div>
         <div class="trial-figure" aria-label="Correct trials by response path">
@@ -244,7 +245,7 @@
         </table>
 
         <h3 class="mt-6">Trial timing breakdown</h3>
-        <p>Mean, standard deviation (SD) and sample count for each logged stage. The sample count varies because some trials do not contain every measurement.</p>
+        <p>Each box reads: average time, then how much it usually varies (SD), then how many times it was measured (n). The count differs because some trials do not contain every measurement.</p>
         <table class="data-table">
           <caption class="sr-only">Logged passive and gesture timing components</caption>
           <thead><tr><th scope="col">Stage</th><th scope="col">Passive</th><th scope="col">Gesture</th></tr></thead>

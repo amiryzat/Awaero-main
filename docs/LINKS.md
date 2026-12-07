@@ -5,6 +5,7 @@
 | What | Link |
 |---|---|
 | Presentation (public, anyone can open) | https://awaero-presentation.vercel.app |
+| All results, explained (public) | https://awaero-presentation.vercel.app/data.html |
 | Presentation with live numbers (Chrome on the Mac, click Allow) | https://awaero-presentation.vercel.app/?live |
 | Presentation on the Mac (has your speaker notes) | http://localhost:8000/presentation.html |
 | Dashboard | http://localhost:8000/ |
@@ -52,6 +53,7 @@ cd ~/fyp-prototype
 | What | Command |
 |---|---|
 | Open the public one | `open https://awaero-presentation.vercel.app` |
+| Refresh the saved numbers on the All results page (then rebuild and publish) | `venv/bin/python scripts/snapshot_data.py` |
 | Rebuild after editing | `(cd web-dashboard && npm run build)` |
 | Publish to Vercel | `python3 scripts/publish_presentation.py` |
 

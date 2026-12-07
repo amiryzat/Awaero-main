@@ -175,6 +175,42 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
   .pipeline li:not(:last-child)::after { content: none; }
   .overview-footer { grid-template-columns: 1fr; gap: .7rem; }
 }
+/* "All results" page (data.html). */
+.data-top { display: flex; justify-content: space-between; align-items: center; min-height: 74px; gap: 1rem; }
+.data-page h1 { font-size: clamp(2rem, 4.7vw, 3.375rem); line-height: 1.05; letter-spacing: -.03em; font-weight: 300; max-width: 23ch; }
+.data-page .chapter h2, .data-page h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-top: 2.5rem; }
+.data-page .lede { max-width: 48rem; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem 1.5rem; padding-bottom: 1rem; }
+.words dt { color: var(--ink); font-weight: 500; }
+.words dt span { color: var(--muted); font-weight: 400; }
+.words dd { font-size: .9rem; line-height: 1.45; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; align-items: start; }
+.card { border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: clamp(1rem, 2.5vw, 1.5rem); min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h3 { margin-bottom: .4rem; }
+.card h4, .steps h4 { font-weight: 500; margin-top: 1rem; }
+.card p { line-height: 1.5; }
+.card > p { color: var(--muted); }
+.big { margin-top: .9rem; }
+.big strong { display: block; color: var(--accent); font-size: 2.4rem; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; }
+.big span { display: block; font-size: .9rem; line-height: 1.45; }
+.card .chart, .card .fine { margin-top: .7rem; }
+.card .chart li { grid-template-columns: 7.2rem minmax(1rem, 1fr) 4.6rem; }
+.card .chart.wide-labels li { grid-template-columns: 9rem minmax(1rem, 1fr) 5.5rem; }
+.chart small { display: block; font-weight: 400; color: var(--muted); }
+.window-bar { position: sticky; top: 0; z-index: 2; background: var(--base); padding-block: .6rem; border-bottom: 1px solid var(--line); }
+.window-bar .fine { margin-top: .4rem; }
+.distribution-bar.tall { height: 2.2rem; margin-top: 1rem; }
+.ends { display: flex; justify-content: space-between; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1.5rem; }
+.card svg { display: block; margin-top: .5rem; max-width: 100%; }
+.card svg text { font-size: 11px; fill: var(--muted); }
+@media (max-width: 700px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card .chart li { grid-template-columns: 6.2rem minmax(1rem, 1fr) 4rem; }
+  .card .chart.wide-labels li { grid-template-columns: 7rem minmax(1rem, 1fr) 5rem; }
+}
+
 /* Phones. Nothing here applies to the projector or laptop view. */
 @media (max-width: 620px) {
   .shell { width: calc(100% - 2.5rem); }

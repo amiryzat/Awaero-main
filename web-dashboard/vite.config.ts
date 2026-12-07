@@ -32,6 +32,7 @@ export default defineConfig({
       input: {
         dashboard: fileURLToPath(new URL("./index.html", import.meta.url)),
         presentation: fileURLToPath(new URL("./presentation.html", import.meta.url)),
+        data: fileURLToPath(new URL("./data.html", import.meta.url)),
       },
     },
   },

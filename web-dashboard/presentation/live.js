@@ -18,7 +18,7 @@ function showTrials({ overall, per_path: paths, latency }) {
   if (!overall.n) return;
   document.querySelector("[data-result]").firstChild.textContent = overall.pct.toFixed(1);
   text("[data-live=count]", `${overall.correct} of ${overall.n} live decisions correct`);
-  text("[data-live=ci]", `95% Wilson interval: ${overall.ci[0]}–${overall.ci[1].toFixed(1)}%`);
+  text("[data-live=ci]", `Likely true range: ${overall.ci[0]}–${overall.ci[1].toFixed(1)}% (95% interval)`);
   all(".chart li").forEach((row, i) => {
     const path = paths[PATHS[i]];
     row.querySelector("i").style.setProperty("--score", `${path?.pct ?? 0}%`);
@@ -27,11 +27,11 @@ function showTrials({ overall, per_path: paths, latency }) {
   const { PASSIVE: passive, ACTIVE: active } = latency;
   if (passive.total_ms) {
     text("[data-live=passive]", `${(passive.total_ms.mean / 1000).toFixed(2)} s`);
-    document.querySelector("[data-live=passive-sd]").innerHTML = `Passive logged latency<br>SD ${(passive.total_ms.sd / 1000).toFixed(2)} s · n=${Number(passive.total_ms.n)}`;
+    document.querySelector("[data-live=passive-sd]").innerHTML = `to react while watching<br>varies by about ${(passive.total_ms.sd / 1000).toFixed(2)} s · ${Number(passive.total_ms.n)} tests`;
   }
   if (active.total_ms) {
     text("[data-live=active]", `${active.total_ms.mean.toFixed(2)} ms`);
-    document.querySelector("[data-live=active-sd]").innerHTML = `Active logged latency<br>SD ${active.total_ms.sd.toFixed(2)} ms · n=${Number(active.total_ms.n)}`;
+    document.querySelector("[data-live=active-sd]").innerHTML = `to react to a hand sign<br>varies by about ${active.total_ms.sd.toFixed(0)} ms · ${Number(active.total_ms.n)} tests`;
   }
   const timing = [["vlm_s", "s"], ["decide_ms", "ms"], ["actuate_ms", "ms"]];
   all("[data-live=timing] tr").forEach((row, i) => {

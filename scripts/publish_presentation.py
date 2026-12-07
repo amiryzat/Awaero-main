@@ -34,10 +34,12 @@ def main():
     (OUT / "assets").mkdir()
     built = (DIST / "presentation.html").read_text()
     (OUT / "index.html").write_text(public_html(built))
+    results = (DIST / "data.html").read_text()   # "All results": nothing to strip
+    (OUT / "data.html").write_text(results)
     shutil.copytree(DIST / "presentation-media", OUT / "presentation-media")
     shutil.copy(DIST / "favicon.png", OUT)
     # only the files the presentation uses, never the dashboard bundle
-    todo, seen = re.findall(r"/assets/([\w.-]+)", built), set()
+    todo, seen = re.findall(r"/assets/([\w.-]+)", built + results), set()
     while todo:
         name = todo.pop()
         if name in seen:
