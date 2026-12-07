@@ -3,17 +3,18 @@ import { useEffect, useId, useRef, useState } from "react";
 // Line chart for a few series on one axis: hairline grid, muted tick labels, a
 // soft fade under each line, and a square marker where each line ends. Lines
 // draw in left to right over LOAD_MS with the same ease as the bars. Mirrors
-// awaero-app's LineChart.
+// awaero-app's LineChart. A series may `start` part-way along, which leaves a gap
+// between periods; `labels` names the x positions and dots each point.
 const LOAD_MS = 950;
 const H = 170, L = 32, R = 14, T = 10, B = 22; // fixed height; width follows the card
 
-export type Series = { label: string; color: string; values: number[] };
+export type Series = { label: string; color: string; values: number[]; start?: number };
 
 function niceStep(max: number) {
   return [1, 2, 5, 10, 20, 50].find((s) => max / s <= 5) ?? 100;
 }
 
-export default function LineChart({ series, unit, xLabel }: { series: Series[]; unit: string; xLabel: string }) {
+export default function LineChart({ series, unit, xLabel, labels }: { series: Series[]; unit: string; xLabel: string; labels?: string[] }) {
   const id = useId().replace(/:/g, "");
   const [grown, setGrown] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -30,14 +31,15 @@ export default function LineChart({ series, unit, xLabel }: { series: Series[]; 
     const f = requestAnimationFrame(() => setGrown(true));
     return () => cancelAnimationFrame(f);
   }, []);
-  const n = Math.max(...series.map((s) => s.values.length));
+  const n = Math.max(...series.map((s) => (s.start ?? 0) + s.values.length));
   const max = Math.max(...series.flatMap((s) => s.values), 1);
   const step = niceStep(max);
   const top = Math.ceil(max / step) * step;
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
   const x = (i: number) => L + (n > 1 ? (i * (W - L - R)) / (n - 1) : 0);
   const y = (v: number) => T + (1 - v / top) * (H - T - B);
-  const xTicks = [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  // With names, label where each period starts (and the last point), not every third.
+  const xTicks = (labels ? [...series.map((s) => s.start ?? 0), n - 1] : [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1]).filter((v, i, a) => a.indexOf(v) === i);
   const ease = `${LOAD_MS}ms var(--ease-out)`;
 
   return (
@@ -58,14 +60,15 @@ export default function LineChart({ series, unit, xLabel }: { series: Series[]; 
         </g>
       ))}
       {xTicks.map((i) => (
-        <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--subtle)">{i + 1}</text>
+        <text key={i} x={x(i)} y={H - 6} textAnchor={labels && i === n - 1 ? "end" : labels && i === 0 ? "start" : "middle"} fontSize="11" fill="var(--subtle)">{labels?.[i] ?? i + 1}</text>
       ))}
       <text x={W - R} y={T - 2} textAnchor="end" fontSize="11" fill="var(--subtle)">{unit}</text>
       {series.map((s, k) => {
-        const pts = s.values.map((v, i) => `${x(i)},${y(v)}`);
+        const at = (i: number) => x((s.start ?? 0) + i);
+        const pts = s.values.map((v, i) => `${at(i)},${y(v)}`);
         const line = `M${pts.join(" L")}`;
-        const area = `${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
-        const lastX = x(s.values.length - 1), lastY = y(s.values[s.values.length - 1]);
+        const area = `${line} L${at(s.values.length - 1)},${y(0)} L${at(0)},${y(0)} Z`;
+        const lastX = at(s.values.length - 1), lastY = y(s.values[s.values.length - 1]);
         return (
           <g key={k}>
             <path d={area} fill={`url(#${id}g${k})`} style={{ opacity: grown ? 1 : 0, transition: `opacity ${ease}` }} />
@@ -74,6 +77,11 @@ export default function LineChart({ series, unit, xLabel }: { series: Series[]; 
               pathLength={1} strokeDasharray={1} strokeDashoffset={grown ? 0 : 1}
               style={{ transition: `stroke-dashoffset ${ease}` }}
             />
+            {labels && s.values.map((v, i) => (
+              <circle key={i} cx={at(i)} cy={y(v)} r="3" fill={s.color}>
+                <title>{`${labels[(s.start ?? 0) + i]}: ${v} ${unit}`}</title>
+              </circle>
+            ))}
             <rect x={lastX - 5} y={lastY - 5} width="10" height="10" rx="2" fill={s.color}
               style={{ opacity: grown ? 1 : 0, transition: `opacity 200ms var(--ease-out) ${LOAD_MS}ms` }} />
           </g>

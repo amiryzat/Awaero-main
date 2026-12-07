@@ -38,7 +38,8 @@ export default function LineChart({ series, labels }: { series: Series[]; labels
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
   const x = (i: number) => L + (n > 1 ? (i * (w - L - R)) / (n - 1) : 0);
   const y = (v: number) => T + (1 - v / top) * (H - T - B);
-  const xTicks = [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  // With names, label where each period starts (and the last point), not every third.
+  const xTicks = (labels ? [...series.map((s) => s.start ?? 0), n - 1] : [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1]).filter((v, i, a) => a.indexOf(v) === i);
   const fade = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
   const markerFade = p.interpolate({ inputRange: [0, 0.9, 1], outputRange: [0, 0, 1] });
 

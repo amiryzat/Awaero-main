@@ -44,7 +44,7 @@ export default function Stats({
 }) {
   const trials = useTrials();
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <h1 style={{ fontSize: 26 }}>Evaluation</h1>
         <RubberSegment
@@ -67,6 +67,7 @@ export default function Stats({
             <TimelineCard metrics={metrics} />
             <ResponseTimeCard data={trials} />
             <LatencyCard metrics={metrics} />
+            <SessionsCard metrics={metrics} />
             <ActivationCard metrics={metrics} />
             <DistributionCard metrics={metrics} />
           </div>
@@ -370,6 +371,42 @@ function ModelsCard() {
           />
         </div>
       )}
+    </section>
+  );
+}
+
+// Median latency per run. Shown when the window holds more than one run (the All
+// window also brings in the November log).
+function SessionsCard({ metrics }: { metrics: Metrics }) {
+  const all = metrics.sessions ?? [];
+  if (all.length < 2) return null;
+  return (
+    <section className="card" style={{ gridColumn: "1 / -1" }}>
+      <CardTitle title="Latency by session" id="stats-latency" />
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        One point per run (median), oldest first. Runs with under 5 timed decisions are left out. Blue is November,
+        black is December. The system changed between them.
+      </p>
+      {([["Decision", "decide_ms", "ms"], ["VLM call", "vlm_s", "s"]] as const).map(([name, key, unit]) => {
+        const runs = all.filter((r) => r[key]);
+        const months = [...new Set(runs.map((r) => r.at.slice(0, 7)))];
+        return (
+          <div key={key} style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{name}</div>
+            <LineChart
+              unit={unit}
+              xLabel="run"
+              labels={runs.map((r) => new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}
+              series={months.map((m, k) => ({
+                label: m,
+                color: k === months.length - 1 ? "#0a0a0a" : "#8aa4d6",
+                start: runs.findIndex((r) => r.at.startsWith(m)),
+                values: runs.filter((r) => r.at.startsWith(m)).map((r) => r[key]!.p50),
+              }))}
+            />
+          </div>
+        );
+      })}
     </section>
   );
 }

@@ -68,6 +68,7 @@ export type Metrics = {
     actuate_ms: Stat | null;
     vlm_s: Stat | null;
   };
+  sessions?: { at: string; decide_ms: Stat; vlm_s: Stat | null }[]; // one per run, with at least 5 timed decisions
   profile_distribution: Record<Profile, { seconds: number; pct: number }>;
   timeline: {
     at: string;
