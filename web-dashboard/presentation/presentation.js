@@ -1,4 +1,5 @@
 import { gsap } from "gsap";
+import "./live.js";
 
 const chapters = [...document.querySelectorAll(".chapter")];
 const nav = [...document.querySelectorAll(".chapters a")];

@@ -82,6 +82,7 @@
           </ul>
         </div>
         <p class="fine scenario-result" aria-live="polite">The main light, fan and desk lamp turn on. The TV and air conditioner stay off.</p>
+        <p class="fine" data-live="room" hidden></p>
       </div>
       <details class="notes"><summary>How the two modes work</summary>
         <p><strong>Passive.</strong> MediaPipe Pose proposes presence. Moondream interprets posture and confirms presence. Two agreeing model reads help prevent abrupt profile changes. A separate absence delay protects against momentary detection loss.</p>
@@ -203,13 +204,15 @@
       <div class="evaluation grid lg:grid-cols-[0.8fr_1.2fr] gap-8">
         <div class="result">
           <strong data-result>87.8<span>%</span></strong>
-          <p>79 of 90 live decisions correct</p>
-          <p class="fine">95% Wilson interval: 79.4–93.0%</p>
+          <p data-live="count">79 of 90 live decisions correct</p>
+          <p class="fine" data-live="ci">95% Wilson interval: 79.4–93.0%</p>
           <div class="modes">
-            <div><b>2.39 s</b><span>Passive logged latency<br>SD 0.74 s · n=23</span></div>
-            <div><b>69.77 ms</b><span>Active logged latency<br>SD 55.11 ms · n=43</span></div>
+            <div><b data-live="passive">2.39 s</b><span data-live="passive-sd">Passive logged latency<br>SD 0.74 s · n=23</span></div>
+            <div><b data-live="active">69.77 ms</b><span data-live="active-sd">Active logged latency<br>SD 55.11 ms · n=43</span></div>
           </div>
           <p class="fine">Logged processing and serial-write timings. Direct movement-to-LED timing is pending.</p>
+          <p><strong data-live="reduction">63.2%</strong> Simulated Appliance Activation Reduction in <span data-live="runs">one scripted 10-minute run</span>.</p>
+          <p class="fine" data-live="status">Figures as of 7 Dec 2026, 21:37.</p>
         </div>
         <div class="trial-figure" aria-label="Correct trials by response path">
           <h3>Accuracy by response path</h3>
@@ -245,7 +248,7 @@
         <table class="data-table">
           <caption class="sr-only">Logged passive and gesture timing components</caption>
           <thead><tr><th scope="col">Stage</th><th scope="col">Passive</th><th scope="col">Gesture</th></tr></thead>
-          <tbody>
+          <tbody data-live="timing">
             <tr><th scope="row">Vision model</th><td>2.37 s · SD 0.73 s · n=29</td><td>Not applicable</td></tr>
             <tr><th scope="row">Decision</th><td>43.87 ms · SD 25.06 ms · n=37</td><td>68.32 ms · SD 54.15 ms · n=45</td></tr>
             <tr><th scope="row">Serial write</th><td>0.12 ms · SD 0.05 ms · n=30</td><td>0.14 ms · SD 0.06 ms · n=43</td></tr>
@@ -253,33 +256,34 @@
         </table>
 
         <h3 class="mt-6">Simulated Appliance Activation Reduction</h3>
-        <p>In one 20 min 40 s prototype session, total indicator on-time was 49.2% lower than a baseline with all five indicators continuously on. This measures simulated appliance activity. No electrical energy was measured.</p>
+        <p>Scripted 10-minute run on 7 Dec (593 s counted). Total indicator on-time was <strong data-live="reduction">63.2%</strong> lower than a baseline with all five indicators continuously on. The automatic profiles never switch on the TV or AC, so those count as 100%. Main light, fan and desk lamp alone: <strong data-live="core">38.6%</strong>. This measures simulated appliance activity. No electrical energy was measured.</p>
         <table class="data-table">
           <caption class="sr-only">Indicator on-time and reduction compared with the continuously-on baseline</caption>
           <thead><tr><th scope="col">Output</th><th scope="col">On-time</th><th scope="col">Reduction</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Main light</th><td>8 min 46 s</td><td>57.6% <meter class="evaluation-meter" min="0" max="100" value="57.6" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Fan</th><td>7 min 10 s</td><td>65.3% <meter class="evaluation-meter" min="0" max="100" value="65.3" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">TV</th><td>16 min 50 s</td><td>18.5% <meter class="evaluation-meter" min="0" max="100" value="18.5" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Desk lamp</th><td>6 min 12 s</td><td>70.0% <meter class="evaluation-meter" min="0" max="100" value="70" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Air conditioner</th><td>13 min 30 s</td><td>34.7% <meter class="evaluation-meter" min="0" max="100" value="34.7" aria-hidden="true"></meter></td></tr>
+          <tbody data-live="scenario">
+            <tr><th scope="row">Main light</th><td>6 min 0 s</td><td>39.3% <meter class="evaluation-meter" min="0" max="100" value="39.3" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Fan</th><td>8 min 6 s</td><td>18.0% <meter class="evaluation-meter" min="0" max="100" value="18" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">TV</th><td>0 min 0 s</td><td>100.0% <meter class="evaluation-meter" min="0" max="100" value="100" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Desk lamp</th><td>4 min 6 s</td><td>58.5% <meter class="evaluation-meter" min="0" max="100" value="58.5" aria-hidden="true"></meter></td></tr>
+            <tr><th scope="row">Air conditioner</th><td>0 min 0 s</td><td>100.0% <meter class="evaluation-meter" min="0" max="100" value="100" aria-hidden="true"></meter></td></tr>
           </tbody>
         </table>
 
         <h3 class="mt-6">Profile distribution</h3>
-        <p>Share of the 20 min 2 s logged in passive mode during the same session.</p>
+        <p>Share of the 9 min 53 s counted in the 7 Dec scripted run.</p>
         <div class="distribution-bar" aria-hidden="true">
-          <span style="flex-grow: 714; --swatch: var(--accent)"></span>
-          <span style="flex-grow: 344; --swatch: #585858"></span>
-          <span style="flex-grow: 144; --swatch: #a49c90"></span>
+          <span style="flex-grow: 246; --swatch: var(--accent)"></span>
+          <span style="flex-grow: 126; --swatch: #585858"></span>
+          <span style="flex-grow: 114; --swatch: #a49c90"></span>
+          <span style="flex-grow: 107; --swatch: #d6d0c4"></span>
         </div>
-        <ul class="distribution-legend" aria-label="Passive profile shares">
-          <li style="--swatch: var(--accent)">Resting <strong>59.4%</strong></li>
-          <li style="--swatch: #585858">Sitting <strong>28.6%</strong></li>
-          <li style="--swatch: #a49c90">Standing <strong>12.0%</strong></li>
-          <li>Unoccupied <strong>0%</strong></li>
+        <ul class="distribution-legend" aria-label="Profile shares">
+          <li style="--swatch: var(--accent)">Sitting <strong>41.5%</strong></li>
+          <li style="--swatch: #585858">Resting <strong>21.2%</strong></li>
+          <li style="--swatch: #a49c90">Standing <strong>19.2%</strong></li>
+          <li style="--swatch: #d6d0c4">Unoccupied <strong>18.0%</strong></li>
         </ul>
-        <p><strong>Scripted 10-minute test.</strong> Still pending. The session above was a prototype run outside the scripted test.</p>
+        <p class="fine">One scored run. Three earlier attempts the same evening were not scored: one incomplete, one with a gesture used, one stopped because of other people in the room.</p>
       </details>
       <details class="notes"><summary>Speaker notes</summary><p>The expected response matched 79 of 90 live trials, with ten for each of the four automatic profiles and five gestures. Resting, Open palm and Peace each scored 10 out of 10. Point and Rock each scored 8 out of 10. The current dataset covers one room, one camera position and one occupant.</p></details>
     </section>
@@ -291,14 +295,14 @@
         <li><time datetime="2026-11-14">14 Nov</time><strong>Model selected</strong><span>Settled on Moondream for local scene interpretation.</span></li>
         <li><time datetime="2026-11-22">22 Nov</time><strong>Five outputs live-tested</strong><span>Verified the camera-to-Arduino path.</span></li>
         <li><time datetime="2026-12-03">3 Dec</time><strong>Metrics added</strong><span>Added evaluation reporting to the dashboard and phone app.</span></li>
-        <li><time datetime="2026-12-07">7 Dec</time><strong>DC fan firmware</strong><span>Added ramp-up control. Circuit finishing and tuning remain.</span></li>
+        <li><time datetime="2026-12-07">7 Dec</time><strong>Scripted test and fan firmware</strong><span>The 10-minute run scored 63.2%. Added fan ramp-up; circuit finishing and tuning remain.</span></li>
       </ol>
       <div class="story">
         <h3>Evaluation plan</h3>
         <ol class="plan">
           <li><strong>Review trial misses.</strong> Examine where the system missed the expected profile or gesture across the completed 90 trials.</li>
           <li><strong>Measure full response time.</strong> Film the occupant’s movement and the LED in the same shot.</li>
-          <li><strong>Run a fixed 10-minute scenario.</strong> Compare output on-time against a baseline with all five outputs continuously on.</li>
+          <li><strong>Repeat the 10-minute scenario.</strong> One run is scored so far. Two more would give a mean and spread.</li>
         </ol>
         <p class="fine">Simulated Appliance Activation Reduction measures time on. The prototype does not measure watt-hours.</p>
       </div>
