@@ -1,4 +1,4 @@
-// The "All results" page. Shows the saved copy (data.json), or the Mac's server when
+// The Evaluation chapter's cards. Shows the saved copy (data.json), or the Mac's server when
 // base.js says it can be read.
 import saved from "./data.json";
 import { found } from "./base.js";
@@ -10,7 +10,7 @@ const ACTIVITIES = { A: ["Sitting", "var(--accent)"], T: ["Standing", "#a49c90"]
 const OTHER = ["Hand sign or app switch", "#d74e4a"];
 const TESTS = { T: "Standing", A: "Sitting", B: "Resting", C: "Room empty", open_palm: "Open palm", peace: "Peace sign", point: "Pointing", rock: "Rock sign", fist: "Fist" };
 
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(`r-${id}`);
 const date = iso => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const time = iso => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const num = (v, d = 1) => Number(v).toLocaleString("en-GB", { maximumFractionDigits: d });
@@ -33,6 +33,8 @@ function showTests({ trials, scenario, models }) {
     .filter(([s]) => s)
     .map(([s, when]) => big(s.mean >= 1000 ? `${num(s.mean / 1000, 2)} s` : `${num(s.mean, 0)} ms`,
       `${when}.<br>Usually varies by ${s.mean >= 1000 ? `${num(s.sd / 1000, 2)} s` : `${num(s.sd, 0)} ms`}, measured ${s.n} times.`)).join("") +
+    `<table class="data-table"><thead><tr><th scope="col">Average of each step</th><th scope="col">Watching</th><th scope="col">Hand sign</th></tr></thead><tbody>${[["Reading the picture", "vlm_s", "s"], ["Deciding", "decide_ms", "ms"], ["Sending the command", "actuate_ms", "ms"]]
+      .map(([name, key, unit]) => `<tr><th scope="row">${name}</th>${[watch, hand].map(mode => `<td>${mode[key] ? `${num(mode[key].mean, 2)} ${unit}` : "not used"}</td>`).join("")}</tr>`).join("")}</tbody></table>` +
     "<p class='fine'>A hand sign is much faster because it skips the vision model. The time from your movement to the light actually changing has not been measured.</p>";
 
   const runs = scenario.runs;
@@ -40,7 +42,8 @@ function showTests({ trials, scenario, models }) {
   const core = per.filter(([k]) => ["light", "fan", "lamp"].includes(k)).reduce((a, [, v]) => a + v, 0) / 3;
   $("scenario").innerHTML = big(`${scenario.mean}%`, `less on-time than leaving everything on (${runs.length === 1 ? "one run" : `average of ${runs.length} runs`})`) +
     `<ul class="chart">${per.map(([k, v]) => bar(APPLIANCES[k], v, `${num(v)}%`)).join("")}</ul>` +
-    `<p class="fine">The TV and air conditioner never switch on by themselves, so they count as 100%. For the main light, fan and desk lamp alone it is ${num(core)}%.</p>`;
+    `<p class="fine">The TV and air conditioner never switch on by themselves, so they count as 100%. For the main light, fan and desk lamp alone it is ${num(core)}%.</p>` +
+    "<p class='fine'>In the 7 Dec run: sitting 41.5% of the time, resting 21.2%, standing 19.2%, room empty 18.0%. Three earlier attempts that evening were not scored: one incomplete, one with a gesture used, one stopped because of other people in the room.</p>";
 
   $("models").innerHTML = models ? models.engines.map(m =>
     big(`${num(m.latency_s.mean, 1)} s`, `<b>${m.engine}</b>: right on ${m.correct} of ${m.n} photos (${m.pct}%).<br>Average time per photo. 19 in 20 were faster than ${num(m.latency_s.p95, 1)} s.`)).join("") +
@@ -86,7 +89,7 @@ function steps(m) {
     ["Deciding, for a hand sign", "The same, when you show a hand sign.", l.decide_ms.ACTIVE, "ms"],
     ["Sending the command", "Handing the on or off message to the circuit board.", l.actuate_ms, "ms"],
   ];
-  return `<div class="steps">${rows.map(([name, what, s, u]) => `<div><h4>${name}</h4><p class="fine">${what}</p>${s
+  return `<div class="steps">${rows.map(([name, what, s, u]) => `<div><h5>${name}</h5><p class="fine">${what}</p>${s
     ? big(`${num(s.mean, 2)} ${u}`, "on average") + `<p class="fine">Usually varies by ${s.sd == null ? "(too few to say)" : `${num(s.sd, 2)} ${u}`}<br>19 in 20 were faster than ${num(s.p95, 2)} ${u}<br>Measured ${num(s.n, 0)} times</p>`
     : "<p class='fine'>Not measured in this choice.</p>"}</div>`).join("")}</div>`;
 }
@@ -104,7 +107,7 @@ function lines(runs, key, unit, width) {
   const series = months.map((month, k) => {
     const color = k === months.length - 1 ? "var(--accent)" : "#a49c90";
     const points = runs.map((r, i) => [r, i]).filter(([r]) => r.at.startsWith(month));
-    return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${points.map(([r, i]) => `${x(i)},${y(r[key].p50)}`).join(" ")}"/>` +
+    return `<polyline pathLength="1" fill="none" stroke="${color}" stroke-width="2" points="${points.map(([r, i]) => `${x(i)},${y(r[key].p50)}`).join(" ")}"/>` +
       points.map(([r, i]) => `<circle cx="${x(i)}" cy="${y(r[key].p50)}" r="4" fill="${color}"><title>${date(r.at)} ${time(r.at)}: ${r[key].p50} ${unit}</title></circle>`).join("") +
       `<text x="${x(points[0][1])}" y="${H - 6}">${date(points[0][0].at)}</text>`;
   }).join("");
@@ -116,8 +119,8 @@ function sessions(m) {
   if (runs.length < 2) return "<p class='fine'>This needs at least two runs. Choose All.</p>";
   const width = Math.max(260, $("sessions").clientWidth);
   const range = key => `${Math.min(...runs.map(r => r[key].p50))} and ${Math.max(...runs.map(r => r[key].p50))}`;
-  return `<h4>Deciding (milliseconds)</h4>${lines(runs, "decide_ms", "ms", width)}<p class="fine">Across ${runs.length} runs the middle value stayed between ${range("decide_ms")} ms.</p>` +
-    `<h4>Reading the picture (seconds)</h4>${lines(runs, "vlm_s", "s", width)}<p class="fine">It stayed between ${range("vlm_s")} s. Runs with very few measurements are left out.</p>`;
+  return `<h5>Deciding (milliseconds)</h5>${lines(runs, "decide_ms", "ms", width)}<p class="fine">Across ${runs.length} runs the middle value stayed between ${range("decide_ms")} ms.</p>` +
+    `<h5>Reading the picture (seconds)</h5>${lines(runs, "vlm_s", "s", width)}<p class="fine">It stayed between ${range("vlm_s")} s. Runs with very few measurements are left out.</p>`;
 }
 
 let choice = "all";
@@ -144,7 +147,7 @@ function render() {
     ? "Live: reading the Awaero server on the Mac."
     : `A saved copy. Data up to ${date(data.taken)} ${new Date(data.taken).getFullYear()}, ${time(data.taken)}.`;
   if (!isLive) $("status").insertAdjacentHTML("beforeend", base === null
-    ? ' <a class="text-link" href="?live">On the Mac that runs Awaero? Show live numbers</a>'
+    ? ' <a class="text-link" href="?live#evaluation">On the Mac that runs Awaero? Show live numbers</a>'
     : " The Mac could not be reached.");
 }
 
@@ -171,11 +174,27 @@ $("windows").addEventListener("click", event => {
   const button = event.target.closest("button[data-window]");
   if (!button) return;
   choice = button.dataset.window;
-  document.querySelectorAll("#windows button").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  document.querySelectorAll("#r-windows button").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  const shown = [...$("everyday").querySelectorAll(".reveal.in")];
+  shown.forEach(card => card.classList.remove("in"));
   render();
+  requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach(card => card.classList.add("in"))));
 });
-let resize;
-addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { $("sessions").innerHTML = sessions(data.windows[choice]); }, 150); });
+// The line chart is drawn to the card's width, which is 0 while the chapter is hidden.
+let drawn = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  if (!width || width === drawn) return;
+  drawn = width;
+  $("sessions").innerHTML = sessions(data.windows[choice]);
+}).observe($("sessions"));
+
+// Bars and lines grow when their card scrolls into view (see .reveal in the CSS).
+const watcher = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+  if (intersectionRatio >= 0.2) target.classList.add("in");
+  else if (!isIntersecting) target.classList.remove("in");
+}), { threshold: [0, 0.2] });
+document.querySelectorAll(".reveal").forEach(card => watcher.observe(card));
 
 render();
 found.then(value => {

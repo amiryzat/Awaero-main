@@ -1,6 +1,6 @@
 """Freeze the dashboard's numbers into web-dashboard/presentation/data.json.
 
-The public "All results" page cannot reach the Mac, so it shows this copy. Run it, then
+The public Evaluation chapter cannot reach the Mac from other devices, so it shows this copy. Run it, then
 `npm run build` in web-dashboard, then scripts/publish_presentation.py.
 Uses the server's own functions, so the figures match the dashboard.
 """

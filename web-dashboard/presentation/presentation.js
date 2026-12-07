@@ -1,5 +1,6 @@
 import { gsap } from "gsap";
 import "./live.js";
+import "./results.js";
 
 const chapters = [...document.querySelectorAll(".chapter")];
 const nav = [...document.querySelectorAll(".chapters a")];
@@ -215,15 +216,11 @@ function showChapter(hash, interaction = "initial") {
     window.scrollTo(0, 0);
     chapter.querySelector("h1, h2").focus({ preventScroll: true });
   }
-  if (reducedMotion.matches || (interaction === "keyboard" && chapter.id !== "evaluation")) return;
+  if (reducedMotion.matches || interaction === "keyboard") return;
   entrance = gsap.context(() => {
     if (index === 0) {
       gsap.from("[data-enter]", { y: 12, opacity: 0, duration: 0.52, ease: "power3.out", stagger: 0.06 });
       gsap.from("[data-hero-image]", { opacity: 0.85, duration: 0.5, ease: "power3.out" });
-    } else if (chapter.id === "evaluation") {
-      const reveal = gsap.timeline({ defaults: { ease: "power3.out" } });
-      reveal.from("[data-result]", { y: 8, opacity: 0.65, duration: 0.42 }, 0);
-      reveal.from(".chart-fill", { scaleX: 0.05, duration: 0.62, stagger: { amount: 0.22, ease: "power2.out" } }, 0.06);
     } else {
       gsap.from(chapter, { opacity: 0.72, y: 5, duration: 0.2, ease: "power3.out" });
     }

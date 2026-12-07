@@ -19,7 +19,7 @@
       </a>
       <nav class="chapters" aria-label="Presentation chapters">
         <a href="#overview">Overview</a><a href="#system">System</a><a href="#hardware">Hardware</a><a href="#apps">Apps</a>
-        <a href="#clips">Videos</a><a href="#evaluation">Evaluation</a><a href="#progress">Progress</a><a href="./data.html">All results</a>
+        <a href="#clips">Videos</a><a href="#evaluation">Evaluation</a><a href="#progress">Progress</a>
       </nav>
       <a class="live-link" href="/?tab=live">Dashboard <span aria-hidden="true">↗</span></a>
     </div>
@@ -201,91 +201,81 @@
     <section class="chapter" id="evaluation" aria-labelledby="evaluation-title">
       <p class="eyebrow">RO3 · Evaluation</p>
       <h2 id="evaluation-title" tabindex="-1">Live trial results</h2>
-      <div class="evaluation grid lg:grid-cols-[0.8fr_1.2fr] gap-8">
-        <div class="result">
-          <strong data-result>87.8<span>%</span></strong>
-          <p data-live="count">79 of 90 live decisions correct</p>
-          <p class="fine" data-live="ci">Likely true range: 79.4–93.0% (95% interval)</p>
-          <div class="modes">
-            <div><b data-live="passive">2.39 s</b><span data-live="passive-sd">to react while watching<br>varies by about 0.74 s · 23 tests</span></div>
-            <div><b data-live="active">69.77 ms</b><span data-live="active-sd">to react to a hand sign<br>varies by about 55 ms · 43 tests</span></div>
-          </div>
-          <p class="fine">Logged processing and serial-write timings. Direct movement-to-LED timing is pending.</p>
-          <p><strong data-live="reduction">63.2%</strong> Simulated Appliance Activation Reduction in <span data-live="runs">one scripted 10-minute run</span>.</p>
-          <p><a class="text-link" href="./data.html">All results, explained in simple words</a></p>
-          <p class="fine" data-live="status">Figures as of 7 Dec 2026, 21:37.</p>
-        </div>
-        <div class="trial-figure" aria-label="Correct trials by response path">
-          <h3>Accuracy by response path</h3>
-          <ul class="chart">
-            <li><span>Standing</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
-            <li><span>Sitting</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
-            <li><span>Resting</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
-            <li><span>Unoccupied</span><i aria-hidden="true" style="--score:90%"><span class="chart-fill"></span></i><b>9 / 10</b></li>
-            <li><span>Open palm</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
-            <li><span>Peace</span><i aria-hidden="true" style="--score:100%"><span class="chart-fill"></span></i><b>10 / 10</b></li>
-            <li><span>Point</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
-            <li><span>Rock</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
-            <li><span>Fist</span><i aria-hidden="true" style="--score:80%"><span class="chart-fill"></span></i><b>8 / 10</b></li>
-          </ul>
-          <p class="fine mt-4">Ten trials each for all nine response paths, including Point and Rock.</p>
-        </div>
-      </div>
       <details class="notes">
-        <summary>More evaluation results</summary>
-        <h3>Offline model comparison</h3>
-        <p>Both models saw the same 40 labelled frames and used the same prompt and scoring rules. The latency difference drove the choice of Moondream.</p>
-        <table class="data-table">
-          <caption class="sr-only">Offline accuracy and inference latency across 40 frames per model</caption>
-          <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Mean (0–15 s)</th><th scope="col">SD</th><th scope="col">p95</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Moondream</th><td>97.5% (39/40)</td><td>1.87 s <meter class="evaluation-meter" min="0" max="15" value="1.87" aria-hidden="true"></meter></td><td>0.49 s</td><td>2.62 s</td></tr>
-            <tr><th scope="row">Qwen</th><td>92.5% (37/40)</td><td>12.85 s <meter class="evaluation-meter" min="0" max="15" value="12.85" aria-hidden="true"></meter></td><td>5.68 s</td><td>23.33 s</td></tr>
-          </tbody>
-        </table>
-
-        <h3 class="mt-6">Trial timing breakdown</h3>
-        <p>Each box reads: average time, then how much it usually varies (SD), then how many times it was measured (n). The count differs because some trials do not contain every measurement.</p>
-        <table class="data-table">
-          <caption class="sr-only">Logged passive and gesture timing components</caption>
-          <thead><tr><th scope="col">Stage</th><th scope="col">Passive</th><th scope="col">Gesture</th></tr></thead>
-          <tbody data-live="timing">
-            <tr><th scope="row">Vision model</th><td>2.37 s · SD 0.73 s · n=29</td><td>Not applicable</td></tr>
-            <tr><th scope="row">Decision</th><td>43.87 ms · SD 25.06 ms · n=37</td><td>68.32 ms · SD 54.15 ms · n=45</td></tr>
-            <tr><th scope="row">Serial write</th><td>0.12 ms · SD 0.05 ms · n=30</td><td>0.14 ms · SD 0.06 ms · n=43</td></tr>
-          </tbody>
-        </table>
-
-        <h3 class="mt-6">Simulated Appliance Activation Reduction</h3>
-        <p>Scripted 10-minute run on 7 Dec (593 s counted). Total indicator on-time was <strong data-live="reduction">63.2%</strong> lower than a baseline with all five indicators continuously on. The automatic profiles never switch on the TV or AC, so those count as 100%. Main light, fan and desk lamp alone: <strong data-live="core">38.6%</strong>. This measures simulated appliance activity. No electrical energy was measured.</p>
-        <table class="data-table">
-          <caption class="sr-only">Indicator on-time and reduction compared with the continuously-on baseline</caption>
-          <thead><tr><th scope="col">Output</th><th scope="col">On-time</th><th scope="col">Reduction</th></tr></thead>
-          <tbody data-live="scenario">
-            <tr><th scope="row">Main light</th><td>6 min 0 s</td><td>39.3% <meter class="evaluation-meter" min="0" max="100" value="39.3" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Fan</th><td>8 min 6 s</td><td>18.0% <meter class="evaluation-meter" min="0" max="100" value="18" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">TV</th><td>0 min 0 s</td><td>100.0% <meter class="evaluation-meter" min="0" max="100" value="100" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Desk lamp</th><td>4 min 6 s</td><td>58.5% <meter class="evaluation-meter" min="0" max="100" value="58.5" aria-hidden="true"></meter></td></tr>
-            <tr><th scope="row">Air conditioner</th><td>0 min 0 s</td><td>100.0% <meter class="evaluation-meter" min="0" max="100" value="100" aria-hidden="true"></meter></td></tr>
-          </tbody>
-        </table>
-
-        <h3 class="mt-6">Profile distribution</h3>
-        <p>Share of the 9 min 53 s counted in the 7 Dec scripted run.</p>
-        <div class="distribution-bar" aria-hidden="true">
-          <span style="flex-grow: 246; --swatch: var(--accent)"></span>
-          <span style="flex-grow: 126; --swatch: #585858"></span>
-          <span style="flex-grow: 114; --swatch: #a49c90"></span>
-          <span style="flex-grow: 107; --swatch: #d6d0c4"></span>
-        </div>
-        <ul class="distribution-legend" aria-label="Profile shares">
-          <li style="--swatch: var(--accent)">Sitting <strong>41.5%</strong></li>
-          <li style="--swatch: #585858">Resting <strong>21.2%</strong></li>
-          <li style="--swatch: #a49c90">Standing <strong>19.2%</strong></li>
-          <li style="--swatch: #d6d0c4">Unoccupied <strong>18.0%</strong></li>
-        </ul>
-        <p class="fine">One scored run. Three earlier attempts the same evening were not scored: one incomplete, one with a gesture used, one stopped because of other people in the room.</p>
+        <summary>Words used on this page</summary>
+      <dl class="words">
+      <div><dt>Average</dt><dd>Add up every measurement and share it out equally.</dd></div>
+      <div><dt>Usually varies by <span>(SD)</span></dt><dd>How far a typical measurement is from the average. A small number means steady.</dd></div>
+      <div><dt>19 in 20 were faster than <span>(p95)</span></dt><dd>The slow end. Only 1 time in 20 took longer than this.</dd></div>
+      <div><dt>Middle value <span>(median)</span></dt><dd>Half were faster and half were slower. One very slow moment does not move it much.</dd></div>
+      <div><dt>Times measured <span>(n)</span></dt><dd>How many measurements the number is built from. More is more trustworthy.</dd></div>
+      <div><dt>s and ms</dt><dd>Seconds and milliseconds. 1,000 ms make 1 second, so 50 ms is a twentieth of a second.</dd></div>
+      </dl>
       </details>
+
+      <h3 class="part">The tests</h3>
+      <p class="fine">Fixed tests, so the Session, Today and All buttons further down do not change them.</p>
+      <div class="cards">
+        <article class="card reveal">
+          <h4>How often is it right?</h4>
+          <p class="what">The person says what they are really doing, then we check whether the system decided the same.</p>
+          <div id="r-accuracy"></div>
+        </article>
+        <article class="card reveal">
+          <h4>The 10-minute routine</h4>
+          <p class="what">One fixed routine was acted out. We compare how long each light stayed on with leaving all five on the whole time.</p>
+          <div id="r-scenario"></div>
+        </article>
+        <article class="card reveal">
+          <h4>How long does it take to react?</h4>
+          <p class="what">The computer's thinking time for each test, from reading the camera to sending the command.</p>
+          <div id="r-reaction"></div>
+        </article>
+        <article class="card reveal">
+          <h4>Why this vision model?</h4>
+          <p class="what">A vision model is the program that looks at a picture and describes it. Two were given the same 40 photos before one was chosen.</p>
+          <div id="r-models"></div>
+        </article>
+      </div>
+
+      <h3 class="part">Everyday running</h3>
+      <p class="fine">Taken from the system's diary: every time it ran, including testing.</p>
+      <div class="window-bar">
+        <div class="scenario-controls" id="r-windows" role="group" aria-label="Which runs to show">
+          <button type="button" data-window="session">Session</button>
+          <button type="button" data-window="today">Today</button>
+          <button type="button" data-window="all" aria-pressed="true">All</button>
+        </div>
+        <p class="fine" id="r-window-note" aria-live="polite"></p>
+      </div>
+      <div class="cards" id="r-everyday">
+        <article class="card reveal wide">
+          <h4>What the room was doing, in order</h4>
+          <p class="what">Read it left to right, like a video timeline. Each colour is one activity, and a wider block lasted longer.</p>
+          <div id="r-timeline"></div>
+        </article>
+        <article class="card reveal">
+          <h4>Where was the time spent?</h4>
+          <p class="what">Of all the time the system was deciding by itself, how much was each activity.</p>
+          <div id="r-distribution"></div>
+        </article>
+        <article class="card reveal">
+          <h4>How much less were things switched on?</h4>
+          <p class="what">0% means a light was on the whole time. 100% means it never came on. This counts time only: no electricity was measured.</p>
+          <div id="r-activation"></div>
+        </article>
+        <article class="card reveal wide">
+          <h4>How fast is each step?</h4>
+          <p class="what">Reacting takes a few steps. This shows which one is slow.</p>
+          <div id="r-steps"></div>
+        </article>
+        <article class="card reveal wide">
+          <h4>Does the speed change from run to run?</h4>
+          <p class="what">Each dot is one run of the system, oldest on the left. Lower is faster. The system was changed between November and December, so this is not a before and after contest.</p>
+          <div id="r-sessions"></div>
+        </article>
+      </div>
+      <p class="fine" id="r-status"></p>
       <details class="notes"><summary>Speaker notes</summary><p>The expected response matched 79 of 90 live trials, with ten for each of the four automatic profiles and five gestures. Resting, Open palm and Peace each scored 10 out of 10. Point and Rock each scored 8 out of 10. The current dataset covers one room, one camera position and one occupant.</p></details>
     </section>
 
