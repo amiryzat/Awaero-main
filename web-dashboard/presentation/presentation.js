@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import "./live.js";
 import "./results.js";
+import "./title.jsx";
 
 const chapters = [...document.querySelectorAll(".chapter")];
 const nav = [...document.querySelectorAll(".chapters a")];

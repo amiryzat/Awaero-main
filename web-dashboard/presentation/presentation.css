@@ -41,6 +41,9 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
 .eyebrow { color: var(--accent); font-size: .75rem; line-height: 1.4; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }
 .hero { gap: clamp(1.8rem, 4.4vw, 4rem); align-items: center; }
 .hero h1 { font-size: clamp(3.375rem, 7.3vw, 5rem); line-height: .95; letter-spacing: -.03em; font-weight: 300; }
+/* Taller than the letters, so TechText's frame and size label have room. It insets its text by
+   5% of the width, which the negative margin takes back to line up with the text below. */
+.hero h1#overview-title { height: 1.5em; margin: -.2em 0 -.3em -5%; width: 100%; }
 .hero-lead { max-width: 30rem; margin-top: 1.15rem; font-weight: 300; line-height: 1.25; font-size: clamp(1.5rem, 2.7vw, 2rem); letter-spacing: -.02em; }
 .lede { font-size: clamp(1rem, 1.45vw, 1.25rem); max-width: 26rem; color: var(--muted); line-height: 1.55; margin-top: .85rem; }
 .hero-copy .lede { margin-bottom: 1.55rem; max-width: 31rem; }
