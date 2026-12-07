@@ -31,6 +31,8 @@ from datetime import date, datetime, time as dtime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
+import manual_override
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(HERE, "live_log.csv")
 EVAL_PATH = os.path.join(HERE, "classify_results.csv")
@@ -653,9 +655,8 @@ def live_running(run=subprocess.run):
     return run(["pgrep", "-f", LIVE_PROC], capture_output=True).returncode == 0
 
 
-def live_control(action, pin, run=subprocess.run, pin_path=None, now=None):
-    """(http code, body) for POST /live. PIN checked, double-taps cannot start two."""
-    now = time.time() if now is None else now
+def _pin_error(pin, pin_path, now):
+    """None if the PIN is right, else (http code, body). Call with _live_lock held."""
     try:
         with open(pin_path or PIN_PATH) as f:
             real = f.read().strip()
@@ -663,15 +664,24 @@ def live_control(action, pin, run=subprocess.run, pin_path=None, now=None):
         real = ""
     if not real:
         return 503, {"error": "no PIN set on the Mac (live_pin.txt)"}
+    if now < _live["locked_until"]:
+        return 429, {"error": "too many wrong PINs, wait a minute"}
+    if pin != real:
+        _live["bad"] += 1
+        if _live["bad"] >= MAX_BAD_PINS:
+            _live.update(bad=0, locked_until=now + LOCK_S)
+        return 403, {"error": "wrong PIN"}
+    _live["bad"] = 0
+    return None
+
+
+def live_control(action, pin, run=subprocess.run, pin_path=None, now=None):
+    """(http code, body) for POST /live. PIN checked, double-taps cannot start two."""
+    now = time.time() if now is None else now
     with _live_lock:
-        if now < _live["locked_until"]:
-            return 429, {"error": "too many wrong PINs, wait a minute"}
-        if pin != real:
-            _live["bad"] += 1
-            if _live["bad"] >= MAX_BAD_PINS:
-                _live.update(bad=0, locked_until=now + LOCK_S)
-            return 403, {"error": "wrong PIN"}
-        _live["bad"] = 0
+        bad = _pin_error(pin, pin_path, now)
+        if bad:
+            return bad
         if action == "start":
             if not live_running(run) and now - _live["started"] >= START_GRACE_S:
                 if run(["open", "-a", "Terminal", START_CMD], capture_output=True).returncode != 0:
@@ -683,6 +693,27 @@ def live_control(action, pin, run=subprocess.run, pin_path=None, now=None):
             _live["started"] = 0.0
             return 200, {"running": False}
     return 400, {"error": "action must be start or stop"}
+
+
+def override_control(appliance, on, pin, send=manual_override.send, pin_path=None, now=None):
+    """(http code, body) for POST /override: one app switch, or appliance "auto"."""
+    now = time.time() if now is None else now
+    with _live_lock:
+        bad = _pin_error(pin, pin_path, now)
+    if bad:
+        return bad
+    if appliance == "auto":
+        cmd = "auto"
+    elif appliance in APPLIANCES and isinstance(on, bool):
+        cmd = "%s %d" % (appliance, on)
+    else:
+        return 400, {"error": "need an appliance and on true/false"}
+    reply = send(cmd)
+    if reply == "ok":
+        return 200, {"ok": True}
+    if reply == "empty":
+        return 409, {"error": "The room is empty. Switches work once someone is detected."}
+    return 503, {"error": "The live system did not answer. Is it running?"}
 
 
 # ---- http -------------------------------------------------------------------
@@ -717,13 +748,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/trials", "/capture", "/live"):
+        if path not in ("/trials", "/capture", "/live", "/override"):
             return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._send(400, {"error": "bad json"})
+        if path == "/override":
+            if SRC.replay:
+                return self._send(403, {"error": "replay server cannot control the system"})
+            if not isinstance(body, dict):
+                return self._send(400, {"error": "bad json"})
+            return self._send(*override_control(str(body.get("appliance", "")), body.get("on"),
+                                                str(body.get("pin", ""))))
         if path == "/live":
             if SRC.replay:
                 return self._send(403, {"error": "replay server cannot control the system"})
@@ -1040,6 +1078,20 @@ def _selftest_live():
             assert go("stop", "9999", 300) == 403
         assert go("stop", "1234", 301) == 429                          # locked
         assert go("stop", "1234", 300 + LOCK_S) == 200                 # unlocks
+
+        sent, answer = [], ["ok"]
+        send = lambda c: sent.append(c) or answer[0]
+        sw = lambda a, on, pin="1234", t=500: override_control(a, on, pin, send=send, pin_path=pp, now=t)[0]
+        assert sw("tv", True, pin="0000") == 403 and not sent          # wrong PIN sends nothing
+        assert sw("tv", True) == 200 and sent[-1] == "tv 1"
+        assert sw("lamp", False) == 200 and sent[-1] == "lamp 0"
+        assert sw("auto", None) == 200 and sent[-1] == "auto"
+        n = len(sent)
+        assert sw("oven", True) == 400 and sw("tv", "yes") == 400 and len(sent) == n
+        answer[0] = "empty"
+        assert sw("tv", True) == 409
+        answer[0] = None
+        assert sw("tv", True) == 503
     _live.update(started=0.0, bad=0, locked_until=0.0)
     real, src, rows = live_running, Source(os.devnull, False), [{"ts": time.time()}]
     try:

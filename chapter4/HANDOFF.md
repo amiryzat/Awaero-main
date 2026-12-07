@@ -14,6 +14,10 @@ for the five gesture errors; the log shows that is wrong for three of them.
    what your Chapter 2 says about them.
 7. Check page layout against the UiTM thesis format.
 
+## Added after testing
+App switches (manual override from the iPhone) were built after the 90 trials and the scripted
+run. If Chapter 4 mentions them, say they were not part of the evaluated build.
+
 ## Chapters 1 to 3 that no longer match the build
 | Where | Says | Build |
 |---|---|---|

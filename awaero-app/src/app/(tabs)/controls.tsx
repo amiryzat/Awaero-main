@@ -1,12 +1,14 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
-import { useSystem } from "@/lib/useSystem";
+import { baseUrl, useSystem } from "@/lib/useSystem";
 
 const ROWS: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   light: { label: "Light", icon: "bulb-outline" },
@@ -16,11 +18,66 @@ const ROWS: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicon
   ac: { label: "AC", icon: "snow-outline" },
 };
 
-// ponytail: read-only until Phase 7 wires POST /override. The switches mirror
-// the current decision and stay disabled; a toggle that does nothing is a lie.
+// Same saved PIN as the Start / Stop button (LiveSwitch).
+const PIN_KEY = "live_pin";
+
+// ponytail: Alert.prompt is iOS only; this app only ships to the iPhone
+const askPin = () =>
+  new Promise<string | null>((resolve) =>
+    Alert.prompt(
+      "Enter the Mac's PIN",
+      undefined,
+      [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+        { text: "OK", onPress: (pin?: string) => resolve(pin?.trim() || null) },
+      ],
+      "secure-text",
+      "",
+      "number-pad",
+    ),
+  );
+
+// POST /override. True when the live system confirmed it applied the command.
+async function sendOverride(appliance: keyof Appliances | "auto", on?: boolean) {
+  const pin = (await AsyncStorage.getItem(PIN_KEY)) ?? (await askPin());
+  if (!pin) return false;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 5000);
+  try {
+    // not sendJson: the server's own error text ("The room is empty") is needed here
+    const r = await fetch(baseUrl() + "/override", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ appliance, on, pin }),
+      signal: ctl.signal,
+    });
+    const body = await r.json();
+    if (r.ok) {
+      await AsyncStorage.setItem(PIN_KEY, pin);
+      return true;
+    }
+    if (r.status === 403) await AsyncStorage.removeItem(PIN_KEY);
+    Alert.alert("Not done", body.error);
+  } catch {
+    Alert.alert("Not done", "The Mac did not answer.");
+  } finally {
+    clearTimeout(timer);
+  }
+  return false;
+}
+
 export default function Controls() {
   const insets = useSafeAreaInsets();
   const { state, current: cur } = useSystem();
+  // The tapped position is shown until the next poll brings the real state back.
+  const [pending, setPending] = useState<{ key: keyof Appliances | "auto"; on?: boolean } | null>(null);
+
+  async function send(key: keyof Appliances | "auto", on?: boolean) {
+    setPending({ key, on });
+    if (await sendOverride(key, on)) await new Promise((r) => setTimeout(r, 1200));
+    setPending(null);
+  }
+  const off = !cur || pending !== null;
 
   return (
     <Reveal>
@@ -32,7 +89,9 @@ export default function Controls() {
       <Text style={styles.title}>Controls</Text>
       <ReplayBanner state={state} />
       <Text style={styles.subtitle}>
-        Manual override is not connected yet. These show what the system has set.
+        {cur
+          ? "A switch you set stays until you change it or the room empties."
+          : "Start the live system to use the switches."}
       </Text>
 
       <View style={styles.card}>
@@ -40,10 +99,25 @@ export default function Controls() {
           <View key={k} style={[styles.toggleRow, i > 0 && styles.divider]}>
             <Ionicons name={ROWS[k].icon} size={22} color={COLORS.muted} />
             <Text style={styles.toggleLabel}>{ROWS[k].label}</Text>
-            <Switch value={cur?.appliances[k] ?? false} disabled trackColor={{ true: "#86efac" }} />
+            <Switch
+              accessibilityLabel={ROWS[k].label}
+              value={(pending?.key === k ? pending.on : cur?.appliances[k]) ?? false}
+              onValueChange={(on) => send(k, on)}
+              disabled={off}
+              trackColor={{ true: "#86efac" }}
+            />
           </View>
         ))}
       </View>
+
+      <Pressable
+        onPress={() => send("auto")}
+        disabled={off}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.auto, (off || pressed) && { opacity: 0.5 }]}
+      >
+        <Text style={styles.autoText}>Back to automatic</Text>
+      </Pressable>
     </ScrollView>
     </Reveal>
   );
@@ -59,4 +133,6 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16 },
   divider: { borderTopWidth: 1, borderTopColor: COLORS.hairline },
   toggleLabel: { flex: 1, fontSize: 17, fontWeight: "600", color: COLORS.ink },
+  auto: { backgroundColor: COLORS.ink, paddingVertical: 14, borderRadius: 999, alignItems: "center" },
+  autoText: { color: "#fafafa", fontSize: 15, fontWeight: "700" },
 });

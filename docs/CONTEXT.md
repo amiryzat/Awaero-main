@@ -21,8 +21,15 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
 
 ## Handover 2026-12-07 night (read this first)
 
+**App switches (added late 2026-12-07, after all trials and the scored run):** the Awaero app's
+Controls tab now turns each output on or off, plus "Back to automatic". PIN protected.
+`state_server.py` POST `/override` sends to the running loop through `manual_override.py` (UDP,
+this Mac only). Same sticky rules as gestures; refused while the room reads empty; a fan tap
+turns the AC override off. Logged as `MANUAL` rows. Verified with the real loop and server on a
+fake camera and board; NOT yet tested with the real camera, Arduino and phone. No web switches.
+
 **The progress presentation is 2026-12-08.** Present from `http://localhost:8000/presentation.html`
-(it has the speaker notes and updates its numbers live). Replace "[your group]" in the opening cue.
+(it has the speaker notes and updates its numbers live). The opening cue no longer names a group; say it aloud if asked to.
 All links and commands: `LINKS.md` at the repo root.
 
 Done on 2026-12-07 evening and night:

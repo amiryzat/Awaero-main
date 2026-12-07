@@ -46,6 +46,7 @@ import mediapipe as mp
 from serial_actuator import Actuator
 from display_node import LcdDisplay, status_lines
 import camera
+import manual_override
 import classify_passive
 import moondream_vlm
 import scene_activity
@@ -473,6 +474,22 @@ def main():
     pose_label, people = None, []            # cached between pose runs
     gesture_seen_time = 0.0                  # last time a gesture was being held
 
+    # Phone-app switches share the gesture override list, so the newest command wins.
+    commands = manual_override.listen()
+
+    def on_command(cmd):
+        reply = manual_override.apply(cmd, override, committed == "C")
+        if reply == "ok":
+            appl[:] = drive_vector(committed, override, at_desk_now)
+            act.set(*appl)
+            auto = cmd == "auto"        # logged as passive so the app stops saying manual
+            log_row(time=time.strftime("%H:%M:%S"), mode="PASSIVE" if auto else "MANUAL",
+                    people=len(people), profile=committed if auto else "OVERRIDE",
+                    light=appl[0], fan=appl[1], tv=appl[2],
+                    lamp=appl[3], ac=appl[4])
+            print(f"[{time.strftime('%H:%M:%S')}] app switch: {cmd}")
+        return reply
+
     # max_num_hands=2: with two people in the room a single tracked hand locked
     # onto the wrong person (the friend holding a phone) and the raised command
     # hand was never seen at all.
@@ -481,6 +498,7 @@ def main():
     with mp_hands.Hands(max_num_hands=2, min_detection_confidence=0.5,
                         min_tracking_confidence=0.5) as hands:
         while True:
+            manual_override.poll(commands, on_command)
             ok, frame = cap.read()
             if not ok:
                 continue
@@ -713,7 +731,7 @@ def main():
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
             else:
                 tag = f"{committed}: {FUSED_NAME[committed]}"
-                if any(o is not None for o in override):   # a gesture override is active
+                if any(o is not None for o in override):   # a gesture or app override is active
                     tag += "  [MANUAL]"
                 cv2.putText(frame, tag, (15, 80),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
@@ -949,6 +967,11 @@ def _selftest():
     assert _cg(_gesture_hand(index=True, pinky=True)) == "rock"
     assert _cg(_gesture_hand(index=True, middle=True)) == "peace"
     assert GESTURE_APPLIANCE == {"peace": 0, "open_palm": 2, "point": 3, "rock": 4}
+    assert manual_override.APPLIANCES == APPLIANCES
+    _app = [None] * NAPP                                  # app switch through the policy
+    manual_override.apply("ac 1", _app, False)
+    manual_override.apply("fan 1", _app, False)
+    assert drive_vector("A", _app, True) == [1, 1, 0, 1, 0]   # newer fan tap beats the AC
     print("selftest ok")
 
 
