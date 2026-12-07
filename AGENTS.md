@@ -1,0 +1,16 @@
+# Awaero (FYP): rules for coding agents
+
+Read first: `docs/CONTEXT.md` ("Handover 2026-12-08"), `docs/LINKS.md`, then `git log -8` and
+`git status`. The phone app has its own `awaero-app/AGENTS.md`.
+
+- Amir is a final-year student. Be direct, one next step at a time, no em dashes.
+- Verify by running and looking. Say what is NOT verified.
+- Never invent or alter results. Do not edit `trials.csv`.
+- Do not change `live_system.py`, the firmware or `state_server.py` unless Amir asks.
+- This repo is PUBLIC. Never commit `live_pin.txt`, camera images of people, or the pending
+  changes to `live_log.csv` and `vlm_descriptions.csv`.
+- Web: `web-dashboard/` is served from `dist/`, so `npm run build` after every change. Publishing
+  the presentation makes it public: `python3 scripts/publish_presentation.py`.
+- Checks: `venv/bin/python state_server.py --selftest`, `venv/bin/python live_system.py selftest`,
+  `venv/bin/python manual_override.py`, `venv/bin/python stats_report.py --selftest`,
+  `(cd web-dashboard && npx tsc --noEmit)`, `(cd awaero-app && npx tsc --noEmit && npx expo lint)`.

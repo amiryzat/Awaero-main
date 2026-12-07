@@ -1,5 +1,9 @@
 # PRD - web-dashboard: the local smart-home web app and demo fallback
 
+> **Original spec.** Current state and the web file map are at the top of `../docs/CONTEXT.md`.
+> Added since: Start/Stop (`/live`), appliance switches (`/override`, phone only), latency by
+> session, and the presentation site with its Evaluation tab.
+
 Single source of truth for building `web-dashboard/`. Written 2026-11-15 against
 the real code in `~/fyp-prototype/`. This folder has its own Claude Code session.
 

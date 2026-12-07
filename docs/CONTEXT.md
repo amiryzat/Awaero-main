@@ -19,41 +19,64 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
-## Handover 2026-12-07 night (read this first)
+## Handover 2026-12-08 early hours (read this first)
 
-**App switches (added late 2026-12-07, after all trials and the scored run):** the Awaero app's
-Controls tab now turns each output on or off, plus "Back to automatic". PIN protected.
-`state_server.py` POST `/override` sends to the running loop through `manual_override.py` (UDP,
-this Mac only). Same sticky rules as gestures; refused while the room reads empty; a fan tap
-turns the AC override off. Logged as `MANUAL` rows. Verified with the real loop and server on a
-fake camera and board. No web switches.
-Amir's first real test (23:41) showed the switches working; the lamp moved by itself because the
-"at desk" cue flipped between reads (now needs two agreeing reads), automatic changes are now
-logged, and the app labels each switch "Set by you" or "Automatic" (GET `/override`). NOT yet
-retested on the real hardware after these three fixes.
+**The progress presentation is 2026-12-08.** Final deadline about 2026-12-12. Present from
+`http://localhost:8000/presentation.html` (it has the speaker notes), or from the public site in
+Chrome. All links and commands: `docs/LINKS.md`. Quote **87.8%** (79/90) and **63.2%** (38.6% light,
+fan and lamp). Figures under "All" on the Evaluation tab come from everyday logs including testing
+(for example 54.6% less on-time) and are not results to quote.
 
-**The progress presentation is 2026-12-08.** Present from `http://localhost:8000/presentation.html`
-(it has the speaker notes and updates its numbers live). The opening cue no longer names a group; say it aloud if asked to.
-All links and commands: `docs/LINKS.md`.
+### Done since the 2026-12-07 night handover
+- **App switches** (iPhone Controls tab): each output on or off, plus "Back to automatic", PIN
+  protected. `state_server.py` `/override` -> `manual_override.py` (UDP, this Mac only) -> the live
+  loop. Built after all trials and the scored run, so not part of the evaluated build. The desk
+  lamp now needs two agreeing "at desk" reads, automatic changes are logged, and each switch says
+  "Set by you" or "Automatic".
+- **Stats (phone and web):** "Latency by session" line chart on the All window, including the
+  November log (`live_log_20261117_131614.csv`). The phone no longer shows the offline 12-frame
+  figure. The phone's timeline strips no longer vanish on All.
+- **Presentation site:** results are inside the Evaluation tab in plain words, with Session, Today
+  and All, equal-height cards and charts that animate on scroll; the title uses React Bits TechText;
+  readable on phones.
 
-Done on 2026-12-07 evening and night:
+### Not verified
+- App switches on the real camera and board after the three lamp fixes.
+- The new phone Stats cards and Controls labels, looked at on the iPhone by the assistant.
+- Clicking Chrome's real Allow box for live data on the public site (tested only with the
+  permission granted by a script).
+- The presentation on a projector.
+
+### Web development map (`web-dashboard/`)
+- `presentation.html` + `presentation/`: `presentation.js` (one chapter at a time by URL hash),
+  `results.js` (Evaluation cards), `base.js` (read the Mac or the saved copy), `live.js` (the
+  "room right now" line), `title.jsx` (TechText title), `presentation.css`, `data.json` (saved copy).
+- `src/`: the dashboard (React + TypeScript); `src/ui/Stats.tsx`, `src/ui/LineChart.tsx`.
+- The server serves `dist/`, so run `npm run build` after every change.
+- Publish: `venv/bin/python scripts/snapshot_data.py` (only to refresh saved numbers),
+  `(cd web-dashboard && npm run build)`, `python3 scripts/publish_presentation.py`.
+- Traps: Tailwind scans only `presentation.html` (`source(none)`), so classes written only in JS get
+  no CSS; the publish script expects exactly 7 speaker-note blocks and fails if that changes; for a
+  few seconds after publishing, Vercel can serve a half-updated page without styles.
+
+### Still open, in order
+1. Live page screenshot for Chapter 4 section 4.3.1, only when Amir is alone in view.
+2. Chapters 1 to 3 alignment (table in `chapter4/HANDOFF.md`).
+3. Hardware and demo: 1000 uF capacitor then fan tuning, finish the model house, the 5 manual
+   connectivity tests, retest the app switches, rebuild the phone app before any demo.
+
+**Do not commit** the current changes to `live_log.csv` and `vlm_descriptions.csv`: the 2026-12-07
+23:41 test saw other people, and this repo is public.
+
+### Done on 2026-12-07 evening and night
 - Start/Stop button for the live system (web and phone), PIN protected.
 - Real scripted 10-minute run scored: 63.2% (38.6% light, fan, lamp).
-- Presentation restored to the repo (by Amir, with Codex) and published:
-  https://awaero-presentation.vercel.app (republish: `npm run build` in `web-dashboard/`, then
-  `python3 scripts/publish_presentation.py`).
+- Presentation restored to the repo and published: https://awaero-presentation.vercel.app
 - Chapter 4: current version is `chapter4/chapter4_results_revised.*`, written to
-  `Awaero_Chapter_4_Claude_Brief.md`. Open items and the Chapter 1 to 3 statements that no longer
-  match the build are in `chapter4/HANDOFF.md`. The older `chapter4_results.*` is superseded.
+  `Awaero_Chapter_4_Claude_Brief.md`. The older `chapter4_results.*` is superseded.
 - Trial audit: in 7 of the 11 misses the expected response is in `live_log.csv` within 5 s of the
   scoring moment. The score stays 79/90. Do not claim "no gesture was registered" for all five
   gesture misses: three of them have a matching gesture entry.
-
-Next, in order:
-1. Live page screenshot for Section 4.3.1, taken only when Amir is alone in view.
-2. Chapters 1 to 3 alignment (table in `chapter4/HANDOFF.md`).
-3. Hardware and demo: 1000 uF capacitor then fan tuning, finish the model house, the 5 manual
-   connectivity tests, rebuild the phone app before any demo.
 
 ## Scripted session result
 REAL scripted session done 2026-12-07 21:27 (`archive/scenario_run1.csv`, 593 s counted): Simulated Appliance Activation Reduction 63.2% mean of 5 (light 39.3, fan 18.0, TV 100, lamp 58.5, AC 100); light+fan+lamp only 38.6%. Simulation was 64.0% / 40.0%. All script profiles appeared in order, changes 5 to 22 s after the cue (includes moving time); gesture mode opened 3 times but no gesture fired. Disclose: 3 earlier attempts that evening were not scored (6.5 min incomplete; 8.4 min with a fist gesture; stopped at 9:59 for other people in the room). Scorer fixed the same evening to count the time after the last change.

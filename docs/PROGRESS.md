@@ -1,6 +1,11 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-12-07 night (Chapter 4 revised, presentation published)
+Last updated: 2026-12-08 early hours (app switches, latency by session, Evaluation tab)
+
+**2026-12-08 early hours:** app manual override (`manual_override.py`, `/override`), desk lamp
+debounce and logging, "Latency by session" chart on phone and web, results moved into the
+presentation's Evaluation tab in plain words, TechText title. Details, web file map and what is not
+verified: top of `CONTEXT.md`.
 
 **2026-12-07 late night:** presentation restored (commit 42a294c), updated with the scripted result,
 given live numbers (`web-dashboard/presentation/live.js`) and published to

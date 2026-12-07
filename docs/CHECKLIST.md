@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-12-07 (night).
+Last updated: 2026-12-08 (early hours).
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -166,8 +166,8 @@ Last updated: 2026-12-07 (night).
       React Native refuses; frames are `no-cache` now
 - [ ] Record a trial from the phone on real hardware (only simulator-tested so far)
 - [ ] Decide which tab owns per-path accuracy (it shows on both Stats and Trials)
-- [ ] Manual override (Controls -> `override.json` -> system), PRD Phase 6-7.
-      Controls tab is still read-only
+- [x] Manual override (Controls -> `/override` -> `manual_override.py` -> system), 2026-12-07
+- [ ] Retest the app switches on the real camera and board after the desk lamp fixes
 
 ### Fixes from the 2026-11-15 live run - ALL DONE + VALIDATED (2026-11-15 late)
 - [x] **1. Posture debounce.** Root cause was subtler: the 4 s vote window smooths

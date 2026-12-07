@@ -23,6 +23,10 @@ was not logged. The log gives 246 s lamp on-time; rebuilding from `vlm_descripti
 about 239 s (estimate, not a re-score). Recorded results are unchanged. Later the same night the
 code was changed to log these changes and to require two agreeing "at desk" reads.
 
+**Screens changed on 2026-12-08:** the dashboard and phone Stats pages gained a latency-by-session
+chart, and the phone card no longer shows the offline 12-frame figure. Screenshots taken before
+then show the earlier layout.
+
 ## Chapters 1 to 3 that no longer match the build
 | Where | Says | Build |
 |---|---|---|

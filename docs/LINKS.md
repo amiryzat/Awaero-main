@@ -56,6 +56,7 @@ cd ~/fyp-prototype
 | Refresh the saved numbers on the Evaluation tab (then rebuild and publish) | `venv/bin/python scripts/snapshot_data.py` |
 | Rebuild after editing | `(cd web-dashboard && npm run build)` |
 | Publish to Vercel | `python3 scripts/publish_presentation.py` |
+| All three in one go | `venv/bin/python scripts/snapshot_data.py && (cd web-dashboard && npm run build) && python3 scripts/publish_presentation.py` |
 
 ### Chapter 4
 

@@ -60,7 +60,7 @@ src/app/(tabs)/index.tsx       Home: profile, 5 appliance tiles, recent decision
 src/app/(tabs)/live.tsx        Live: camera frame + decision pipeline
 src/app/(tabs)/stats.tsx       Stats: the RO3 report
 src/app/(tabs)/trials.tsx      Trials: the RO3 recorder
-src/app/(tabs)/controls.tsx    Controls: read-only mirror (override not wired)
+src/app/(tabs)/controls.tsx    Controls: appliance switches and Back to automatic (PIN)
 src/app/settings.tsx           Connection status, Wireless check, manual address
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab
 src/components/PillTabBar.tsx  Floating glass tab bar
@@ -112,6 +112,10 @@ Navigate the simulator without tapping: `xcrun simctl openurl <udid> awaero:///t
   `live_system.py` is running.
 
 ## Not built
-- Controls is read-only. Manual override (`override.json`) is not wired in
-  `live_system.py` or the server.
+- (Built 2026-12-07) Controls switches each output through `POST /override`; `GET /override`
+  says which are set by hand. Not yet retested on hardware after the desk lamp fixes.
 - No session runner or CSV export for trials (PRD 7.4 extras).
+
+## 2026-12-08
+Stats: "Latency by session" line chart on All; offline 12-frame figure removed; timeline strips fixed
+on All. Installed on the iPhone 17.
