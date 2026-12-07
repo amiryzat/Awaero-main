@@ -63,7 +63,6 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
       <p className="muted" style={{ fontSize: 12, marginTop: 20 }}>
         Local demo access. No account is created or sent anywhere.
       </p>
-      <a href="/presentation.html#overview" style={{ marginTop: 16 }}>Back to presentation</a>
     </main>
   );
 }

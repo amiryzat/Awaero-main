@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { execSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 
 // Build stamp: date + short git SHA, baked in at build time (PRD 6.1). If the
 // footer shows an old stamp, the dist/ being served is stale.
@@ -28,12 +27,6 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
-    rollupOptions: {
-      input: {
-        dashboard: fileURLToPath(new URL("./index.html", import.meta.url)),
-        presentation: fileURLToPath(new URL("./presentation.html", import.meta.url)),
-      },
-    },
   },
   server: {
     proxy: Object.fromEntries(
