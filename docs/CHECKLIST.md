@@ -209,7 +209,9 @@ Last updated: 2026-12-07 (fresh 9-path trials).
 - [x] Latency mean and SD per mode (shown in the dashboard and phone Stats, 2026-12-03): `python stats_report.py` prints it (passive
       trigger-to-hardware 1429.6 ms SD 169.2, n=14, active 47.7 ms SD 28.6, n=28, from the current
       `trials.csv`). Only 14 passive trials logged the VLM time, so the new trial run will raise n
-- [ ] Scripted test session for the activation reduction: `docs/SCENARIO.md`
+- [~] Scripted test session for the activation reduction: `docs/SCENARIO.md`. SIMULATED version done
+      2026-12-07 (`scripts/simulate_scenario.py`: 64.0% ideal, 64.1% with measured lag; 40.0% for
+      light+fan+lamp; lecturer permission per Amir). A live measured run is still not done
       (10 minute script, fixed-on baseline, scored with `stats_report.py scenario`)
 
 #### Optional extras, NOT required by thesis 3.2.5 (added 2026-12-03, from a review of all the CSVs)

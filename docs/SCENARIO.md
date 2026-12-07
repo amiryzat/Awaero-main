@@ -44,3 +44,14 @@ each appliance and the mean across appliances. Use the term Simulated Appliance
 Activation Reduction. Do not call it an energy figure: no power was measured, and
 LEDs stand in for the appliances. AC is an assumed policy because there is no
 temperature sensor.
+
+## Simulated alternative (2026-12-07, lecturer allowed a proof-of-concept simulation per Amir)
+
+`venv/bin/python scripts/simulate_scenario.py` replays the script above through the real policy
+(`live_system.drive_vector`) and compares on-time with the fixed-on baseline. It is a MODEL, not a
+live run, and must be reported as "simulated". Result: ideal timing 64.0% mean across the five
+appliances; with the measured lag (5 s per posture change, 13 s on leaving) 64.1%. Light 40%, fan 20%,
+lamp 60%; TV and AC score 100% by construction because the automatic policy never turns them on, so
+also quote light+fan+lamp only (40.0%). Lag cuts both ways (a late turn-on counts as saved on-time),
+so the lagged figure is not an improvement. It does not test detection errors or real timing: a live
+run (above) would, and is still the stronger evidence. Get the lecturer's permission in writing.
