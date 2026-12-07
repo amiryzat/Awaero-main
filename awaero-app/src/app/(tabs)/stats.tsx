@@ -92,7 +92,9 @@ function Lane({ segs }: { segs: { seconds: number; color: string }[] }) {
     else merged.push({ ...s });
   }
   return (
-    <View style={styles.lane}>
+    // The 1 px gaps are dropped on long windows: hundreds of them are wider than the
+    // card and squeeze every block to nothing.
+    <View style={[styles.lane, merged.length > 40 && { gap: 0 }]}>
       {merged.map((s, i) => (
         <View key={i} style={{ flex: s.seconds, backgroundColor: s.color }} />
       ))}
