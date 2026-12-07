@@ -122,6 +122,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         style={{ fontSize: 12, marginTop: 8, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}
       >
         <ConnLine conn={conn} online={state?.online} stale={state?.stale_seconds} />
+        <a href="/presentation.html#overview">Back to presentation</a>
         <span>build {__BUILD_STAMP__}</span>
       </footer>
     </>
