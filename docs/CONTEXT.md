@@ -34,7 +34,7 @@ retested on the real hardware after these three fixes.
 
 **The progress presentation is 2026-12-08.** Present from `http://localhost:8000/presentation.html`
 (it has the speaker notes and updates its numbers live). The opening cue no longer names a group; say it aloud if asked to.
-All links and commands: `LINKS.md` at the repo root.
+All links and commands: `docs/LINKS.md`.
 
 Done on 2026-12-07 evening and night:
 - Start/Stop button for the live system (web and phone), PIN protected.
