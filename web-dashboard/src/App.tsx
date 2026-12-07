@@ -181,11 +181,11 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
             }}
             thumb="var(--primary)"
             thumbShadow="none"
-            thumbRadius={4}
+            thumbRadius={18}
             activeText="#fafafa"
             inactiveText="var(--slate)"
             itemClassName="sidebar-item"
-            itemStyle={{ padding: "11px 14px", fontSize: 15, fontWeight: 500, textTransform: "none", borderRadius: 4 }}
+            itemStyle={{ padding: "11px 14px", fontSize: 15, fontWeight: 500, textTransform: "none", borderRadius: 18 }}
             containerStyle={{ display: "flex", gap: 4, width: "100%" }}
           />
         </nav>
@@ -211,11 +211,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
           onChange={setTab}
           label={(id) => NAV.find((n) => n.id === id)?.label ?? id}
           thumb="var(--primary)"
-          thumbRadius={4}
           thumbShadow="0 1px 4px rgba(0,0,0,0.22)"
           activeText="#fafafa"
           inactiveText="var(--slate)"
-          itemStyle={{ padding: "10px clamp(7px, 2vw, 18px)", fontSize: 14, borderRadius: 4 }}
+          itemStyle={{ padding: "10px clamp(7px, 2vw, 18px)", fontSize: 14 }}
           containerStyle={{ position: "relative", display: "flex", gap: 4 }}
         />
       </nav>
