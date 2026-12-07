@@ -5,12 +5,13 @@
   Appliances (5): light, fan, tv, desk lamp, aircond.
     pin 9  light    pin 10 fan    pin 11 tv    pin 8 desk lamp    pin 7 aircond
   OLED (TV display): software I2C on pins 12 (SDA) and 13 (SCL).
-  Fan stepper (ULN2003 IN1-IN4): pins 2, 3, 4, 5 (parked).
+  Fan: DC motor through an IRF520 MOSFET module, signal on pin 3 (PWM).
 
   Protocol over USB serial (9600 baud), one line per message:
     "1,0,1,1,0\n"       LEDs in order light,fan,tv,lamp,ac (0/1 each). Fewer
-                        values is fine. The FAN value also runs the stepper:
-                        fan=1 spins it, fan=0 stops and de-energises it.
+                        values is fine. The FAN value also runs the DC motor:
+                        fan=1 spins it up slowly then holds a steady speed,
+                        fan=0 stops it.
                         The TV value (index 2) also drives the OLED: tv=1 shows
                         content, tv=0 blanks the screen.
     "top line|bottom\n" LCD: two lines of text; the Mac formats it.
@@ -26,18 +27,23 @@
 // Appliance order: light, fan, tv, lamp, ac
 const int PINS[] = {9, 10, 11, 8, 7};
 const int NPINS = 5;
-const int FAN_IDX = 1;               // which appliance also drives the stepper
+const int FAN_IDX = 1;               // which appliance also drives the DC motor
 const int TV_IDX = 2;                // which appliance also drives the OLED
 const uint8_t LCD_ADDR = 0x27;
 const unsigned long TIMEOUT_MS = 10000;
 
-// Stepper: ULN2003 IN1..IN4. Half-step sequence (the reliable one for the
-// 28BYJ-48), one nibble per step; bit i is IN(i+1), bit0->pin2 ... bit3->pin5.
-// Full-stepping stalls this geared motor, so half-step it is. ~4096 half-steps
-// /rev; ~1100 us/step is about as fast as it turns before it buzzes instead.
-const uint8_t STEP_PINS[4] = {2, 3, 4, 5};
-const uint8_t STEP_SEQ[8]  = {0x1, 0x3, 0x2, 0x6, 0x4, 0xC, 0x8, 0x9};
-const unsigned long STEP_INTERVAL_US = 1100;
+// DC fan: PWM on pin 3 into the MOSFET gate. Like a house fan: a short kick to get the
+// shaft turning, then a slow speed, a gentle ramp up, and a steady cruise.
+// Real motors need tuning on the bench: raise START if it stalls at the start, lower
+// STEADY if it is still too fast (0-255 of full power; the IRF520 on 5V is not fully on).
+const uint8_t  MOTOR_PIN = 3;
+const uint8_t  MOTOR_KICK   = 200;           // brief boost to overcome the stiction
+const unsigned long MOTOR_KICK_MS = 250;
+const uint8_t  MOTOR_START  = 90;            // power right after the kick
+const uint8_t  MOTOR_STEADY = 140;           // cruising power
+const unsigned long MOTOR_RAMP_MS = 80;      // +1 power every 80 ms (about 4 s to cruise)
+uint8_t motorDuty = 0;
+unsigned long motorStartMs = 0, motorLastRampMs = 0;
 
 LiquidCrystal_I2C lcd(LCD_ADDR, 16, 2);
 // Software I2C: SCL=pin13, SDA=pin12 (separate from LCD on A4/A5)
@@ -48,8 +54,6 @@ bool hasOled = false;
 bool fanOn = false;
 bool tvOn = false;
 bool tvChanged = true;               // redraw on first loop
-uint8_t stepIdx = 0;
-unsigned long lastStepUs = 0;
 char buf[40];
 uint8_t n = 0;
 unsigned long lastText = 0;
@@ -63,16 +67,15 @@ void row(uint8_t r, const char* s) {
   for (; i < 16; i++) lcd.print(' ');
 }
 
-void coils(uint8_t bits) {           // energise the 4 stepper pins from a nibble
-  for (uint8_t i = 0; i < 4; i++) digitalWrite(STEP_PINS[i], (bits >> i) & 1);
-}
-
 void runFan() {
-  if (!fanOn) { coils(0); return; }  // stopped: de-energise so it does not hum/heat
-  if (micros() - lastStepUs < STEP_INTERVAL_US) return;
-  lastStepUs = micros();
-  stepIdx = (stepIdx + 1) & 7;
-  coils(STEP_SEQ[stepIdx]);
+  if (!fanOn) { analogWrite(MOTOR_PIN, 0); return; }
+  unsigned long now = millis();
+  if (now - motorStartMs < MOTOR_KICK_MS) { analogWrite(MOTOR_PIN, MOTOR_KICK); return; }
+  if (motorDuty < MOTOR_STEADY && now - motorLastRampMs >= MOTOR_RAMP_MS) {
+    motorLastRampMs = now;
+    motorDuty++;
+  }
+  analogWrite(MOTOR_PIN, motorDuty);
 }
 
 void handleLine() {
@@ -91,7 +94,10 @@ void handleLine() {
     for (int i = 0; i < NPINS && p; i++) {
       int v = atoi(p);
       digitalWrite(PINS[i], v ? HIGH : LOW);
-      if (i == FAN_IDX) fanOn = v;   // the fan value also runs the stepper
+      if (i == FAN_IDX) {            // the fan value also runs the DC motor
+        if (v && !fanOn) { motorStartMs = millis(); motorLastRampMs = motorStartMs; motorDuty = MOTOR_START; }  // each start: kick, then slow ramp
+        fanOn = v;
+      }
       if (i == TV_IDX) {
         bool now = v;
         if (now != tvOn) { tvOn = now; tvChanged = true; }
@@ -104,8 +110,8 @@ void handleLine() {
 
 void setup() {
   for (int i = 0; i < NPINS; i++) pinMode(PINS[i], OUTPUT);
-  for (int i = 0; i < 4; i++) pinMode(STEP_PINS[i], OUTPUT);
-  coils(0);
+  pinMode(MOTOR_PIN, OUTPUT);
+  analogWrite(MOTOR_PIN, 0);
   Serial.begin(9600);
 
   Wire.begin();
@@ -133,7 +139,7 @@ void loop() {
       buf[n++] = c;
     }
   }
-  runFan();                          // non-blocking: steps only when due
+  runFan();                          // non-blocking: updates the PWM when due
 
   // OLED TV screen: redraw only when the tv state changes
   if (hasOled && tvChanged) {

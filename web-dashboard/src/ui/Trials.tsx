@@ -169,6 +169,8 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
           </div>
         </div>
       )}
+
+      <LogsCard />
     </div>
   );
 }
@@ -212,5 +214,45 @@ function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
         {count === null ? "-" : done ? `${n} trials` : `${n}/${TARGET}`}
       </div>
     </button>
+  );
+}
+
+type LogFile = { name: string; bytes: number; modified: string };
+const kb = (n: number) => (n < 1024 ? `${n} B` : n < 1_048_576 ? `${Math.round(n / 1024)} KB` : `${(n / 1_048_576).toFixed(1)} MB`);
+
+// Every CSV the Mac keeps, downloadable from any browser that can reach this page.
+function LogsCard() {
+  const [files, setFiles] = useState<LogFile[] | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    fetch("/logs", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => alive && setFiles(d))
+      .catch(() => alive && setFiles(null));
+    return () => { alive = false; };
+  }, []);
+  return (
+    <section className="card" style={{ gridColumn: "1 / -1" }}>
+      <div className="section-title" style={{ margin: 0 }}>Logs</div>
+      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Every record the system saves. Download a file to keep a copy.</p>
+      {files === undefined ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
+      ) : !files ? (
+        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
+      ) : (
+        <div style={{ marginTop: 8 }}>
+          {files.slice(0, 8).map((f, i) => (
+            <div key={f.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
+                <div className="muted" style={{ fontSize: 12 }}>{kb(f.bytes)} · {new Date(f.modified).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+              </div>
+              <a className="pill" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ padding: "6px 14px", fontSize: 13, textDecoration: "none", whiteSpace: "nowrap" }}>Download</a>
+            </div>
+          ))}
+          {files.length > 8 && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Showing the newest 8 of {files.length}. The rest are in the phone app and in the archive folder.</div>}
+        </div>
+      )}
+    </section>
   );
 }
