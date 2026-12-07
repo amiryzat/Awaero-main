@@ -61,7 +61,7 @@ caused library conflicts (U8g2 vs LiquidCrystal_I2C). The fix was to put the
 OLED on software I2C (pins 12/13). The LCD stays on hardware I2C (A4/A5).
 The OLED chip is SH1106, not SSD1306 (tested: SSD1306 driver shows nothing).
 
-NOTE (2026-12-07): The OLED page-buffer redraw (`do/while nextPage()`) blocks
+NOTE (2026-12-07): The OLED page-buffer redraw (`do/while nextPage()`) probably blocks
 long enough to overflow the 64-byte AVR serial input buffer when the Mac sends
 rapid LED and LCD commands. The firmware now drains serial between pages.
 

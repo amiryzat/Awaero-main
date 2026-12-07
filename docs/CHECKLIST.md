@@ -61,14 +61,15 @@ Last updated: 2026-12-07 (fresh 9-path trials).
       line from the Mac, so a crash, kill or pulled cable cannot leave LEDs lit; the Mac resends
       the appliance state every 3 s as a heartbeat; `Actuator.close()` waits 150 ms before
       closing the port (the LEDs stayed lit after quitting because the zeros raced the close).
-      Hardware observation of both paths: see PROGRESS.md session log
+      Observed on the real LEDs 2026-12-07: clean close and hard kill both turned everything off
 - [x] **Cleanup on exit (2026-12-07):** `atexit.register(_cleanup, ...)` ensures
       the Arduino gets 0,0,0,0,0 (all off) even on Ctrl-C or unhandled exceptions.
       Previously only the `q`-quit path cleaned up
 - [x] **Desk lamp false positive on bed FIXED (2026-12-07):** `scene_activity.py`
       now checks for ON_BED phrases ("on a couch", "on a bed", etc.) and suppresses
       `at_desk` when the person is described as being on a bed/couch, even if desk
-      objects appear elsewhere in the VLM description. 3 new selftest cases added
+      objects appear elsewhere in the VLM description. 4 new selftest cases added (incl. a standing-near-bed guard; sitting on a bed/couch now reads
+      as RESTING, so the main light goes off there: change `interpret()` if that is not wanted)
 
 ### Camera
 - [x] `camera.py` PINNED to index 1 (iPhone 12), verified by
@@ -99,7 +100,7 @@ Last updated: 2026-12-07 (fresh 9-path trials).
       screen, not a fault - the firmware hung in setup() probing a not-yet-wired
       LCD, so nothing drove any pin. Firmware now probes 0x27 and skips all LCD
       calls when absent, so the LEDs never hang. Verified writing text at 0x27
-- [x] **LCD/OLED mid-run failure RESOLVED (2026-12-07):** the OLED page-buffer
+- [~] **LCD/OLED mid-run failure MITIGATED, cause unproven (2026-12-07):** most likely the OLED page-buffer
       redraw blocked serial reads long enough to overflow the 64-byte AVR input
       buffer, causing lost bytes and garbled LCD text. Fixed by draining serial
       inside the OLED `do/while(nextPage())` loop. Firmware recompiled and uploaded

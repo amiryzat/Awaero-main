@@ -22,7 +22,8 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
 ## Update 2026-12-07 (read this first)
 - **Live test run** (Moondream, 10.5 min, 222 log rows). Three bugs found and fixed:
   (1) LEDs stayed lit after Ctrl-C (no cleanup on abnormal exit); fixed with `atexit` in `main()`.
-  (2) LCD/OLED died halfway (serial buffer overflow during OLED page-buffer redraw); fixed by
+  (2) LCD/OLED died halfway (most likely cause: serial bytes lost while the OLED page-buffer redraw
+  blocked; NOT proven, other causes such as power noise were not ruled out); mitigated by
   draining serial inside the firmware's OLED draw loop. Firmware recompiled and uploaded.
   (3) Desk lamp lit when sitting on the bed (Moondream listed room inventory like "a laptop" even
   when the person was on the couch, triggering `at_desk`); fixed in `scene_activity.py` with ON_BED

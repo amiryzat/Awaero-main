@@ -199,12 +199,13 @@ library 1.4.7, Adafruit Unified Sensor.
   after 10 s without any line, also covers crash and `kill -9`); `live_system.py` resends the
   appliance state every 3 s so a stall cannot leave the board dark while the Mac thinks it is on.
   Firmware 14908 B flash, 1015 B RAM, uploaded. Selftests pass. Watchdog and close() behaviour on the
-  real LEDs: see the next entry once observed.
+  real LEDs: observed by Amir, both the clean close and the hard kill turned everything off. A 70 s live run after
+  the change was clean (no errors, correct profiles). The 3 s heartbeat itself is not visible in the log.
 - **2026-12-07 (evening)**: Live test run (Moondream, 10.5 min, 222 log rows, exit 0). Found and fixed
   three bugs: (1) LEDs stayed lit after Ctrl-C because `main()` had no cleanup on abnormal exit; fixed
   with `atexit.register(_cleanup, ...)` so the Arduino always gets 0,0,0,0,0. (2) LCD and OLED stopped
-  working halfway through the run (garbage symbols on LCD, OLED not reacting to gestures); root cause
-  was the OLED page-buffer redraw blocking serial reads long enough to overflow the 64-byte AVR input
+  working halfway through the run (garbage symbols on LCD, OLED not reacting to gestures); most likely
+  cause (not proven) was the OLED page-buffer redraw blocking serial reads long enough to overflow the 64-byte AVR input
   buffer; fixed by draining serial inside the `do/while(nextPage())` loop in the firmware. (3) Desk lamp
   lit when sitting on the bed; Moondream described room inventory ("a laptop, a keyboard") even when the
   person was on the couch, tripping the at_desk keyword match; fixed in `scene_activity.py` with ON_BED

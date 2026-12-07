@@ -88,13 +88,15 @@ class Actuator:
 
 
 if __name__ == "__main__":
-    # Self-test: cycle the LEDs one by one, forever. Ctrl-C to stop.
+    # Self-test: light the 5 appliance LEDs one by one, forever. Ctrl-C to stop.
     act = Actuator()
     try:
         while True:
-            for g, y, r in [(1, 0, 0), (0, 1, 0), (0, 0, 1)]:
-                act.set(g, y, r)
-                print("sent", g, y, r)
+            for i, name in enumerate(("light", "fan", "tv", "lamp", "ac")):
+                v = [0] * 5
+                v[i] = 1
+                act.set(*v)
+                print("on:", name)
                 time.sleep(0.5)
     except KeyboardInterrupt:
         pass

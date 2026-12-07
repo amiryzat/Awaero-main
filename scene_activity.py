@@ -85,7 +85,7 @@ def interpret(description):
     # A person sitting ON a bed/couch who is not at the desk is RESTING, not STUDYING.
     if _has(t, LIE) or (_has(t, BED) and not sitting and not at_desk and not _has(t, STAND)):
         return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
-    if on_bed and not at_desk:
+    if on_bed and not _has(t, STAND):      # a STANDING person near a bed is not resting
         return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
     if _has(t, STAND) and not sitting:
         return "TRANSITIONAL", {"present": True, "at_desk": at_desk, "posture": "stand"}
@@ -145,6 +145,10 @@ def _selftest():
         ("A person is sitting on a couch in a room, using a laptop. The room "
          "appears to be a living space or a bedroom, with a TV on the wall.",
          "RESTING", False),
+        # regression found 2026-12-07 by replaying saved descriptions: standing
+        # while 'working on the bed' must stay TRANSITIONAL, not RESTING
+        ("The image shows a man standing in a room with a bed, a desk, and a chair. "
+         "The man appears to be working on the bed.", "TRANSITIONAL", False),
         # but sitting AT a desk with a bed in the background is still STUDYING
         ("A man sitting at a desk in a room, working on his laptop. The room "
          "appears to be a bedroom, as there is a bed in the background.",
