@@ -199,7 +199,9 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
 .window-bar .fine { margin-top: .4rem; }
 .distribution-bar.tall { height: 2.2rem; margin-top: 1rem; }
 .ends { display: flex; justify-content: space-between; }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1.5rem; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.5rem; }
+/* Each column shares the row heights, so the numbers line up however long the text is. */
+.steps > div { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
 .card svg { display: block; margin-top: .5rem; max-width: 100%; }
 .card svg text { font-size: 11px; fill: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
@@ -212,8 +214,14 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
   .reveal.in polyline { stroke-dashoffset: 0; }
   .reveal.in circle { opacity: 1; }
 }
+@media (max-width: 1000px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 800px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .card { padding: 1rem; }
