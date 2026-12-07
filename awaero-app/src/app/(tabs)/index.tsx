@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import LiveSwitch from "@/components/LiveSwitch";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, decisionLabel, type Appliances } from "@/lib/state";
@@ -54,6 +55,8 @@ export default function Home() {
       </View>
 
       <ReplayBanner state={state} />
+
+      <LiveSwitch />
 
       <View style={[styles.hero, !cur && styles.dim]}>
         <View style={[styles.ring, { borderColor: theme.dot }]}>

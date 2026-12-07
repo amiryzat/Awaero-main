@@ -1,4 +1,5 @@
 import type { Appliances, Decision, Metrics, SystemState } from "../lib/types";
+import LiveSwitch from "./LiveSwitch";
 
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
 // Every value traces to a fixture row. Nothing invented.
@@ -32,6 +33,8 @@ export default function Home({
         </div>
         {cur && online && <span className="chip">{cur.mode}</span>}
       </div>
+
+      <LiveSwitch online={online} />
 
       <Hero state={state} />
 

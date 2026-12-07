@@ -343,6 +343,13 @@ def trials_report(path=TRIALS_PATH):
             "latency": trial_latency(rows)}
 
 
+def run_metrics(rows):
+    """Metrics for a FINISHED run: the last decision holds until the last row of any kind.
+    Without this the time after the final change counted for nothing."""
+    dec = [r for r in rows if is_decision(r)]
+    return metrics(rows, "all", tail=rows[-1]["ts"] - dec[-1]["ts"]) if dec else None
+
+
 def scenario_report(folder=None):
     """Scripted test session (docs/SCENARIO.md): Simulated Appliance Activation Reduction per
     archive/scenario_run*.csv, with mean and sample SD across runs. None when no run exists."""
@@ -355,7 +362,7 @@ def scenario_report(folder=None):
     for n in names:
         p = os.path.join(folder, n)
         with open(p) as f:
-            m = metrics(parse_log(f.read(), date.fromtimestamp(os.path.getmtime(p))), "all")
+            m = run_metrics(parse_log(f.read(), date.fromtimestamp(os.path.getmtime(p))))
         if m and m["activation"]:
             a = m["activation"]
             runs.append({"file": n, "seconds": m["window"]["seconds"], "reduction_pct": a["reduction_pct"],
@@ -548,10 +555,13 @@ class Source:
         """Decisions are change-triggered, so a quiet log does not mean a dead
         system. Liveness comes from the newest row of ANY kind: VLM rows land
         every couple of seconds while the loop runs, so they are a heartbeat on
-        their own. A fresh camera frame also counts."""
+        their own. A fresh camera frame also counts. But a stopped process is
+        offline at once, without waiting for those rows to go stale."""
         if not rows:
             return False
-        return self.replay or frame_fresh(now) or now - rows[-1]["ts"] <= STALE_SECONDS
+        if self.replay:
+            return True
+        return (frame_fresh(now) or now - rows[-1]["ts"] <= STALE_SECONDS) and live_running()
 
     def state(self):
         rows, now = self.load(), time.time()
@@ -627,6 +637,54 @@ def lan_ip():
         s.close()
 
 
+# ---- start / stop the live system -------------------------------------------
+
+PIN_PATH = os.path.join(HERE, "live_pin.txt")          # not in git; no file = button disabled
+START_CMD = os.path.join(HERE, "scripts", "start_live.command")
+# the real run only, not `live_system.py selftest` or an editor with the file open
+LIVE_PROC = r"[Pp]ython[0-9.]*( -[A-Za-z]+)* ([^ ]*/)?live_system\.py( qwen| headless)*$"
+START_GRACE_S = 8             # Terminal needs a moment before the process shows up
+MAX_BAD_PINS, LOCK_S = 5, 60  # ponytail: one global lockout, enough for a room LAN
+_live = {"started": 0.0, "bad": 0, "locked_until": 0.0}
+_live_lock = threading.Lock()
+
+
+def live_running(run=subprocess.run):
+    return run(["pgrep", "-f", LIVE_PROC], capture_output=True).returncode == 0
+
+
+def live_control(action, pin, run=subprocess.run, pin_path=None, now=None):
+    """(http code, body) for POST /live. PIN checked, double-taps cannot start two."""
+    now = time.time() if now is None else now
+    try:
+        with open(pin_path or PIN_PATH) as f:
+            real = f.read().strip()
+    except OSError:
+        real = ""
+    if not real:
+        return 503, {"error": "no PIN set on the Mac (live_pin.txt)"}
+    with _live_lock:
+        if now < _live["locked_until"]:
+            return 429, {"error": "too many wrong PINs, wait a minute"}
+        if pin != real:
+            _live["bad"] += 1
+            if _live["bad"] >= MAX_BAD_PINS:
+                _live.update(bad=0, locked_until=now + LOCK_S)
+            return 403, {"error": "wrong PIN"}
+        _live["bad"] = 0
+        if action == "start":
+            if not live_running(run) and now - _live["started"] >= START_GRACE_S:
+                if run(["open", "-a", "Terminal", START_CMD], capture_output=True).returncode != 0:
+                    return 500, {"error": "could not open Terminal on the Mac"}
+                _live["started"] = now
+            return 200, {"running": True}
+        if action == "stop":
+            run(["pkill", "-INT", "-f", LIVE_PROC], capture_output=True)   # same as Ctrl+C
+            _live["started"] = 0.0
+            return 200, {"running": False}
+    return 400, {"error": "action must be start or stop"}
+
+
 # ---- http -------------------------------------------------------------------
 
 SRC = None
@@ -659,13 +717,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/trials", "/capture"):
+        if path not in ("/trials", "/capture", "/live"):
             return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._send(400, {"error": "bad json"})
+        if path == "/live":
+            if SRC.replay:
+                return self._send(403, {"error": "replay server cannot control the system"})
+            if not isinstance(body, dict):
+                return self._send(400, {"error": "bad json"})
+            return self._send(*live_control(str(body.get("action", "")), str(body.get("pin", ""))))
         if path == "/capture":
             res = save_capture(str(body.get("label", "")).strip())
             return self._send(400 if "error" in res else 200, res)
@@ -697,6 +761,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"ok": True, "source": "replay" if SRC.replay else "live",
                              "rows": len(SRC.load()), "log_path": SRC.path,
                              "lan_ip": lan_ip(), "ips": all_ips(), "local_name": local_name()})
+        elif url.path == "/live":
+            self._send(200, {"running": live_running() or time.time() - _live["started"] < START_GRACE_S})
         elif url.path == "/state":
             self._send(200, SRC.state())
         elif url.path == "/history":
@@ -939,6 +1005,50 @@ def _selftest():
     _selftest_models()
     _selftest_stats()
     _selftest_logs()
+    _selftest_live()
+
+
+def _selftest_live():
+    import tempfile
+    calls, up = [], [False]
+
+    def fake(cmd, **kw):
+        calls.append(cmd[0])
+        return subprocess.CompletedProcess(cmd, 0 if cmd[0] != "pgrep" or up[0] else 1)
+
+    for ok in ("python live_system.py", "/x/Python.app/Contents/MacOS/Python live_system.py",
+               "venv/bin/python /a/b/live_system.py qwen", "python -u live_system.py headless qwen"):
+        assert re.search(LIVE_PROC, ok), ok
+    for no in ("python live_system.py selftest", "vim live_system.py", "python old_live_system.py"):
+        assert not re.search(LIVE_PROC, no), no
+
+    _live.update(started=0.0, bad=0, locked_until=0.0)
+    with tempfile.TemporaryDirectory() as d:
+        pp = os.path.join(d, "pin")
+        go = lambda a, pin, t: live_control(a, pin, run=fake, pin_path=pp, now=t)[0]
+        assert go("start", "", 100) == 503 and not calls              # no PIN file: disabled
+        with open(pp, "w") as f:
+            f.write("1234\n")
+        assert go("start", "0000", 100) == 403 and "open" not in calls
+        assert go("start", "1234", 100) == 200 and calls.count("open") == 1
+        assert go("start", "1234", 101) == 200 and calls.count("open") == 1   # double tap
+        up[0] = True
+        assert go("start", "1234", 200) == 200 and calls.count("open") == 1   # already running
+        assert go("stop", "1234", 201) == 200 and calls[-1] == "pkill"
+        assert go("dance", "1234", 202) == 400
+        for _ in range(MAX_BAD_PINS):
+            assert go("stop", "9999", 300) == 403
+        assert go("stop", "1234", 301) == 429                          # locked
+        assert go("stop", "1234", 300 + LOCK_S) == 200                 # unlocks
+    _live.update(started=0.0, bad=0, locked_until=0.0)
+    real, src, rows = live_running, Source(os.devnull, False), [{"ts": time.time()}]
+    try:
+        for alive in (True, False):
+            globals()["live_running"] = lambda: alive
+            assert src.online(rows, time.time()) is alive
+    finally:
+        globals()["live_running"] = real
+    print("live control selftest ok")
 
 
 def _selftest_capture():

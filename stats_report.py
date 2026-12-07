@@ -52,7 +52,7 @@ def scenario(paths):
     for p in paths:
         with open(p) as f:
             rows = S.parse_log(f.read(), date.fromtimestamp(__import__("os").path.getmtime(p)))
-        m = S.metrics(rows, "all")
+        m = S.run_metrics(rows)
         if not m:
             print(f"{p}: no decisions")
             continue
@@ -72,6 +72,10 @@ def selftest():
     rows = list(csv.DictReader(io.StringIO(csvtxt)))
     assert accuracy(rows) == {"A": (1, 1), "C": (0, 1), "fist": (1, 1)}
     assert S.trial_latency(rows)["PASSIVE"]["total_ms"]["n"] == 1     # latency maths is tested in state_server --selftest
+    # a finished run: the last decision holds until the last log row (60 s on, then 60 s on again)
+    log = "time,mode,profile,light\n10:00:00,PASSIVE,A,1\n10:01:00,PASSIVE,T,1\n10:02:00,VLM,,\n"
+    m = S.run_metrics(S.parse_log(log, date(2026, 1, 1)))
+    assert m["window"]["seconds"] == 120 and m["activation"]["per_appliance"]["light"]["on_seconds"] == 120
     print("selftest ok")
 
 

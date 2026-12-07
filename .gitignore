@@ -25,3 +25,6 @@ trials.csv
 .agents/
 .claude/
 skills-lock.json
+
+# PIN for the Start/Stop button (state_server.py /live)
+live_pin.txt
