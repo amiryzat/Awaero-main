@@ -55,9 +55,6 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
 .action:hover { background: var(--button-hover); }
 .action:focus-visible { outline-offset: 4px; }
 .text-link { text-decoration: underline; text-underline-offset: .27em; font-size: .9rem; }
-.overview-footer { display: grid; grid-template-columns: 1.35fr 1fr 1fr; border-top: 1px solid var(--line); margin-top: clamp(1.5rem, 4vw, 3.45rem); padding-top: 1.15rem; gap: 1.1rem; }
-.overview-footer strong, .overview-footer span { display: block; }
-.overview-footer span { color: var(--muted); margin-top: .22rem; font-size: .88rem; }
 
 .chapter h2 { font-size: clamp(2.5rem, 4.7vw, 3.375rem); line-height: 1; letter-spacing: -.03em; font-weight: 300; max-width: 23ch; }
 .chapter h3 { font-weight: 300; font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.02em; }
@@ -176,7 +173,6 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
 @media (max-width: 700px) {
   .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
   .pipeline li:not(:last-child)::after { content: none; }
-  .overview-footer { grid-template-columns: 1fr; gap: .7rem; }
 }
 /* Evaluation cards. Rows stretch so neighbours are always the same height. */
 .chapter h3.part { margin-top: 2.25rem; }
@@ -255,14 +251,8 @@ body { background: var(--base); color: var(--ink); min-height: 100svh; display: 
   .pipeline span { margin-top: 0; }
   .output-lights { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
 
-  /* Photos with their captions underneath, instead of the hover accordion. */
-  .hardware-gallery[data-accordion] { display: grid; grid-template-columns: 1fr; gap: 1.5rem; height: auto; perspective: none; }
-  .hardware-gallery[data-accordion] figure { overflow: visible; background: none; border-radius: 0; }
-  .hardware-gallery[data-accordion] .bench-image { position: relative; border: 1px solid var(--line); border-radius: 6px; }
-  .hardware-gallery[data-accordion] img { height: auto; filter: none; }
-  .hardware-gallery[data-accordion] figcaption { position: static; margin-top: .6rem; padding: 0; color: var(--ink); background: none; }
-  .hardware-gallery[data-accordion] figcaption span { display: block; color: var(--muted); }
-  .hardware-photo-select { display: none; }
+  .hardware-gallery[data-accordion] { flex-direction: column; height: clamp(26rem, 72svh, 35rem); perspective: none; }
+  .hardware-gallery[data-accordion] figcaption { padding: 1.5rem 1rem .7rem; }
 
   .phone-app-content { grid-template-columns: 1fr; gap: .9rem; }
   .phone-preview { width: min(100%, 13rem); justify-self: center; grid-row: 2; }
