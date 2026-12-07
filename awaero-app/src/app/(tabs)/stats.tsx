@@ -58,7 +58,6 @@ function dur(s: number): string {
   return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const day = (iso: string) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
 function Card({ title, source, info, infoExtra, children }: { title: string; source?: string; info: InfoId; infoExtra?: ReactNode; children: ReactNode }) {
   return (
@@ -184,7 +183,6 @@ export default function Stats() {
   const source = data
     ? `Source: ${origin}, ${data.timeline.length} logged decisions, ${clock(data.window.from)} to ${clock(data.window.to)}`
     : undefined;
-  const offline = data?.accuracy.offline;
   // Trial accuracy covers every recorded trial: trials.csv is not windowed.
   const acc = trials;
   const act = data?.activation;
@@ -228,9 +226,7 @@ export default function Stats() {
       <Card
         title="Trial accuracy"
         info="stats-path"
-        source={[acc?.overall && "Source: trials.csv, all recorded trials", offline && "Offline source: classify_results.csv"]
-          .filter(Boolean)
-          .join(". ")}
+        source={acc?.overall ? "Source: trials.csv, all recorded trials" : undefined}
       >
         {acc?.overall ? (
           <>
@@ -254,17 +250,6 @@ export default function Stats() {
           </>
         ) : (
           <NotMeasured why="Needs labelled trials. Record them on the Trials tab. The decision log has no ground truth." />
-        )}
-        {offline && (
-          <View style={styles.compare}>
-            <Text style={styles.compareValue}>
-              {offline.pct}% (n={offline.n})
-            </Text>
-            <Text style={styles.caption}>
-              Offline VLM evaluation on saved frames, {offline.correct} of {offline.n} correct, {day(offline.captured_at)}. A
-              comparison only, not live accuracy.
-            </Text>
-          </View>
         )}
       </Card>
 
@@ -450,8 +435,6 @@ const styles = StyleSheet.create({
   whyRow: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: COLORS.hairline, gap: 4 },
   hero: { fontSize: 44, fontWeight: "800", color: COLORS.ink, letterSpacing: -1 },
 
-  compare: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.hairline },
-  compareValue: { fontSize: 18, fontWeight: "700", color: COLORS.ink },
 
   latRow: {
     flexDirection: "row",
