@@ -1,42 +1,42 @@
+/* Layout, type and shapes: Ventriloc (../design/ventriloc.md). Colours: the phone app
+   (awaero-app/src/lib/theme.ts), not Ventriloc's. PolySans is paid, so headings use Inter Tight. */
 :root {
   color-scheme: light;
 
-  /* shadcn-style hybrid (DESIGN.md): monochrome chrome, semantic colours kept.
-     Token names like --navy / --slate are preserved so every component that
-     already references them re-skins automatically. */
-  --bg: #f6f7f8; /* canvas (reference IMG_0446: clean, faintly cool) */
-  --card: #ffffff; /* paper */
-  --surface-alt: #fafafa; /* sidebar, subtle fills */
-  --navy: #0a0a0a; /* ink: headings and primary text */
-  --ink-soft: #171717; /* strong secondary text */
-  --slate: #737373; /* mid-gray: muted text, labels */
+  --bg: #f6f7f8; /* page, and nested blocks inside a card */
+  --card: #ffffff;
+  --chip: #ececef;
+  --navy: #0a0a0a; /* ink */
+  --ink-soft: #171717;
+  --slate: #737373; /* muted text */
   --subtle: #a3a3a3;
-  --hairline: #e8e8ec; /* borders, card edges (light hairline, no shadow) */
-  --primary: #0a0a0a; /* dark filled buttons / active nav */
-  --ember: #e7000b; /* destructive only */
-  --red: #e46a46; /* status red: not running, miss (reference coral) */
-  --radius: 24px; /* cards */
-  --radius-ui: 18px; /* buttons, badges, inputs */
-  --shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 4px 16px rgba(0, 0, 0, 0.06);
+  --hairline: #e8e8ec;
+  --off: #e3e7ec; /* switched-off marks */
+  --primary: #0a0a0a;
+  --green: #15803d;
+  --red: #e46a46; /* miss, error */
+  --stop: #dc2626;
+  --radius: 20px;
 
-  /* Stronger-than-stock easing (emil-design-eng). */
+  --font-head: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, sans-serif;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Semantic colours kept (functional, not decoration): success/status + the
-     four FYP profile accents so T/A/B/C stay distinguishable. */
-  --green: #3f6212;
-  --green-soft: #f1f8e6;
-  /* Profile colours for every bar, chart and profile fill. Green (A) and yellow
-     (B) follow the reference IMG_0446 (owner preference); blue (T) and slate (C)
-     stay as the earlier pastels. Text that sits on these uses ink, not white.
-     --green and --green-soft are the phone app's A text and tint (awaero-app theme.ts). */
+  /* Profiles: dot, tint, text, as in the app. */
   --a: #8fc63f;
+  --a-tint: #f1f8e6;
+  --a-text: #3f6212;
   --t: #93bafa;
+  --t-tint: #eef4fe;
+  --t-text: #1e40af;
   --b: #efcf5c;
+  --b-tint: #fdf8e4;
+  --b-text: #854d0e;
   --c: #c4ccd8;
+  --c-tint: #f4f6f9;
+  --c-text: #475569;
 }
 
 * {
@@ -53,13 +53,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--navy);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  font-feature-settings: "ss01" on;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -68,37 +62,97 @@ h2,
 h3 {
   color: var(--navy);
   margin: 0;
-  letter-spacing: -0.025em;
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-/* Card: borderless, soft elevation (owner preference over DESIGN.md's hairline). */
-/* Clean card: a light hairline, no shadow (reference IMG_0446). Floating
-   surfaces that need lift (the Explain modal, the capture banner) set their own
-   box-shadow inline, which overrides this. */
+h1 {
+  font-size: clamp(32px, 4vw, 40px);
+}
+
+h2 {
+  font-size: 32px;
+}
+
+h3 {
+  font-size: 18px;
+}
+
+/* Big figures and card names: the heading voice, never bold. */
+.display,
+.name {
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.name {
+  font-size: 18px;
+}
+
+/* Units and notes beside a big figure stay in body type, not squeezed. */
+.display span {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.accent-link {
+  color: var(--navy);
+  text-decoration: underline 1px var(--a);
+  text-underline-offset: 3px;
+}
+
+/* Data widget: white on Ash, no border, no shadow. */
 .card {
   background: var(--card);
   border-radius: var(--radius);
   border: 1px solid var(--hairline);
-  box-shadow: none;
-  padding: 20px;
+  padding: 24px;
+  color: var(--navy);
   /* Strip native button chrome so a <button class="card"> matches a <div>. */
   appearance: none;
   -webkit-appearance: none;
 }
 
-/* Primary filled button: dark on light, the one chromatic inversion. */
+@media (max-width: 560px) {
+  .card {
+    padding: 20px;
+  }
+}
+
+/* Featured panel: the signature cut corner. */
+.card.featured {
+  border-radius: 6px 0 0;
+}
+
+/* Primary button: Graphite, square. */
 .pill {
-  border: none;
-  border-radius: var(--radius-ui);
+  border: 1px solid var(--primary);
+  border-radius: 0;
   background: var(--primary);
-  color: #fafafa;
-  font-weight: 500;
-  font-size: 14px;
-  padding: 9px 18px;
+  color: #fff;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  padding: 10px 20px;
   cursor: pointer;
   transition:
     transform 160ms var(--ease-out),
     background 160ms var(--ease-out);
+}
+
+.pill.ghost {
+  background: transparent;
+  color: var(--navy);
+}
+
+.pill.stop {
+  background: var(--stop);
+  border-color: var(--stop);
 }
 
 .pill:active {
@@ -106,8 +160,14 @@ h3 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pill:hover {
+  .pill:hover:not(:disabled) {
     background: #262626;
+  }
+  .pill.stop:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+  .pill.ghost:hover:not(:disabled) {
+    background: var(--chip);
   }
 }
 
@@ -117,13 +177,12 @@ h3 {
 }
 
 .banner {
-  background: #fff7e6;
-  color: #92631b;
-  border: 1px solid #f3d99a;
-  border-radius: 12px;
-  padding: 10px 14px;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 6px 0 0;
+  padding: 12px 16px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -134,7 +193,6 @@ h3 {
 /* Web-first layout system. Reused by every screen; usable down to phone width. */
 .topbar {
   background: var(--card);
-  border-bottom: 1px solid var(--hairline);
   padding: 14px clamp(16px, 4vw, 40px);
   display: flex;
   align-items: center;
@@ -145,6 +203,7 @@ h3 {
 }
 
 .brand {
+  font-family: var(--font-head);
   font-weight: 700;
   color: var(--navy);
   letter-spacing: 0.02em;
@@ -152,7 +211,7 @@ h3 {
 }
 
 .container {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: clamp(16px, 4vw, 32px);
   padding-bottom: 104px; /* clear the floating tab bar */
@@ -168,8 +227,8 @@ h3 {
   display: flex;
   gap: 4px;
   background: var(--card);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  border-radius: 999px;
+  border: 1px solid var(--off);
+  border-radius: 200px;
   padding: 6px;
   z-index: 20;
 }
@@ -243,28 +302,54 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
-/* Soft badge: tonal, not chromatic. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--bg);
-  color: var(--ink-soft);
-  border: 1px solid var(--hairline);
-  font-weight: 500;
-  font-size: 12px;
-  padding: 5px 12px;
-  border-radius: var(--radius-ui);
-  letter-spacing: 0.3px;
+  background: var(--chip);
+  color: var(--c-text);
+  font-family: var(--font-head);
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+/* One page: a single column with the system's 20px element gap. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .section-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--slate);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  margin: 6px 2px 2px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  margin: 16px 0 12px;
+}
+
+/* Home: the room state is the featured panel, Start/Stop sits beside it. */
+.home-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 900px) {
+  .home-top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .home-top > :first-child {
+    order: 2;
+  }
+}
+
+/* Five appliance tiles in two columns would leave a hole: widen the last one. */
+@media (max-width: 560px) {
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---- Web sidebar + desktop layout (>=900px). Phone keeps topbar + tab bar. ---- */
@@ -282,9 +367,9 @@ h3 {
   color: var(--slate);
   font: inherit;
   font-weight: 500;
-  font-size: 15px;
-  padding: 11px 14px;
-  border-radius: var(--radius-ui);
+  font-size: 16px;
+  padding: 11px 18px;
+  border-radius: 200px;
   cursor: pointer;
   transition:
     background 160ms var(--ease-out),
@@ -300,7 +385,7 @@ h3 {
    the hover rule needs !important to beat it (inactive items only). */
 @media (hover: hover) and (pointer: fine) {
   .sidebar-item:not([data-active="true"]):hover {
-    background: #f0f0f0 !important;
+    background: var(--chip) !important;
     color: var(--navy) !important;
   }
 }
@@ -320,8 +405,7 @@ h3 {
     bottom: 0;
     width: 232px;
     padding: 24px 16px;
-    background: var(--surface-alt);
-    border-right: 1px solid var(--hairline);
+    background: var(--card);
     z-index: 30;
   }
 
@@ -331,9 +415,9 @@ h3 {
 
   /* Use the width instead of a narrow centered column. */
   .container {
-    max-width: 1600px;
-    padding: 32px 40px;
-    padding-bottom: 40px; /* no bottom tab bar to clear on web */
+    max-width: 1200px;
+    padding: 40px;
+    padding-bottom: 80px; /* no bottom tab bar to clear on web */
   }
 }
 

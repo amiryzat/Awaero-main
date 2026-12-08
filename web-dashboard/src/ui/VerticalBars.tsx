@@ -70,7 +70,7 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
                   ) : (
                     <div
                       style={{
-                        width: "68%", height: H, borderRadius: "12px 12px 0 0",
+                        width: "68%", height: H, borderRadius: "6px 0 0",
                         background: `linear-gradient(180deg, ${b.color} 0%, color-mix(in srgb, ${b.color} 6%, transparent) 100%)`,
                         opacity: on ? 1 : 0.62,
                         transformOrigin: "bottom",
@@ -87,7 +87,7 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
                         transition: `bottom ${LOAD_MS}ms var(--ease-out)`, pointerEvents: "none",
                       }}
                     >
-                      <div style={{ background: "var(--navy)", color: "#fff", borderRadius: 10, padding: "4px 10px", fontSize: 12, fontWeight: 700 }}>
+                      <div style={{ background: "var(--navy)", color: "#fff", borderRadius: 0, padding: "4px 10px", fontSize: 12, fontWeight: 600 }}>
                         {b.pct}% · {b.note}
                       </div>
                       <div style={{ width: 8, height: 8, background: "var(--navy)", transform: "rotate(45deg)", margin: "-4px auto 0" }} />
@@ -98,7 +98,7 @@ export default function VerticalBars({ bars }: { bars: Bar[] }) {
                   title={b.label}
                   style={{
                     marginTop: 10, fontSize: 12, width: "100%", textAlign: "center", overflow: "hidden",
-                    textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: on ? 800 : 600,
+                    textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: on ? 600 : 500,
                     color: on ? "var(--navy)" : "var(--subtle)",
                   }}
                 >

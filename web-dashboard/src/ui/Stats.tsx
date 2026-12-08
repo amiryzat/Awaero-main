@@ -44,14 +44,14 @@ export default function Stats({
 }) {
   const trials = useTrials();
   return (
-    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)" }}>
+    <div className="page">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ fontSize: 26 }}>Evaluation</h1>
+        <h1>Evaluation</h1>
         <RubberSegment
           options={WINDOWS}
           value={win}
           onChange={onWindow}
-          containerStyle={{ position: "relative", background: "#e9e9ec", borderRadius: 11, padding: 3 }}
+          containerStyle={{ position: "relative", background: "var(--chip)", borderRadius: 200, padding: 4 }}
         />
       </div>
 
@@ -74,7 +74,7 @@ export default function Stats({
         </>
       ) : (
         <div className="card">
-          <h3 style={{ fontSize: 16 }}>Not yet measured</h3>
+          <h3>Not yet measured</h3>
           <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>
             No decisions in this window yet. Run the system, or pick a wider window.
           </p>
@@ -115,7 +115,7 @@ function TimelineCard({ metrics }: { metrics: Metrics }) {
             style={{
               marginTop: 14,
               height: 34,
-              borderRadius: 10,
+              borderRadius: 3,
               overflow: "hidden",
               display: "flex",
               clipPath: revealed ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
@@ -199,7 +199,7 @@ function AccuracyByPathCard({ data }: { data: TrialsData | null }) {
         </div>
       ) : (
         <>
-          <div style={{ ...big, marginTop: 6 }}>
+          <div className="display" style={{ ...big, marginTop: 6 }}>
             <AnimatedNumber value={data.overall.pct} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               overall · n={data.overall.n}{data.overall.ci ? ` · 95% CI ${data.overall.ci[0]} to ${data.overall.ci[1]}` : ""}
@@ -218,7 +218,7 @@ function AccuracyByPathCard({ data }: { data: TrialsData | null }) {
   );
 }
 
-// Model line colours: profile green and blue, a touch deeper than the bars so thin lines read on white.
+// Model line colours: the app's green and blue.
 const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
 
 const msTxt = (m: MS, unit: string, digits = 2) =>
@@ -241,11 +241,11 @@ function ResponseTimeCard({ data }: { data: TrialsData | null }) {
       ) : (
         <div className="grid" style={{ marginTop: 12 }}>
           {modes.map(([name, m]) => (
-            <div key={name} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 14 }}>
+            <div key={name} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 8 }}>
               <div className="muted" style={{ fontSize: 13 }}>{name}</div>
               {m?.total_ms ? (
                 <>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: "var(--navy)", marginTop: 2 }}>
+                  <div className="display" style={{ fontSize: 32, marginTop: 2 }}>
                     {m.total_ms.mean.toFixed(1)}<span className="muted" style={{ fontSize: 13, fontWeight: 600 }}> ms</span>
                   </div>
                   <div className="muted" style={{ fontSize: 12, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
@@ -294,7 +294,7 @@ function ScenarioCard() {
         <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured. Run the scripted session in docs/SCENARIO.md.</div>
       ) : (
         <>
-          <div style={{ ...big, marginTop: 6 }}>
+          <div className="display" style={{ ...big, marginTop: 6 }}>
             <AnimatedNumber value={d.mean} suffix="%" />
             <span className="muted" style={{ fontSize: 14, fontWeight: 600, marginLeft: 8 }}>
               mean of {d.runs.length} run{d.runs.length === 1 ? "" : "s"}{d.sd === null ? "" : ` · SD ${d.sd}`}
@@ -338,9 +338,9 @@ function ModelsCard() {
       ) : (
         <div className="grid" style={{ marginTop: 12 }}>
           {rows.map((m) => (
-            <div key={m.engine} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 14 }}>
+            <div key={m.engine} style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 8 }}>
               <div className="muted" style={{ fontSize: 13 }}>{m.engine}</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: "var(--navy)", marginTop: 2 }}>
+              <div className="display" style={{ fontSize: 32, marginTop: 2 }}>
                 {m.latency_s ? <>{m.latency_s.mean.toFixed(2)}<span className="muted" style={{ fontSize: 13, fontWeight: 600 }}> s</span></> : "-"}
               </div>
               <div className="muted" style={{ fontSize: 12, marginTop: 6, fontVariantNumeric: "tabular-nums" }}>
@@ -429,7 +429,7 @@ function LatencyCard({ metrics }: { metrics: Metrics }) {
     <section className="card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
         <div>
-          <h3 style={{ fontSize: 16 }}>Response latency</h3>
+          <h3>Response latency</h3>
           <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
             Machine time. End-to-end camera-to-LED timing is measured separately.
           </p>
@@ -454,11 +454,11 @@ function LatencyCard({ metrics }: { metrics: Metrics }) {
 
 function StatBlock({ title, stat, unit }: { title: string; stat: Stat | null; unit: string }) {
   return (
-    <div style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 14 }}>
-      <div className="section-title" style={{ marginTop: 0 }}>{title}</div>
+    <div style={{ padding: "12px 14px", background: "var(--bg)", borderRadius: 8 }}>
+      <div className="muted" style={{ fontSize: 13 }}>{title}</div>
       {stat ? (
         <>
-          <div style={{ fontSize: 22, fontWeight: 800 }}>
+          <div className="display" style={{ fontSize: 28 }}>
             {stat.mean}
             <span style={{ fontSize: 13, fontWeight: 600 }}> {unit}</span>
             <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}> mean</span>
@@ -484,7 +484,7 @@ function ActivationCard({ metrics }: { metrics: Metrics }) {
       </p>
       {a ? (
         <>
-          <div style={{ ...big, marginTop: 8 }}>
+          <div className="display" style={{ ...big, marginTop: 8 }}>
             <AnimatedNumber value={a.reduction_pct} suffix="%" />
           </div>
           <div style={{ marginTop: 14 }}>
@@ -573,7 +573,7 @@ function AnimatedBar({ label, pct, suffix, color }: { label: string; pct: number
   );
 }
 
-const big: React.CSSProperties = { fontSize: 32, fontWeight: 800, color: "var(--navy)" };
+const big: React.CSSProperties = { fontSize: 40, color: "var(--navy)" };
 
 // Seconds to a readable span, no invented precision.
 function secs(s: number): string {

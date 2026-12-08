@@ -45,10 +45,10 @@ export default function InfoTip({ id, extra }: { id: InfoId; extra?: ReactNode }
             aria-label={info.title}
             className="card fade-in"
             onClick={(e) => e.stopPropagation()}
-            style={{ width: "100%", maxWidth: 460, maxHeight: "82vh", overflow: "auto", padding: 24, boxShadow: "0 16px 48px rgba(18,28,48,0.20)" }}
+            style={{ width: "100%", maxWidth: 460, maxHeight: "82vh", overflow: "auto", padding: 24 }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <h3 style={{ fontSize: 18 }}>{info.title}</h3>
+              <h3>{info.title}</h3>
               <button className="pill" onClick={() => setOpen(false)} aria-label="Close" style={{ padding: "4px 12px", fontSize: 16, lineHeight: 1 }}>×</button>
             </div>
             {info.text.map((p, i) => (
@@ -67,7 +67,7 @@ export default function InfoTip({ id, extra }: { id: InfoId; extra?: ReactNode }
 export function CardTitle({ title, id, extra }: { title: string; id: InfoId; extra?: ReactNode }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-      <h3 style={{ fontSize: 16 }}>{title}</h3>
+      <h3>{title}</h3>
       <InfoTip id={id} extra={extra} />
     </div>
   );

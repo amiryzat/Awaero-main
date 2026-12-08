@@ -81,16 +81,16 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
   const blocked = busy || !liveProfile || state?.source !== "live" || !!pending;
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div className="page">
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ fontSize: 26 }}>Trials</h1>
+        <h1>Trials</h1>
         <span className="muted" style={{ fontSize: 14 }}>RO3 instrument</span>
       </div>
 
       {/* Live now: what the system reads this instant */}
-      <section className="card" style={{ textAlign: "center", padding: 24 }}>
+      <section className="card featured" style={{ textAlign: "center", padding: 32 }}>
         <div className="muted" style={{ fontSize: 13 }}>System reads now</div>
-        <div style={{ fontSize: 32, fontWeight: 800, marginTop: 2, color: online ? "var(--navy)" : "var(--slate)" }}>
+        <div className="display" style={{ fontSize: 40, marginTop: 2, color: online ? "var(--navy)" : "var(--slate)" }}>
           {liveProfile ? (LABELS[liveProfile] ?? liveProfile) : online ? "..." : "offline"}
         </div>
         <div className="muted" style={{ fontSize: 13 }}>
@@ -111,9 +111,8 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
           value={String(delay) as (typeof DELAY_OPTS)[number]}
           onChange={(v) => setDelay(Number(v))}
           label={(v) => `${v}s`}
-          thumbRadius={12}
-          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15, borderRadius: 12 }}
-          containerStyle={{ display: "flex", width: "100%", background: "#e9e9ec", borderRadius: 16, padding: 4 }}
+          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15 }}
+          containerStyle={{ display: "flex", width: "100%", background: "var(--chip)", borderRadius: 200, padding: 4 }}
         />
         <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
           Use 20s for Unoccupied: the room needs time to read empty.
@@ -144,7 +143,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
         <div>
           <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>Recent</span>
-            <button className="pill" style={{ padding: "4px 12px", fontSize: 13 }} onClick={undo} disabled={busy}>
+            <button className="pill ghost" style={{ padding: "4px 12px", fontSize: 14 }} onClick={undo} disabled={busy}>
               Undo last
             </button>
           </div>
@@ -191,7 +190,7 @@ function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
         opacity: disabled ? 0.5 : 1, font: "inherit",
       }}
     >
-      <div style={{ fontWeight: 700, color: "var(--navy)" }}>{label}</div>
+      <div className="name">{label}</div>
       <div className="muted" style={{ fontSize: 12 }}>{sub}</div>
       {/* The signature: ten ticks, one per trial RO3 asks for, filling in the path's colour. */}
       <div style={{ display: "flex", gap: 3, marginTop: 12 }} aria-hidden>
@@ -247,7 +246,7 @@ function LogsCard() {
                 <div style={{ fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
                 <div className="muted" style={{ fontSize: 12 }}>{kb(f.bytes)} · {new Date(f.modified).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
               </div>
-              <a className="pill" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ padding: "6px 14px", fontSize: 13, textDecoration: "none", whiteSpace: "nowrap" }}>Download</a>
+              <a className="pill ghost" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ padding: "6px 14px", fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Download</a>
             </div>
           ))}
           {files.length > 8 && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Showing the newest 8 of {files.length}. The rest are in the phone app and in the archive folder.</div>}

@@ -4,12 +4,11 @@ import LiveSwitch from "./LiveSwitch";
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
 // Every value traces to a fixture row. Nothing invented.
 
-// text and tint are the phone app's (awaero-app/src/lib/theme.ts).
 const PROFILE_META: Record<string, { label: string; accent: string; text: string; tint: string }> = {
-  A: { label: "Active", accent: "var(--a)", text: "#3f6212", tint: "#f1f8e6" },
-  T: { label: "Transitional", accent: "var(--t)", text: "#1e40af", tint: "#eef4fe" },
-  B: { label: "Resting", accent: "var(--b)", text: "#854d0e", tint: "#fdf8e4" },
-  C: { label: "Unoccupied", accent: "var(--c)", text: "#475569", tint: "#f4f6f9" },
+  A: { label: "Active", accent: "var(--a)", text: "var(--a-text)", tint: "var(--a-tint)" },
+  T: { label: "Transitional", accent: "var(--t)", text: "var(--t-text)", tint: "var(--t-tint)" },
+  B: { label: "Resting", accent: "var(--b)", text: "var(--b-text)", tint: "var(--b-tint)" },
+  C: { label: "Unoccupied", accent: "var(--c)", text: "var(--c-text)", tint: "var(--c-tint)" },
 };
 const PROFILE_ORDER = ["A", "T", "B", "C"] as const;
 
@@ -24,20 +23,23 @@ export default function Home({
 }) {
   const cur = state?.current ?? null;
   const online = state?.online ?? false;
+  // Gesture and override rows carry no profile: neutral ink, as in the app.
+  const theme = (cur?.mode === "PASSIVE" && PROFILE_META[cur.profile]) || { text: "var(--navy)", tint: "var(--bg)" };
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div className="page">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <div>
           <div className="muted" style={{ fontSize: 14 }}>Welcome back</div>
-          <h1 style={{ fontSize: 26 }}>Your room</h1>
+          <h1>Your room</h1>
         </div>
         {cur && online && <span className="chip">{cur.mode}</span>}
       </div>
 
-      <LiveSwitch online={online} />
-
-      <Hero state={state} />
+      <div className="home-top">
+        <LiveSwitch online={online} />
+        <Hero state={state} />
+      </div>
 
       <div>
         <div className="section-title">Current state</div>
@@ -55,12 +57,12 @@ export default function Home({
 
       <div>
         <div className="section-title">Appliances</div>
-        <div className="grid-4">
-          <ApplianceTile name="Light" value={applianceState(cur, online, "light")} />
-          <ApplianceTile name="Fan" value={applianceState(cur, online, "fan")} />
-          <ApplianceTile name="TV" value={applianceState(cur, online, "tv")} />
-          <ApplianceTile name="Desk lamp" value={applianceState(cur, online, "lamp")} />
-          <ApplianceTile name="AC" value={applianceState(cur, online, "ac")} />
+        <div className="grid-4 tiles">
+          <ApplianceTile name="Light" value={applianceState(cur, online, "light")} theme={theme} />
+          <ApplianceTile name="Fan" value={applianceState(cur, online, "fan")} theme={theme} />
+          <ApplianceTile name="TV" value={applianceState(cur, online, "tv")} theme={theme} />
+          <ApplianceTile name="Desk lamp" value={applianceState(cur, online, "lamp")} theme={theme} />
+          <ApplianceTile name="AC" value={applianceState(cur, online, "ac")} theme={theme} />
         </div>
       </div>
 
@@ -79,10 +81,9 @@ function Hero({ state }: { state: SystemState | null }) {
   // Offline: never present a stale profile as current (PRD 7.1).
   if (!cur || !online) {
     return (
-      <section className="card" style={{ opacity: 0.6, textAlign: "center", padding: 28 }}>
-        <div style={{ fontSize: 44, fontWeight: 800, color: "var(--slate)" }}>-</div>
-        <div style={{ fontWeight: 700, marginTop: 4 }}>System not running</div>
-        <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+      <section className="card featured" style={{ padding: "32px clamp(24px, 4vw, 40px)" }}>
+        <h2 style={{ color: "var(--slate)" }}>System not running</h2>
+        <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>
           {state ? `last update ${state.stale_seconds}s ago` : "connecting..."}
         </div>
       </section>
@@ -94,36 +95,32 @@ function Hero({ state }: { state: SystemState | null }) {
 
   return (
     <section
-      className="card"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 20,
-      }}
+      className="card featured"
+      style={{ display: "flex", alignItems: "center", gap: 24, padding: "32px clamp(24px, 4vw, 40px)" }}
     >
       <div
+        className="display"
         style={{
           width: 76,
           height: 76,
           borderRadius: "50%",
           border: `3px solid ${isProfile ? meta.accent : "var(--navy)"}`,
-          color: isProfile ? meta.text : "var(--navy)",
+          color: isProfile ? meta.text : undefined,
           display: "grid",
           placeItems: "center",
-          fontSize: 38,
-          fontWeight: 800,
+          fontSize: 36,
           flexShrink: 0,
         }}
       >
         {isProfile ? cur.profile : "•"}
       </div>
-      <div style={{ flex: 1 }}>
-        <h2 style={{ fontSize: 22, color: isProfile ? meta.text : undefined }}>{isProfile ? meta.label : cur.profile}</h2>
-        <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h2 style={{ fontSize: "clamp(32px, 5vw, 56px)", lineHeight: 1, color: isProfile ? meta.text : undefined }}>{isProfile ? meta.label : cur.profile}</h2>
+        <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>
           {cur.mode} mode · updated {state!.stale_seconds}s ago
         </div>
         {state!.override?.active && (
-          <div style={{ fontSize: 13, color: "var(--green)", fontWeight: 600, marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: "#b45309", fontWeight: 600, marginTop: 4 }}>
             Manual hold, {state!.override.expires_in_s}s left
           </div>
         )}
@@ -136,20 +133,14 @@ function ProfileCard({ profile, active, pct }: { profile: string; active: boolea
   const meta = PROFILE_META[profile];
   return (
     <div
-      className="card"
-      style={{
-        background: active ? meta.tint : "var(--card)",
-        color: active ? meta.text : "var(--navy)",
-        padding: 16,
-      }}
+      className={active ? "card featured" : "card"}
+      style={{ padding: 20, background: active ? meta.tint : undefined, color: active ? meta.text : undefined }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {!active && (
-          <span style={{ width: 10, height: 10, borderRadius: "50%", background: meta.accent, display: "inline-block" }} />
-        )}
-        <span style={{ fontWeight: 700 }}>{meta.label}</span>
+        <span style={{ width: 10, height: 10, borderRadius: "50%", background: meta.accent, display: "inline-block" }} />
+        <span className="name">{meta.label}</span>
       </div>
-      <div style={{ fontSize: 13, marginTop: 10, opacity: active ? 0.9 : 0.6 }}>
+      <div style={{ fontSize: 13, marginTop: 10, color: "var(--slate)" }}>
         {pct === null ? "Not yet measured" : `${pct}% dwell`}
       </div>
     </div>
@@ -166,19 +157,19 @@ function applianceState(cur: Decision | null, online: boolean, key: keyof Applia
   return cur.appliances[key] ? "on" : "off";
 }
 
-function ApplianceTile({ name, value }: { name: string; value: TileState | null }) {
-  const color = value === "on" ? "var(--green)" : value === "auto" ? "var(--subtle)" : "var(--subtle)";
+function ApplianceTile({ name, value, theme }: { name: string; value: TileState | null; theme: { text: string; tint: string } }) {
+  const color = value === "on" ? theme.text : "var(--slate)";
   const label = value === null ? "-" : value === "on" ? "On" : value === "auto" ? "Auto" : "Off";
   return (
-    <div className="card" style={{ padding: 16, opacity: value === null ? 0.6 : 1 }}>
+    <div className="card" style={{ padding: 20, opacity: value === null ? 0.6 : 1, background: value === "on" ? theme.tint : undefined }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontWeight: 700 }}>{name}</span>
+        <span className="name">{name}</span>
         <span
           style={{
             width: 38,
             height: 22,
             borderRadius: 999,
-            background: value === "on" ? "var(--green)" : "#e3e7ec",
+            background: value === "on" ? theme.text : "var(--off)",
             position: "relative",
             flexShrink: 0,
           }}
@@ -224,7 +215,7 @@ function RecentList({ history }: { history: Decision[] }) {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "13px 18px",
-              borderTop: i === 0 ? "none" : "1px solid #eef1f4",
+              borderTop: i === 0 ? "none" : "1px solid var(--hairline)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

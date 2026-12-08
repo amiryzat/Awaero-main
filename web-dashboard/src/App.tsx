@@ -170,23 +170,20 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
                 </>
               );
             }}
-            thumb="var(--primary)"
-            thumbShadow="none"
-            thumbRadius={18}
-            activeText="#fafafa"
-            inactiveText="var(--slate)"
+            thumb="rgba(22,163,74,0.14)"
+            activeText="var(--green)"
             itemClassName="sidebar-item"
-            itemStyle={{ padding: "11px 14px", fontSize: 15, fontWeight: 500, textTransform: "none", borderRadius: 18 }}
+            itemStyle={{ padding: "11px 18px", fontSize: 16, textTransform: "none" }}
             containerStyle={{ display: "flex", gap: 4, width: "100%" }}
           />
         </nav>
-        <button className="pill" style={{ marginTop: "auto" }} onClick={onSignOut}>Sign out</button>
+        <button className="pill ghost" style={{ marginTop: "auto" }} onClick={onSignOut}>Sign out</button>
       </aside>
 
       {/* Phone: topbar + bottom tab bar (unchanged). */}
       <div className="topbar">
         <span className="brand">AWAERO</span>
-        <button className="pill" onClick={onSignOut}>Sign out</button>
+        <button className="pill ghost" onClick={onSignOut}>Sign out</button>
       </div>
 
       <div className="main">
@@ -201,10 +198,8 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
           value={tab}
           onChange={setTab}
           label={(id) => NAV.find((n) => n.id === id)?.label ?? id}
-          thumb="var(--primary)"
-          thumbShadow="0 1px 4px rgba(0,0,0,0.22)"
-          activeText="#fafafa"
-          inactiveText="var(--slate)"
+          thumb="rgba(22,163,74,0.14)"
+          activeText="var(--green)"
           itemStyle={{ padding: "10px clamp(7px, 2vw, 18px)", fontSize: 14 }}
           containerStyle={{ position: "relative", display: "flex", gap: 4 }}
         />
@@ -233,18 +228,18 @@ function CaptureBanner({ pending, flash, state, onCancel }: {
       <div style={wrap}>
         <div className="card" style={{
           display: "flex", alignItems: "center", gap: 14, padding: "12px 16px",
-          boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
+          border: "1px solid var(--navy)",
         }}>
-          <div style={{ fontSize: 38, fontWeight: 800, color: "var(--navy)", lineHeight: 1, minWidth: 54 }}>
+          <div className="display" style={{ fontSize: 40, color: "var(--navy)", lineHeight: 1, minWidth: 54 }}>
             {pending.left}s
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700 }}>Recording {LABELS[pending.expected] ?? pending.expected}</div>
+            <div style={{ fontWeight: 500 }}>Recording {LABELS[pending.expected] ?? pending.expected}</div>
             <div className="muted" style={{ fontSize: 13 }}>
               get into position · reads <b>{liveProfile ? (LABELS[liveProfile] ?? liveProfile) : "..."}</b>
             </div>
           </div>
-          <button className="pill" style={{ padding: "6px 16px", fontSize: 13 }} onClick={onCancel}>
+          <button className="pill ghost" style={{ padding: "6px 16px", fontSize: 14 }} onClick={onCancel}>
             Cancel
           </button>
         </div>
@@ -255,10 +250,11 @@ function CaptureBanner({ pending, flash, state, onCancel }: {
   return (
     <div style={wrap}>
       <div className="card" style={{
-        padding: "12px 16px", fontWeight: 600,
+        padding: "12px 16px", fontWeight: 500,
         color: flash!.ok ? "var(--green)" : "var(--red)",
+        border: "1px solid var(--navy)",
         borderLeft: `6px solid ${flash!.ok ? "var(--green)" : "var(--red)"}`,
-        boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
+        borderRadius: "6px 0 0",
       }}>
         <div>
           {flash!.ok ? "✓ Correct" : "✗ Miss"} · expected {LABELS[flash!.expected] ?? flash!.expected},

@@ -16,7 +16,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
         flexDirection: "column",
         justifyContent: "center",
         padding: "0 24px",
-        maxWidth: 440,
+        maxWidth: 520,
         margin: "0 auto",
       }}
     >
@@ -47,7 +47,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
           intro="none"
         />
       </div>
-      <h1 style={{ fontSize: 34, lineHeight: 1.15, marginBottom: 14 }}>
+      <h1 style={{ fontSize: "clamp(44px, 9vw, 66px)", lineHeight: 0.95, marginBottom: 20 }}>
         Feel comfort
         <br />
         and in control
@@ -63,7 +63,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
       <p className="muted" style={{ fontSize: 12, marginTop: 20 }}>
         Local demo access. No account is created or sent anywhere.
       </p>
-      <a href="/presentation.html#overview" style={{ marginTop: 16 }}>Back to presentation</a>
+      <a href="/presentation.html#overview" className="accent-link" style={{ marginTop: 16 }}>Back to presentation</a>
     </main>
   );
 }

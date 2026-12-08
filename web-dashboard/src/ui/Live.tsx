@@ -10,8 +10,8 @@ export default function Live({ state }: { state: SystemState | null }) {
   const gate = state?.gate_active ?? false;
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <h1 style={{ fontSize: 26 }}>Live pipeline</h1>
+    <div className="page">
+      <h1>Live pipeline</h1>
 
       <CameraFeed key={String(online)} enabled={online && state?.source === "live"} />
 
@@ -56,7 +56,7 @@ export default function Live({ state }: { state: SystemState | null }) {
       <div className="grid">
         <div className="card">
           <div className="section-title" style={{ marginTop: 0 }}>VLM latency</div>
-          <div style={{ fontSize: 26, fontWeight: 800 }}>
+          <div className="display" style={{ fontSize: 32 }}>
             {cur?.vlm_latency_s != null ? `${cur.vlm_latency_s.toFixed(2)} s` : "Not yet measured"}
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>last vision-model call</div>
@@ -64,15 +64,15 @@ export default function Live({ state }: { state: SystemState | null }) {
 
         <div className="card">
           <div className="section-title" style={{ marginTop: 0 }}>Phone flag</div>
-          <div style={{ fontSize: 18, fontWeight: 700 }}>{cur?.phone ?? "Not yet measured"}</div>
+          <div className="display" style={{ fontSize: 24 }}>{cur?.phone ?? "Not yet measured"}</div>
           <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
             metadata only, does not affect control
           </div>
         </div>
       </div>
 
-      <div className="card">
-        <div style={{ fontWeight: 700 }}>Runs entirely on this device</div>
+      <div className="card featured">
+        <div className="name">Runs entirely on this device</div>
         <div style={{ fontSize: 14, marginTop: 4, color: "var(--navy)" }}>
           All inference local on this Mac. No cloud. Video stays on this machine.
         </div>
@@ -198,19 +198,19 @@ function Stage({
         minWidth: 90,
         textAlign: "center",
         padding: "10px 8px",
-        borderRadius: 12,
-        background: highlight ? "var(--green-soft)" : "transparent",
+        borderRadius: "6px 0 0",
+        background: highlight ? "var(--a-tint)" : "transparent",
       }}
     >
       <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 }}>
         {label}
       </div>
       <div
+        className="display"
         style={{
-          fontSize: 18,
-          fontWeight: 800,
+          fontSize: 20,
           marginTop: 4,
-          color: highlight ? "var(--green)" : "var(--navy)",
+          color: highlight ? "var(--a-text)" : "var(--navy)",
           textDecoration: struck ? "line-through" : "none",
           opacity: struck ? 0.55 : 1,
         }}
@@ -223,10 +223,10 @@ function Stage({
             display: "inline-block",
             marginTop: 4,
             fontSize: 10,
-            fontWeight: 700,
-            color: "var(--navy)",
-            background: "var(--t)",
-            borderRadius: 999,
+            fontWeight: 600,
+            color: "var(--t-text)",
+            background: "var(--t-tint)",
+            borderRadius: 20,
             padding: "2px 8px",
           }}
         >
@@ -271,7 +271,7 @@ function ApplianceStage({
                 height: 14,
                 borderRadius: "50%",
                 margin: "0 auto",
-                background: on === true ? "var(--green)" : on === "auto" ? "var(--subtle)" : "#e3e7ec",
+                background: on === true ? "var(--green)" : on === "auto" ? "var(--subtle)" : "var(--off)",
               }}
             />
             <span className="muted" style={{ fontSize: 10 }}>{name}</span>

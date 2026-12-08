@@ -97,10 +97,10 @@ export default function Capture() {
   const total = info ? Object.values(info.counts).reduce((a, b) => a + b, 0) : 0;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
+    <div className="page">
       <div>
         <div className="muted" style={{ fontSize: 14 }}>VLM evaluation set</div>
-        <h1 style={{ fontSize: 26 }}>Capture</h1>
+        <h1>Capture</h1>
       </div>
 
       <section className="card" style={{ padding: 0, overflow: "hidden", background: "#11161c",
@@ -144,7 +144,7 @@ export default function Capture() {
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ width: 10, height: 10, borderRadius: "50%", background: a.accent,
                   display: "inline-block", flexShrink: 0 }} />
-                <span style={{ fontWeight: 700, color: "var(--navy)" }}>{a.label}</span>
+                <span className="name">{a.label}</span>
               </div>
               <div className="muted" style={{ fontSize: 12 }}>{a.sub}</div>
               <div style={{ fontSize: 12, marginTop: 8, fontWeight: 600,
@@ -203,7 +203,7 @@ export default function Capture() {
                             position: "absolute", top: -6, right: -6, width: 22, height: 22,
                             borderRadius: "50%", border: "none", background: "var(--red)",
                             color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
-                            lineHeight: 1, boxShadow: "0 1px 4px rgba(0,0,0,0.3)",
+                            lineHeight: 1,
                           }}
                         >
                           ✕
