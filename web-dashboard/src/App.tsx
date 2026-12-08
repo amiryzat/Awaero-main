@@ -8,7 +8,7 @@ import Capture from "./ui/Capture";
 import RubberSegment from "./ui/RubberSegment";
 import TechText from "./ui/TechText";
 import { isSignedIn, signOut } from "./lib/session";
-import { useSystem, type Conn, type MetricsWindow } from "./lib/useSystem";
+import { useSystem, type MetricsWindow } from "./lib/useSystem";
 import type { SystemState } from "./lib/types";
 
 export default function App() {
@@ -45,7 +45,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     return NAV.find(item => item.id === tabParam)?.id ?? "home";
   });
   const [win, setWin] = useState<MetricsWindow>("session");
-  const { state, history, metrics, conn } = useSystem(win);
+  const { state, history, metrics } = useSystem(win);
   const canRecord = state?.online && state.source === "live" && !!state.current;
 
   // Trial capture countdown lives HERE, not in Trials, so it survives switching
@@ -116,15 +116,6 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         )}
         {tab === "capture" && <Capture />}
       </div>
-
-      <footer
-        className="muted"
-        style={{ fontSize: 12, marginTop: 8, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}
-      >
-        <ConnLine conn={conn} online={state?.online} stale={state?.stale_seconds} />
-        <a href="/presentation.html#overview">Back to presentation</a>
-        <span>build {__BUILD_STAMP__}</span>
-      </footer>
     </>
   );
 
@@ -280,34 +271,6 @@ function CaptureBanner({ pending, flash, state, onCancel }: {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function ConnLine({ conn, online, stale }: { conn: Conn; online?: boolean; stale?: number }) {
-  const live = conn === "live" && online;
-  const text =
-    conn === "connecting"
-      ? "Connecting to the system..."
-      : conn === "down"
-        ? "Cannot reach the system server"
-        : online
-          ? "Live"
-          : stale !== undefined
-            ? `System not running (last update ${stale}s ago)`
-            : "System not running";
-  const color = live ? "var(--green)" : conn === "down" ? "var(--red)" : "var(--slate)";
-  const bg = live ? "var(--green-soft)" : conn === "down" ? "#fdecea" : "#eef1f4";
-  return (
-    <div
-      style={{
-        display: "inline-flex", alignItems: "center", gap: 7,
-        fontSize: 13, fontWeight: 600, color, background: bg,
-        padding: "5px 12px", borderRadius: 999, width: "fit-content",
-      }}
-    >
-      <span style={{ width: 7, height: 7, borderRadius: "50%", background: "currentColor", flexShrink: 0 }} />
-      {text}
     </div>
   );
 }

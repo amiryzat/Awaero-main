@@ -275,10 +275,7 @@ npm run build   # produces dist/ ; the Python server serves this
 the demo shows a stale dashboard. Mitigations, all required:
 
 1. `npm run build` is part of "done" for every phase.
-2. The footer renders a **build stamp** (date + short git SHA, injected by Vite
-   `define` at build time). If the stamp is old, the build is stale. This is the
-   single cheapest insurance against the stale-build trap.
-3. The server returns `Cache-Control: no-store` for `index.html` so a reload
+2. The server returns `Cache-Control: no-store` for `index.html` so a reload
    always picks up a new build.
 
 Vite config requirements:
@@ -421,9 +418,6 @@ shapes needed are horizontal bars and a simple timeline strip.
 ### 7.4 Global
 
 - Persistent **replay banner** whenever `source` is `"replay"`.
-- A connection state line: connecting, live, or cannot reach the server, with
-  the stale seconds when stale.
-- Build stamp in the footer (Section 6.1).
 - Polling: `/state` and `/history` every 2 s, `/metrics` every 10 s,
   `/frame.jpg` about every 500 ms on the Live screen only. Pause polling when
   the tab is hidden (`document.visibilitychange`).
@@ -437,8 +431,8 @@ before declaring any phase done.
 
 | # | Phase | Done when |
 |---|---|---|
-| 1 | **Scaffold + serving.** Vite + React + TS app, `base: "./"`, dev proxy, build stamp. The one allowed edit to `state_server.py` (6.2) with the traversal guard. | `npm run build` then loading `http://localhost:8000/` shows the app; `--selftest` still passes; a traversal attempt is rejected |
-| 2 | **Data layer + login.** `types.ts` mirroring Section 4, a single polling hook, connection and replay state, the cosmetic login gate. | All three states (live, replay, server down) render correctly against the fixture |
+| 1 | **Scaffold + serving.** Vite + React + TS app, `base: "./"`, dev proxy. The one allowed edit to `state_server.py` (6.2) with the traversal guard. | `npm run build` then loading `http://localhost:8000/` shows the app; `--selftest` still passes; a traversal attempt is rejected |
+| 2 | **Data layer + login.** `types.ts` mirroring Section 4, a single polling hook, replay state, the cosmetic login gate. | All three states (live, replay, server down) render correctly against the fixture |
 | 3 | **Home.** Profile hero, mode chip, appliance tiles, recent decisions, offline handling. | Every value traceable by hand to a fixture row |
 | 4 | **Live.** Camera feed, pipeline strip, presence-gate marking, edge statement. | Gate case renders correctly on the fixture row where pose and VLM disagree |
 | 5 | **Stats.** The four cards, window selector, honest "not yet measured". | Every number traceable by hand to fixture rows, each with n and source |

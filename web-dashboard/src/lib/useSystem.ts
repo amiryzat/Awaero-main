@@ -10,7 +10,6 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export type MetricsWindow = "session" | "today" | "all";
-export type Conn = "connecting" | "live" | "down";
 
 // A timer that pauses while the tab is hidden (PRD 7.4) and fires once on
 // return. Returns a cleanup. ponytail: one helper, both polling loops use it.
@@ -34,7 +33,6 @@ export function useSystem(metricsWindow: MetricsWindow = "session") {
   const [state, setState] = useState<SystemState | null>(null);
   const [history, setHistory] = useState<Decision[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
-  const [conn, setConn] = useState<Conn>("connecting");
 
   useEffect(() => {
     let alive = true;
@@ -47,11 +45,9 @@ export function useSystem(metricsWindow: MetricsWindow = "session") {
         if (!alive) return;
         setState(s);
         setHistory(h);
-        setConn("live");
       } catch {
         if (alive) {
           setState(null);
-          setConn("down");
         }
       }
     });
@@ -77,5 +73,5 @@ export function useSystem(metricsWindow: MetricsWindow = "session") {
     };
   }, [metricsWindow]);
 
-  return { state, history, metrics, conn };
+  return { state, history, metrics };
 }

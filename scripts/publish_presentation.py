@@ -1,7 +1,7 @@
 """Make the public copy of the presentation from web-dashboard/dist and deploy it to Vercel.
 
-Run `npm run build` in web-dashboard first. The public copy drops the dashboard links
-(the dashboard only runs on the Mac) and the speaker scripts.
+Run `npm run build` in web-dashboard first. The public copy keeps only the
+navbar link to the Mac dashboard and drops the speaker scripts.
 """
 import re
 import shutil
@@ -19,7 +19,7 @@ def public_html(h):
         h, n = re.subn(pattern, repl, h, flags=re.S)
         assert n == count, f"presentation changed: expected {count} of {pattern!r}, found {n}"
 
-    cut(r'\s*<a class="live-link" href="/\?tab=live">.*?</a>')
+    cut(r'<a class="live-link" href="/\?tab=live"', r'<a class="live-link" href="http://localhost:8000/?tab=live"')
     cut(r'\s*<a class="action" href="/\?tab=live">.*?</a>')
     cut(r'<a class="app-preview" href="/\?tab=live"[^>]*>(.*?)</a>', r'<div class="app-preview">\1</div>')
     cut(r'\s*<a class="text-link mt-3 inline-block" href="/\?tab=live">.*?</a>')
