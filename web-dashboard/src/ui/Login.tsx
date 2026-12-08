@@ -43,7 +43,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
           dashLength={4}
           dashGap={2}
           specks={15}
-          accentColor="#7eb994"
+          accentColor="#8fc63f"
           intro="none"
         />
       </div>

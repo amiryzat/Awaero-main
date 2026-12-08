@@ -149,7 +149,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
             draggable={false}
             clickKick={false}
             sweep={false}
-            accentColor="#7eb994"
+            accentColor="#8fc63f"
             intro="none"
           />
         </div>
@@ -212,7 +212,6 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     </>
   );
 }
-
 // Floating countdown / result, pinned above the tab bar so it shows on EVERY tab
 // (the whole point: arm on Trials, switch to Live, still see the count and result).
 function CaptureBanner({ pending, flash, state, onCancel }: {

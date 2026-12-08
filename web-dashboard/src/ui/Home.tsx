@@ -4,11 +4,12 @@ import LiveSwitch from "./LiveSwitch";
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
 // Every value traces to a fixture row. Nothing invented.
 
-const PROFILE_META: Record<string, { label: string; accent: string }> = {
-  A: { label: "Active", accent: "var(--a)" },
-  T: { label: "Transitional", accent: "var(--t)" },
-  B: { label: "Resting", accent: "var(--b)" },
-  C: { label: "Unoccupied", accent: "var(--c)" },
+// text and tint are the phone app's (awaero-app/src/lib/theme.ts).
+const PROFILE_META: Record<string, { label: string; accent: string; text: string; tint: string }> = {
+  A: { label: "Active", accent: "var(--a)", text: "#3f6212", tint: "#f1f8e6" },
+  T: { label: "Transitional", accent: "var(--t)", text: "#1e40af", tint: "#eef4fe" },
+  B: { label: "Resting", accent: "var(--b)", text: "#854d0e", tint: "#fdf8e4" },
+  C: { label: "Unoccupied", accent: "var(--c)", text: "#475569", tint: "#f4f6f9" },
 };
 const PROFILE_ORDER = ["A", "T", "B", "C"] as const;
 
@@ -104,9 +105,9 @@ function Hero({ state }: { state: SystemState | null }) {
         style={{
           width: 76,
           height: 76,
-          borderRadius: 20,
-          background: isProfile ? meta.accent : "var(--a)",
-          color: "var(--navy)",
+          borderRadius: "50%",
+          border: `3px solid ${isProfile ? meta.accent : "var(--navy)"}`,
+          color: isProfile ? meta.text : "var(--navy)",
           display: "grid",
           placeItems: "center",
           fontSize: 38,
@@ -117,7 +118,7 @@ function Hero({ state }: { state: SystemState | null }) {
         {isProfile ? cur.profile : "•"}
       </div>
       <div style={{ flex: 1 }}>
-        <h2 style={{ fontSize: 22 }}>{isProfile ? meta.label : cur.profile}</h2>
+        <h2 style={{ fontSize: 22, color: isProfile ? meta.text : undefined }}>{isProfile ? meta.label : cur.profile}</h2>
         <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>
           {cur.mode} mode · updated {state!.stale_seconds}s ago
         </div>
@@ -137,8 +138,8 @@ function ProfileCard({ profile, active, pct }: { profile: string; active: boolea
     <div
       className="card"
       style={{
-        background: active ? meta.accent : "var(--card)",
-        color: "var(--navy)",
+        background: active ? meta.tint : "var(--card)",
+        color: active ? meta.text : "var(--navy)",
         padding: 16,
       }}
     >

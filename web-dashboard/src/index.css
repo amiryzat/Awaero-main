@@ -27,12 +27,12 @@
 
   /* Semantic colours kept (functional, not decoration): success/status + the
      four FYP profile accents so T/A/B/C stay distinguishable. */
-  --green: #15803d;
-  --green-soft: #e8f3ec;
+  --green: #3f6212;
+  --green-soft: #f1f8e6;
   /* Profile colours for every bar, chart and profile fill. Green (A) and yellow
      (B) follow the reference IMG_0446 (owner preference); blue (T) and slate (C)
      stay as the earlier pastels. Text that sits on these uses ink, not white.
-     --green stays a strong forest green because it is also text/status colour. */
+     --green and --green-soft are the phone app's A text and tint (awaero-app theme.ts). */
   --a: #8fc63f;
   --t: #93bafa;
   --b: #efcf5c;
