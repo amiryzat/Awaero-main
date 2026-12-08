@@ -4435,3 +4435,5 @@ time,mode,people,pose,vlm,phone,vlm_latency_s,profile,light,fan,tv,decide_latenc
 12:16:02,VLM,,,A,,2.6,,,,,,,,
 12:16:05,VLM,,,A,,1.9,,,,,,,,
 12:16:08,VLM,,,A,,2.3,,,,,,,,
+02:26:10,PASSIVE,,,,,,C,0,0,0,,,0,0
+02:30:43,PASSIVE,,,,,,C,0,0,0,,,0,0

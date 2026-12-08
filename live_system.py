@@ -507,6 +507,11 @@ def main():
     # 0.7 never fired once in a 19-minute run.
     with mp_hands.Hands(max_num_hands=2, min_detection_confidence=0.5,
                         min_tracking_confidence=0.5) as hands:
+        # Rows are written on change only, and a run starts as "C, all off". Without this
+        # row, an empty room at start writes nothing and the dashboard keeps showing the
+        # previous run's last decision as current.
+        log_row(time=time.strftime("%H:%M:%S"), mode="PASSIVE", profile=committed,
+                light=appl[0], fan=appl[1], tv=appl[2], lamp=appl[3], ac=appl[4])
         while True:
             manual_override.poll(commands, on_command)
             ok, frame = cap.read()
