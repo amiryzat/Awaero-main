@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-12-08 (early hours).
+Last updated: 2026-12-09.
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -158,6 +158,10 @@ Last updated: 2026-12-08 (early hours).
       restyle to `DESIGN.md` (monochrome chrome, profile/status colours kept),
       borderless soft-shadow cards. No new runtime dependencies. Departures from the
       spec: `web-dashboard/PRD.md` Section 11
+- [x] **Dashboard redesign (2026-12-08/09).** Ventriloc type and shapes, phone app colours;
+      replaces the 2026-11-15 style
+- [x] **Starting state logged (2026-12-09).** Dashboard no longer shows the previous run's state
+- [ ] Watch the dashboard change from Unoccupied to Active with someone in view
 - [x] **Awaero phone app - BUILT (2026-11-16).** `awaero-app/`, a copy of
       app-monitor that leaves the old app alone (`com.amiryzat.awaero`, both on the
       iPhone 17). Five appliances, a Trials tab on the same `trials.csv`, real trial

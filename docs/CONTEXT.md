@@ -19,7 +19,38 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
-## Handover 2026-12-08 early hours (read this first)
+## Handover 2026-12-09 (read this first)
+
+### Dashboard redesign
+- Restyled to `web-dashboard/design/ventriloc.md`: Inter Tight headings and Inter text (bundled, no
+  internet needed; PolySans is paid), square buttons, pill navigation, cut-corner featured panels.
+- **Colours are the phone app's, not Ventriloc's** (Amir's choice). Green current tab, red Stop,
+  appliances that are on take the current profile's tint.
+- Home on a laptop: room state beside Start/Stop. All features and animations kept.
+- Undo the look only: `git restore --source=before-redesign-2026-12-08 --staged --worktree
+  web-dashboard`, then `npm run build`.
+
+### Fixed: dashboard showed the previous run's state
+Rows are written on change only, so a run that started with an empty room wrote nothing and web,
+phone and Trials kept the last run's final decision (seen: "Active", camera said unoccupied).
+`live_system.py` now writes one PASSIVE C row at start. Not part of the evaluated build. A future
+scripted run will count the few "all off" seconds before the first detection; the saved 63.2% is
+unchanged. None of the 90 trials shows signs of this bug.
+
+### Checked
+- Headless Chrome, laptop and phone widths: every control and animation behaved as before the
+  redesign (button tests ran against a stand-in server, so no real data was written).
+- The fix, on the real server after a restart: Unoccupied, all off.
+- Project self-tests and the web type check pass.
+
+### Not verified
+- Watching the dashboard change from Unoccupied to Active with someone in view.
+- Start/Stop from the new buttons with the real PIN; the new look on the iPhone, Safari or a projector.
+
+Narrow phones still cut off some labels under the accuracy chart (as before the redesign).
+The open list is under "Still open" below.
+
+## Handover 2026-12-08 early hours
 
 **The progress presentation is 2026-12-08.** Final deadline about 2026-12-12. Present from
 `http://localhost:8000/presentation.html` (it has the speaker notes), or from the public site in
@@ -48,6 +79,8 @@ fan and lamp). Figures under "All" on the Evaluation tab come from everyday logs
 - The presentation on a projector.
 
 ### Web development map (`web-dashboard/`)
+- Dashboard style: type, shapes and layout from `design/ventriloc.md`; colours from
+  `awaero-app/src/lib/theme.ts`. Tokens are at the top of `src/index.css`.
 - `presentation.html` + `presentation/`: `presentation.js` (one chapter at a time by URL hash),
   `results.js` (Evaluation cards), `base.js` (read the Mac or the saved copy), `live.js` (the
   "room right now" line), `title.jsx` (TechText title), `presentation.css`, `data.json` (saved copy).
@@ -163,7 +196,7 @@ phone that Stop works and all LEDs go off. Fixed after that test: the status sta
   SSID and isolate clients; not our router, not a code bug), so the cable
   stays for now. **Backup decided: one LOCAL web app served by
   state_server.py at `/`** (login + dashboard), no cloud, no Vercel. **Now BUILT**
-  ("Awaero": Home, Live, Stats, Trials; styled per `DESIGN.md`; departures from
+  ("Awaero": Home, Live, Stats, Trials; styled per `DESIGN.md` until 2026-12-08; departures from
   its spec are in `web-dashboard/PRD.md` Section 11).
   state_server.py midnight log-parsing bug fixed + tested.
 - `live_system.py` runs the whole pipeline end to end on the iPhone 12 +

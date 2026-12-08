@@ -1,6 +1,6 @@
 # Awaero (FYP): rules for coding agents
 
-Read first: `docs/CONTEXT.md` ("Handover 2026-12-08"), `docs/LINKS.md`, then `git log -8` and
+Read first: `docs/CONTEXT.md` ("Handover 2026-12-09"), `docs/LINKS.md`, then `git log -8` and
 `git status`. The phone app has its own `awaero-app/AGENTS.md`.
 
 - Amir is a final-year student. Be direct, one next step at a time, no em dashes.
@@ -8,6 +8,7 @@ Read first: `docs/CONTEXT.md` ("Handover 2026-12-08"), `docs/LINKS.md`, then `gi
 - Never invent or alter results. Do not edit `trials.csv`.
 - Do not change `live_system.py`, the firmware or `state_server.py` unless Amir asks.
 - This repo is PUBLIC. Never commit `live_pin.txt` or camera images of people.
+- Dashboard look: `web-dashboard/design/ventriloc.md` for type and shapes, phone app colours.
 - Web: `web-dashboard/` is served from `dist/`, so `npm run build` after every change. Publishing
   the presentation makes it public: `python3 scripts/publish_presentation.py`.
 - Checks: `venv/bin/python state_server.py --selftest`, `venv/bin/python live_system.py selftest`,

@@ -3,6 +3,8 @@
 > **Original spec.** Current state and the web file map are at the top of `../docs/CONTEXT.md`.
 > Added since: Start/Stop (`/live`), appliance switches (`/override`, phone only), latency by
 > session, and the presentation site with its Evaluation tab.
+> **Look replaced 2026-12-08:** `design/ventriloc.md` (type and shapes) with the phone app's
+> colours. It supersedes every visual rule below, including Sections 7, 10 and 11.
 
 Single source of truth for building `web-dashboard/`. Written 2026-11-15 against
 the real code in `~/fyp-prototype/`. This folder has its own Claude Code session.

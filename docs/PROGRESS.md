@@ -1,6 +1,10 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-12-08 early hours (app switches, latency by session, Evaluation tab)
+Last updated: 2026-12-09 (dashboard redesign, starting-state fix)
+
+**2026-12-09:** web dashboard restyled (`web-dashboard/design/ventriloc.md` for type and shapes,
+phone app colours). `live_system.py` now logs its starting state, so the dashboard no longer shows
+the previous run's last decision. Details and what is not verified: top of `CONTEXT.md`.
 
 **2026-12-08 early hours:** app manual override (`manual_override.py`, `/override`), desk lamp
 debounce and logging, "Latency by session" chart on phone and web, results moved into the
@@ -120,7 +124,8 @@ keeps whatever the appliance is doing). AC is an ASSUMED policy (no temp sensor)
   `/frame.jpg`), the Trials endpoints (`/trials`, writes `trials.csv`), and it
   serves the built dashboard at `/`. `python state_server.py --selftest`.
 - `web-dashboard/` - React + Vite "Awaero" (Home, Live, Stats, Trials). Spec and
-  as-built departures: `web-dashboard/PRD.md`. Style source: `DESIGN.md`.
+  as-built departures: `web-dashboard/PRD.md`. Style: `web-dashboard/design/ventriloc.md`,
+  colours from the phone app (`DESIGN.md` is the older style).
   Build with `npm run build`; the server serves `dist/`, never the dev server.
 - `archive/` - logs and frames of every test run (evidence for Chapter 4).
 

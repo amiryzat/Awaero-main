@@ -27,6 +27,12 @@ code was changed to log these changes and to require two agreeing "at desk" read
 chart, and the phone card no longer shows the offline 12-frame figure. Screenshots taken before
 then show the earlier layout.
 
+**Web dashboard restyled 2026-12-08:** new fonts, shapes and Home layout (same figures and features).
+Earlier web screenshots show the old look; retake any that Chapter 4 uses.
+
+**`live_system.py` changed 2026-12-09**, after the trials and the scored run: it now logs its
+starting state. Say it was not part of the evaluated build if Chapter 4 mentions it.
+
 ## Chapters 1 to 3 that no longer match the build
 | Where | Says | Build |
 |---|---|---|

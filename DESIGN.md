@@ -1,3 +1,6 @@
+> **Superseded 2026-12-08** for the web dashboard by `web-dashboard/design/ventriloc.md`
+> (colours come from `awaero-app/src/lib/theme.ts`). Kept as a record.
+
 # Ui — Style Reference
 > clinical blueprint on frosted paper
 
