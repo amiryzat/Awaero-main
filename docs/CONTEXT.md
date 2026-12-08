@@ -65,8 +65,8 @@ fan and lamp). Figures under "All" on the Evaluation tab come from everyday logs
 3. Hardware and demo: 1000 uF capacitor then fan tuning, finish the model house, the 5 manual
    connectivity tests, retest the app switches, rebuild the phone app before any demo.
 
-**Do not commit** the current changes to `live_log.csv` and `vlm_descriptions.csv`: the 2026-12-07
-23:41 test saw other people, and this repo is public.
+`live_log.csv` and `vlm_descriptions.csv` were pushed on 2026-12-08 at Amir's request, including
+runs that saw other people (text only, no images).
 
 ### Done on 2026-12-07 evening and night
 - Start/Stop button for the live system (web and phone), PIN protected.
