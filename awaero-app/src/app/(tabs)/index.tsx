@@ -1,12 +1,11 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ApplianceControls from "@/components/ApplianceControls";
+import Pipeline from "@/components/Pipeline";
 import LiveSwitch from "@/components/LiveSwitch";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
-import { APPLIANCE_KEYS, decisionLabel, type Appliances } from "@/lib/state";
-import { shrinkOnScroll } from "@/lib/tabBarScroll";
+import { decisionLabel } from "@/lib/state";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
 import { useSystem } from "@/lib/useSystem";
 
@@ -20,14 +19,6 @@ function ago(iso: string): string {
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-const APPLIANCE_UI: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  light: { label: "Light", icon: "bulb" },
-  fan: { label: "Fan", icon: "aperture" },
-  tv: { label: "TV", icon: "tv" },
-  lamp: { label: "Desk lamp", icon: "flashlight" },
-  ac: { label: "AC", icon: "snow" },
-};
-
 export default function Home() {
   const insets = useSafeAreaInsets();
   const { state, history, problem, current: cur } = useSystem();
@@ -38,20 +29,14 @@ export default function Home() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
-      {...shrinkOnScroll}
     >
       <View style={styles.header}>
         <Text style={styles.title}>Room</Text>
-        <View style={styles.headerRight}>
-          {cur && (
-            <View style={styles.modePill}>
-              <Text style={styles.modePillText}>{cur.mode}</Text>
-            </View>
-          )}
-          <Pressable onPress={() => router.push("/settings")} hitSlop={10} accessibilityLabel="Settings">
-            <Ionicons name="settings-outline" size={24} color={COLORS.muted} />
-          </Pressable>
-        </View>
+        {cur && (
+          <View style={styles.modePill}>
+            <Text style={styles.modePillText}>{cur.mode}</Text>
+          </View>
+        )}
       </View>
 
       <ReplayBanner state={state} />
@@ -77,28 +62,11 @@ export default function Home() {
         </View>
       </View>
 
-      <View style={[styles.tiles, !cur && styles.dim]}>
-        {APPLIANCE_KEYS.map((k) => {
-          // Every decision row logs the full appliance vector (gesture rows
-          // too, since the fused live_system.py), so the value shown is the
-          // logged one. Unknown only when there is no trustworthy decision.
-          const unknown = !cur;
-          const on = !unknown && !!cur.appliances[k];
-          return (
-            <View key={k} style={[styles.tile, on && { backgroundColor: theme.tint }]}>
-              <Ionicons
-                name={on ? APPLIANCE_UI[k].icon : (`${APPLIANCE_UI[k].icon}-outline` as keyof typeof Ionicons.glyphMap)}
-                size={26}
-                color={on ? theme.text : COLORS.subtle}
-              />
-              <Text style={styles.tileLabel}>{APPLIANCE_UI[k].label}</Text>
-              <Text style={[styles.tileState, on && { color: theme.text }]}>
-                {unknown ? "-" : on ? "On" : "Off"}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+      <Text style={styles.sectionTitle}>Appliances</Text>
+      <ApplianceControls />
+
+      <Text style={styles.sectionTitle}>Pipeline</Text>
+      <Pipeline />
 
       <Text style={styles.sectionTitle}>Recent decisions</Text>
       <View style={styles.card}>
@@ -128,7 +96,6 @@ const styles = StyleSheet.create({
 
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { fontSize: 28, fontWeight: "800", color: COLORS.ink },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 12 },
   modePill: { backgroundColor: COLORS.chip, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   modePillText: { fontSize: 11, fontWeight: "700", color: "#475569", letterSpacing: 0.5 },
 
@@ -146,20 +113,6 @@ const styles = StyleSheet.create({
   heroLabel: { fontSize: 24, fontWeight: "800" },
   updated: { fontSize: 13, color: COLORS.subtle, marginTop: 6 },
   override: { fontSize: 13, color: "#b45309", marginTop: 6, fontWeight: "600" },
-
-  // Five tiles: a row of three, then a row of two.
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: "28%",
-    backgroundColor: COLORS.card,
-    borderRadius: 18,
-    padding: 16,
-    gap: 4,
-    ...CARD_SHADOW,
-  },
-  tileLabel: { fontSize: 15, fontWeight: "600", color: COLORS.ink, marginTop: 6 },
-  tileState: { fontSize: 13, color: COLORS.subtle },
 
   sectionTitle: { fontSize: 16, fontWeight: "700", color: "#334155", marginTop: 2, marginLeft: 4 },
   card: { backgroundColor: COLORS.card, borderRadius: 18, paddingHorizontal: 18, ...CARD_SHADOW },
