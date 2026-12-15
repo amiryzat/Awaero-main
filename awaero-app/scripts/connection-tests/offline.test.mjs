@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 const mem = new Map();
 const mocks = {
   "@react-native-async-storage/async-storage": `const m=globalThis.__mem; export default { getItem:async k=>m.has(k)?m.get(k):null, setItem:async(k,v)=>{m.set(k,v)}, removeItem:async k=>{m.delete(k)} };`,
-  "@/lib/useSystem": `export const baseUrl=h=>"http://"+h+":8000"; export const useSystem=()=>({status:"ok",host:"mac"}); export const getJson=async(p,h)=>{ if(!globalThis.__up) throw new Error("Network request failed"); return globalThis.__serve(p) };`,
+  "@/lib/useSystem": `export const authHeaders=()=>({}); export const baseUrl=h=>"http://"+h+":8000"; export const useSystem=()=>({status:"ok",host:"mac"}); export const getJson=async(p,h)=>{ if(!globalThis.__up) throw new Error("Network request failed"); return globalThis.__serve(p) };`,
   react: `export const useEffect=()=>{};`,
 };
 const r = await build({

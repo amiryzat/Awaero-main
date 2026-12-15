@@ -4,7 +4,7 @@ const TMP = tmpdir();
 await import("./build-usystem.mjs");
 globalThis.__mem = new Map();
 const WIFI = "192.168.0.57"; let cableIp = "169.254.216.229"; let cableUp = true;
-const body = (p) => p === "/health" ? { ok: true, source: "live", rows: 1, log_path: "x", lan_ip: WIFI, ips: [WIFI, ...(cableUp ? [cableIp] : [])], local_name: "Amirv-Mac.local" }
+const body = (p) => p === "/health" ? { ok: true, server_id: "mac", source: "live", lan_ip: WIFI, ips: [WIFI, ...(cableUp ? [cableIp] : [])], local_name: "Amirv-Mac.local" }
   : p === "/state" ? { online: true, stale_seconds: 1, source: "live", current: { at: "t", mode: "PASSIVE", profile: "A", appliances: {} }, gate_active: false } : p.startsWith("/history") ? [] : {};
 globalThis.fetch = (url, o) => new Promise((res, rej) => {
   const u = new URL(url), host = u.hostname.toLowerCase(), sig = o?.signal;

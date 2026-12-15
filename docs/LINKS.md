@@ -6,15 +6,16 @@
 |---|---|
 | Presentation (public, anyone can open) | https://awaero-presentation.vercel.app |
 | All results, explained (the Evaluation tab) | https://awaero-presentation.vercel.app/#evaluation |
-| Live numbers on the public address: open this once in Chrome on the Mac and click Allow. After that the normal links are live there | https://awaero-presentation.vercel.app/?live#evaluation |
+| Live evaluation on the Mac after signing in at localhost | http://localhost:8000/presentation.html#evaluation |
 | Presentation on the Mac (has your speaker notes) | http://localhost:8000/presentation.html |
 | Dashboard | http://localhost:8000/ |
 | Dashboard, Live page | http://localhost:8000/?tab=live |
 | Dashboard from phone or another laptop (same Wi-Fi) | http://Amirv-Mac.local:8000/ |
 | GitHub (public) | https://github.com/amiryzat/Awaero-main |
 
-If the `.local` link does not open on the phone, use `http://192.168.0.57:8000/`
-(this number changes on a different Wi-Fi).
+For the dashboard and iPhone app, open [the login instructions](CONNECTIVITY.md#local-sign-in).
+If the .local address fails, use the current IP from `scripts/server_autostart.sh status`.
+The public presentation uses saved results. Use the local link above for live data.
 
 ## Commands
 

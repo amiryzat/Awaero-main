@@ -8,7 +8,7 @@ import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, APPLIANCE_LABELS, decisionLabel } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
-import { baseUrl, useSystem } from "@/lib/useSystem";
+import { authHeaders, baseUrl, useSystem } from "@/lib/useSystem";
 
 // The Mac's annotated camera view, relayed over the LAN. live_system.py owns
 // the camera and writes its latest frame; the server only serves a frame that
@@ -25,7 +25,7 @@ function CameraFeed({ host, enabled }: { host: string; enabled: boolean }) {
       let misses = 0;
       const id = setInterval(async () => {
         const next = `${baseUrl(host)}/frame.jpg?t=${Date.now()}`;
-        const ok = await Image.prefetch(next).catch(() => false);
+        const ok = await Image.getSizeWithHeaders(next, authHeaders(host)).catch(() => null);
         if (!alive) return;
         if (ok) {
           misses = 0;
@@ -42,7 +42,7 @@ function CameraFeed({ host, enabled }: { host: string; enabled: boolean }) {
   if (enabled && uri) {
     return (
       <View style={styles.feed}>
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />
+        <Image source={{ uri, headers: authHeaders(host) }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />
       </View>
     );
   }

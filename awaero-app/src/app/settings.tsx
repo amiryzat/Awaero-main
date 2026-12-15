@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { COLORS } from "@/lib/theme";
 import { router } from "expo-router";
-import { checkWifiPath, diagnose, reconnect, setHost, useSystem, type Diag } from "@/lib/useSystem";
+import { checkWifiPath, diagnose, reconnect, signOut, setHost, useSystem, type Diag } from "@/lib/useSystem";
 
 type Wifi = { ip: string | null; ok: boolean } | "checking" | null;
 
@@ -140,6 +140,9 @@ export default function Settings() {
         state_server.py reports, and tries them all on every reconnect. Only type an address if
         that fails. On the Mac, run python state_server.py.
       </Text>
+      <Pressable accessibilityRole="button" style={styles.save} onPress={() => void signOut()}>
+        <Text style={styles.saveText}>Sign out</Text>
+      </Pressable>
     </ScrollView>
   );
 }

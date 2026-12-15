@@ -5,6 +5,7 @@ archive/scenario_runN.csv and scores it. An interrupted run is saved as scenario
   venv/bin/python scripts/run_scenario.py
   venv/bin/python scripts/run_scenario.py --selftest    fake clock, no camera, no sound
 """
+from local_access import script_headers
 import json
 import os
 import subprocess
@@ -22,7 +23,7 @@ END = 600
 
 
 def call(path, body=None):
-    req = urllib.request.Request("http://localhost:8000" + path, headers={"Content-Type": "application/json"},
+    req = urllib.request.Request("http://localhost:8000" + path, headers={**script_headers(), "Content-Type": "application/json"},
                                  data=None if body is None else json.dumps(body).encode())
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.load(r)

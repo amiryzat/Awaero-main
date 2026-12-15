@@ -17,6 +17,7 @@ For each cycle it reports:
 Exit code 0 = every cycle passed, 1 = a cycle failed, 2 = the phone is not talking to the Mac.
 The phone must be unlocked with the Awaero app open.
 """
+from local_access import script_headers
 import json
 import re
 import subprocess
@@ -67,7 +68,7 @@ def ping_ok(ip):
 
 def clients():
     try:
-        return json.load(urllib.request.urlopen("http://127.0.0.1:8000/clients", timeout=2))
+        return json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000/clients", headers=script_headers()), timeout=2))
     except Exception:
         return None
 

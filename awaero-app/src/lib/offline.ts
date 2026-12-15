@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect } from "react";
-import { baseUrl, getJson, useSystem } from "@/lib/useSystem";
+import { authHeaders, baseUrl, getJson, useSystem } from "@/lib/useSystem";
 
 // Keeps what the Mac showed so it can still be read when the Mac is out of reach.
 // Two stores in AsyncStorage: JSON answers by path ("cache:"), and whole log files ("log:").
@@ -59,7 +59,7 @@ async function fetchText(path: string, host: string): Promise<string> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15_000);
   try {
-    const r = await fetch(baseUrl(host) + path, { signal: ctl.signal });
+    const r = await fetch(baseUrl(host) + path, { headers: authHeaders(host), signal: ctl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.text();
   } finally {

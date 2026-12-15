@@ -31,8 +31,8 @@ export type Decision = {
 export type Health = {
   ok: boolean;
   source: "live" | "replay";
-  rows: number;
-  log_path: string;
+  server_id: string;
+  ips: string[];
   lan_ip: string;
   local_name: string | null;
 };

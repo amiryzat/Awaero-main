@@ -2,6 +2,7 @@
    python3 scripts/watch_paths.py [seconds]      default 150
 cable = requests from a 169.254.x.x address, wifi = any other non-local address.
 A path counts as 'live' if it asked for /state within the last 2 seconds."""
+from local_access import script_headers
 import json, sys, time, urllib.request
 from datetime import datetime
 end = time.time() + int(sys.argv[1] if len(sys.argv) > 1 else 150)
@@ -9,7 +10,7 @@ prev = None
 while time.time() < end:
     now = time.time()
     try:
-        c = json.load(urllib.request.urlopen("http://127.0.0.1:8000/clients", timeout=2))
+        c = json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000/clients", headers=script_headers()), timeout=2))
     except Exception as e:
         c = {}
     live = {"cable": False, "wifi": False}

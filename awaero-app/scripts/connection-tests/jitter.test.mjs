@@ -1,20 +1,10 @@
 import { tmpdir } from "node:os";
 const TMP = tmpdir();
 // Rebuild the bundle from the CURRENT useSystem.ts, then run WiFi only with random packet loss.
-import { build } from "../../../web-dashboard/node_modules/esbuild/lib/main.js";
-import { writeFileSync } from "node:fs";
-const mocks = {
-  "@react-native-async-storage/async-storage": `const m=globalThis.__mem; export default { getItem:async k=>m.has(k)?m.get(k):null, setItem:async(k,v)=>{m.set(k,v)} };`,
-  react: `export const useSyncExternalStore=(sub,get)=>{ sub(()=>{}); return get(); };`,
-  "react-native": `export const AppState={currentState:"active",addEventListener(){}};`,
-  "expo-network": `export const NetworkStateType={WIFI:"WIFI",CELLULAR:"CELLULAR"}; export const getIpAddressAsync=async()=>"192.168.0.58"; export const getNetworkStateAsync=async()=>({isConnected:true,type:"WIFI"});`,
-};
-const r = await build({ entryPoints: [new URL("../../src/lib/useSystem.ts", import.meta.url).pathname], bundle: true, write: false, format: "esm", platform: "node",
-  plugins: [{ name: "mock", setup(b) { b.onResolve({ filter: /.*/ }, (a) => mocks[a.path] ? { path: a.path, namespace: "mock" } : (a.path.startsWith("@/") ? { path: a.path, namespace: "stub" } : null)); b.onLoad({ filter: /.*/, namespace: "mock" }, (a) => ({ contents: mocks[a.path], loader: "js" })); b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export {}", loader: "js" })); } }] });
-writeFileSync(TMP + "/jit.bundle.mjs", r.outputFiles[0].text);
+await import("./build-usystem.mjs");
 globalThis.__mem = new Map();
 const WIFI = "192.168.0.57"; let loss = 0, hang = 0, alive = true; let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-const body = (p) => p === "/health" ? { ok: true, source: "live", rows: 1, log_path: "x", lan_ip: WIFI, ips: [WIFI], local_name: "Amirv-Mac.local" }
+const body = (p) => p === "/health" ? { ok: true, server_id: "mac", source: "live", lan_ip: WIFI, ips: [WIFI], local_name: "Amirv-Mac.local" }
   : p === "/state" ? { online: true, stale_seconds: 1, source: "live", current: { at: "t", mode: "PASSIVE", profile: "A", appliances: {} }, gate_active: false } : p.startsWith("/history") ? [] : {};
 globalThis.fetch = (url, o) => new Promise((res, rej) => {
   const u = new URL(url); const host = u.hostname.toLowerCase(); const sig = o?.signal;
@@ -24,7 +14,7 @@ globalThis.fetch = (url, o) => new Promise((res, rej) => {
   if (rnd() < hang) { const t = setTimeout(() => rej(new Error("Network request failed")), 4000); sig?.addEventListener("abort", () => { clearTimeout(t); rej(Object.assign(new Error("Aborted"), { name: "AbortError" })); }); return; } // a request that hangs until it times out
   setTimeout(() => res({ ok: true, json: async () => body(u.pathname) }), 20);
 });
-const S = await import(TMP + "/jit.bundle.mjs");
+const S = await import(TMP + "/usys.bundle.mjs");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const check = (n, c, extra = "") => { console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "   " + extra)); if (!c) fails++; };
 S.useSystem();

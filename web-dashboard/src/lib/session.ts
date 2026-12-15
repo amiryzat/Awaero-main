@@ -1,29 +1,21 @@
-// ponytail: this is a COSMETIC demo gate, not security. No server-side auth, no
-// stored credentials, no hashing. A localStorage flag gives the "real product"
-// feel the owner wants with zero security surface (PRD 7.0). try/catch so a
-// private window (where storage throws) cannot break the app.
-const KEY = "awaero_session";
-
-export function isSignedIn(): boolean {
-  try {
-    return localStorage.getItem(KEY) === "1";
-  } catch {
-    return false;
-  }
+// The server owns the session. The browser sends its HttpOnly cookie on same-origin requests.
+export async function isSignedIn() {
+  const response = await fetch("/session", { cache: "no-store" });
+  return response.ok && (await response.json()).ok === true;
 }
 
-export function signIn(): void {
-  try {
-    localStorage.setItem(KEY, "1");
-  } catch {
-    // ignore: the gate just won't persist across reloads in private mode
-  }
+export async function signIn(password: string) {
+  const response = await fetch("/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  if (!response.ok) throw new Error((await response.json()).error);
+  if (!(await isSignedIn())) throw new Error("Allow cookies to stay signed in.");
 }
 
-export function signOut(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // ignore
-  }
+export async function signOut() {
+  const response = await fetch("/session", { method: "DELETE" });
+  if (!response.ok) throw new Error("Sign out failed.");
+  try { localStorage.removeItem("awaero_pin"); } catch { /* storage unavailable */ }
 }

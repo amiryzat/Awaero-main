@@ -1,22 +1,11 @@
 import { tmpdir } from "node:os";
 const TMP = tmpdir();
-import { build } from "../../../web-dashboard/node_modules/esbuild/lib/main.js";
-import { writeFileSync } from "node:fs";
-const mocks = {
-  "@react-native-async-storage/async-storage": `const m=globalThis.__mem; export default { getItem:async k=>m.has(k)?m.get(k):null, setItem:async(k,v)=>{m.set(k,v)} };`,
-  react: `export const useSyncExternalStore=(sub,get)=>{ sub(()=>{}); return get(); };`,
-  "react-native": `export const AppState={currentState:"active",addEventListener(){}};`,
-  "expo-network": `export const NetworkStateType={WIFI:"WIFI",CELLULAR:"CELLULAR"}; export const getIpAddressAsync=async()=>"192.168.0.58"; export const getNetworkStateAsync=async()=>({isConnected:true,type:"WIFI"});`,
-};
-const r = await build({ entryPoints: [new URL("../../src/lib/useSystem.ts", import.meta.url).pathname], bundle: true, write: false, format: "esm", platform: "node",
-  plugins: [{ name: "mock", setup(b) { b.onResolve({ filter: /.*/ }, (a) => mocks[a.path] ? { path: a.path, namespace: "mock" } : (a.path.startsWith("@/") ? { path: a.path, namespace: "stub" } : null)); b.onLoad({ filter: /.*/, namespace: "mock" }, (a) => ({ contents: mocks[a.path], loader: "js" })); b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export {}", loader: "js" })); } }] });
-writeFileSync(TMP + "/fo.bundle.mjs", r.outputFiles[0].text);
-
+await import("./build-usystem.mjs");
 globalThis.__mem = new Map(); // first run ever: the app has not learned anything yet
 globalThis.__mem.set("mac_host", "10.194.83.210"); // the dead address typed during the hotspot trouble: it must not slow anything down
 const CABLE = "169.254.216.229", WIFI = "192.168.0.57";
 const up = { [CABLE]: true, [WIFI]: true }; // which of the Mac's two addresses currently answer
-const body = (p) => p === "/health" ? { ok: true, source: "live", rows: 1, log_path: "x", lan_ip: WIFI, ips: [WIFI, CABLE], local_name: "Amirv-Mac.local" }
+const body = (p) => p === "/health" ? { ok: true, server_id: "mac", source: "live", lan_ip: WIFI, ips: [WIFI, CABLE], local_name: "Amirv-Mac.local" }
   : p === "/state" ? { online: true, stale_seconds: 1, source: "live", current: { at: "t", mode: "PASSIVE", profile: "A", appliances: {} }, gate_active: false } : p.startsWith("/history") ? [] : {};
 globalThis.fetch = (url, o) => new Promise((res, rej) => {
   const u = new URL(url), host = u.hostname, sig = o?.signal;
@@ -29,7 +18,7 @@ globalThis.fetch = (url, o) => new Promise((res, rej) => {
   }
   setTimeout(() => res({ ok: true, json: async () => body(u.pathname) }), 8);
 });
-const S = await import(TMP + "/fo.bundle.mjs");
+const S = await import(TMP + "/usys.bundle.mjs");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const snap = () => S.useSystem();
 let fails = 0; const check = (n, c, extra = "") => { console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "   " + extra)); if (!c) fails++; };

@@ -12,9 +12,18 @@ import { useSystem, type MetricsWindow } from "./lib/useSystem";
 import type { SystemState } from "./lib/types";
 
 export default function App() {
-  const [signedIn, setSignedIn] = useState(isSignedIn());
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    const expired = () => setSignedIn(false);
+    window.addEventListener("session-expired", expired);
+    isSignedIn().then(setSignedIn).catch(expired);
+    return () => window.removeEventListener("session-expired", expired);
+  }, []);
+  if (signedIn === null) return null;
   if (!signedIn) return <Login onSignIn={() => setSignedIn(true)} />;
-  return <Dashboard onSignOut={() => { signOut(); setSignedIn(false); }} />;
+  return <Dashboard onSignOut={() => {
+    signOut().then(() => setSignedIn(false)).catch(() => window.alert("Could not sign out. Reconnect to the Mac and retry."));
+  }} />;
 }
 
 type Tab = "home" | "live" | "stats" | "trials" | "capture";

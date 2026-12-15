@@ -5,6 +5,7 @@ import type { Decision, Metrics, SystemState } from "./types";
 // proxy (vite.config.ts) maps these to :8000. See PRD 3 and 6.1.
 async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url, { cache: "no-store" });
+  if (r.status === 401) window.dispatchEvent(new Event("session-expired"));
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 }

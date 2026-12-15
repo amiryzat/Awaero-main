@@ -32,6 +32,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 import manual_override
+from http.cookies import SimpleCookie, CookieError
+from scripts.local_access import Access, LIFETIME
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(HERE, "live_log.csv")
@@ -759,15 +761,35 @@ SRC = None
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, code, body, ctype="application/json", cache=None):
+    def _token(self):
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            return auth[7:]
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get("awaero")
+            return cookie.value if cookie else ""
+        except CookieError:
+            return ""
+
+    def _allow(self, public=False):
+        origin = self.headers.get("Origin")
+        if origin and origin != "http://" + self.headers.get("Host", ""):
+            self._send(403, {"error": "wrong origin"})
+            return False
+        if not public and not self.server.access.valid(self._token()):
+            self._send(401, {"error": "Sign in to Awaero"})
+            return False
+        return True
+
+    def _send(self, code, body, ctype="application/json", cache=None, cookie=None):
         if ctype == "application/json":
             body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        if cookie is not None:
+            self.send_header("Set-Cookie", f"awaero={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age={LIFETIME if cookie else 0}")
+        self.send_header("X-Frame-Options", "DENY")
         # The camera frame is the one response that must stay cacheable: React
         # Native's image loader refuses a no-store image, which left the phone
         # app's Live tab on "Camera feed offline" while the browser showed the
@@ -785,25 +807,36 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/trials", "/capture", "/live", "/override"):
+        if not self._allow(public=path == "/session"):
+            return
+        if path not in ("/session", "/trials", "/capture", "/live", "/override"):
             return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
+            if not 0 <= n <= 4096:
+                return self._send(413, {"error": "bad length"})
             body = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError
         except (ValueError, json.JSONDecodeError):
             return self._send(400, {"error": "bad json"})
+        if path == "/session":
+            if self.headers.get_content_type() != "application/json":
+                return self._send(415, {"error": "JSON required"})
+            status, token = self.server.access.login(body.get("password"))
+            if not token:
+                return self._send(status, {"error": "Wait a minute and retry." if status == 429 else "Incorrect password."})
+            if body.get("mobile") is True:
+                return self._send(200, {"token": token, "server_id": self.server.access.server_id})
+            return self._send(200, {"ok": True}, cookie=token)
         if path == "/override":
             if SRC.replay:
                 return self._send(403, {"error": "replay server cannot control the system"})
-            if not isinstance(body, dict):
-                return self._send(400, {"error": "bad json"})
             return self._send(*override_control(str(body.get("appliance", "")), body.get("on"),
                                                 str(body.get("pin", ""))))
         if path == "/live":
             if SRC.replay:
                 return self._send(403, {"error": "replay server cannot control the system"})
-            if not isinstance(body, dict):
-                return self._send(400, {"error": "bad json"})
             return self._send(*live_control(str(body.get("action", "")), str(body.get("pin", ""))))
         if path == "/capture":
             res = save_capture(str(body.get("label", "")).strip())
@@ -815,6 +848,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         url = urlparse(self.path)
+        if not self._allow(public=url.path == "/session"):
+            return
+        if url.path == "/session":
+            self.server.access.logout(self._token())
+            return self._send(200, {"ok": True}, cookie="")
         if url.path == "/trials/last":
             removed = delete_last_trial()
             return self._send(200 if removed else 404, {"removed": removed})
@@ -826,6 +864,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        public = url.path in ("/health", "/", "/index.html", "/presentation.html", "/favicon.ico", "/favicon.png", "/apple-touch-icon.png") or url.path.startswith(("/assets/", "/presentation-media/"))
+        if not self._allow(public):
+            return
         if url.path != "/clients":                     # the check itself must not look like a client
             c = CLIENTS.setdefault(self.client_address[0], {"paths": {}, "ms": {}})
             seg = "/" + url.path.split("/")[1]                      # per first segment: /logs, /state, ...
@@ -834,8 +875,10 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(url.query)
         if url.path == "/health":
             self._send(200, {"ok": True, "source": "replay" if SRC.replay else "live",
-                             "rows": len(SRC.load()), "log_path": SRC.path,
+                             "server_id": self.server.access.server_id,
                              "lan_ip": lan_ip(), "ips": all_ips(), "local_name": local_name()})
+        elif url.path == "/session":
+            self._send(200, {"ok": True})
         elif url.path == "/live":
             self._send(200, {"running": live_running() or time.time() - _live["started"] < START_GRACE_S})
         elif url.path == "/override":
@@ -1266,4 +1309,6 @@ if __name__ == "__main__":
         print(f"Phone address: {lan_ip()}  (port {args.port})")
         if name:
             print(f"  or, better: {name}   (keeps working when the IP changes)")
-        ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
+        server.access = Access()
+        server.serve_forever()

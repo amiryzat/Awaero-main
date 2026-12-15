@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
@@ -32,8 +33,7 @@ export type Status = "loading" | "searching" | "ok" | "unreachable";
 export type Health = {
   ok: boolean;
   source: "live" | "replay";
-  rows: number;
-  log_path: string;
+  server_id: string;
   lan_ip: string;
   ips?: string[]; // every address the Mac answers on (WiFi, cable, ...)
   local_name: string | null;
@@ -41,6 +41,7 @@ export type Health = {
 type Learned = { lan_ip?: string; ips?: string[]; local_name?: string };
 type Snap = {
   host: string; // the address in use; "" while searching
+  signedIn: boolean;
   typed: string;
   learned: Learned;
   status: Status;
@@ -51,7 +52,10 @@ type Snap = {
 
 export type PathInfo = { host: string; kind: "cable" | "wifi" | "name"; ok: boolean; ms: number | null };
 
-let snap: Snap = { host: "", typed: "", learned: {}, status: "loading", state: null, history: [], paths: [] };
+type Session = { token: string; server_id: string };
+const SESSION = "awaero_session";
+let session: Session | null = null;
+let snap: Snap = { signedIn: false, host: "", typed: "", learned: {}, status: "loading", state: null, history: [], paths: [] };
 const subs = new Set<() => void>();
 const set = (p: Partial<Snap>) => {
   snap = { ...snap, ...p };
@@ -66,11 +70,55 @@ export const candidateHosts = (s: Snap = snap): string[] =>
     (h): h is string => !!h,
   );
 
+// Probes (including the LAN sweep) never carry a session. Only use the
+// token on paths identified as the paired Mac, even if its IP has changed.
+function matchesMac(h?: Health) {
+  return !!h?.ok && !!h.server_id && (!session || session.server_id === h.server_id);
+}
+
+export function authHeaders(host = snap.host): Record<string, string> {
+  return session && matchesMac(healths.get(host)) ? { Authorization: "Bearer " + session.token } : {};
+}
+
+function forgetSession() {
+  session = null;
+  set({ signedIn: false, state: null, history: [], status: "searching" });
+  return Promise.all([SecureStore.deleteItemAsync(SESSION), AsyncStorage.removeItem("live_pin")]);
+}
+
+export async function signOut() {
+  const revoke = snap.host ? sendJson("DELETE", "/session").catch(() => {}) : null;
+  await forgetSession();
+  await revoke;
+}
+
+export async function signIn(password: string) {
+  const host = snap.host;
+  const health = healths.get(host);
+  if (!health || !pathState.get(host)?.ok) throw new Error("Waiting for the Mac.");
+  const next = await getJson<Session>("/session", host, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password, mobile: true }),
+  }, 5000);
+  if (!next.token || next.server_id !== health.server_id) throw new Error("Check the Mac address.");
+  await SecureStore.setItemAsync(SESSION, JSON.stringify(next));
+  session = next;
+  set({ signedIn: true, status: "searching" });
+  tick();
+}
+
 export async function getJson<T>(path: string, host?: string, init?: RequestInit, timeoutMs = 2500): Promise<T> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetch(baseUrl(host) + path, { ...init, signal: ctl.signal });
+    const current = session;
+    const headers = path === "/health" ? {} : authHeaders(host);
+    const r = await fetch(baseUrl(host) + path, {
+      ...init, credentials: "omit", headers: { ...init?.headers, ...headers }, signal: ctl.signal,
+    });
+    if (r.status === 401 && current && current === session && headers.Authorization) {
+      await forgetSession();
+    }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()) as T;
   } finally {
@@ -129,7 +177,11 @@ function probeAll(): Promise<void> {
       const t = Date.now();
       getJson<Health>("/health", host, undefined, PROBE_TIMEOUT_MS)
         .then((h) => {
-          if (!h?.ok) throw new Error("not a state server");
+          if (!matchesMac(h)) {
+            healths.delete(host);
+            pathState.delete(host);
+            throw new Error("not the paired Mac");
+          }
           healths.set(host, h);
           pathState.set(host, { ok: true, ms: Date.now() - t, lastOk: Date.now() });
           resolve();
@@ -161,7 +213,7 @@ async function scanLan(): Promise<{ host: string; health: Health } | null> {
         try {
           const r = await fetch(baseUrl(host) + "/health", { signal: ctl.signal });
           const health = (await r.json()) as Health;
-          if (health?.ok && !found) found = { host, health };
+          if (matchesMac(health) && !found) found = { host, health };
         } catch { /* not it */ } finally {
           clearTimeout(t);
         }
@@ -210,13 +262,14 @@ const pollOf = (host: string) => {
 // round. If nothing answers, keep searching, and sweep the phone's own network every SCAN_EVERY_MS.
 // The app never settles into a failed state, and the cable wins again the moment it is back.
 async function tick() {
-  if (busy) return;
+  if (busy || snap.status === "loading") return;
   busy = true;
   try {
+    const current = session;
     const probing = probeAll();
     const live = () =>
       candidateHosts()
-        .filter((h) => pathState.get(h)?.ok)
+        .filter((h) => pathState.get(h)?.ok && matchesMac(healths.get(h)))
         .sort((a, b) => rank(a, snap.typed) - rank(b, snap.typed) || (pathState.get(a)!.ms ?? 0) - (pathState.get(b)!.ms ?? 0));
     if (live().length === 0) await probing; // nothing known yet: wait for the first answer only
 
@@ -224,6 +277,7 @@ async function tick() {
     // best path and the runner-up are asked side by side, and if the best has not answered within
     // HEDGE_MS the runner-up's answer is taken. The switch costs ~0.35 s, not the 1.5 s timeout.
     const accept = (host: string, data: { state: SystemState; history: Decision[] }) => {
+      if (!current || current !== session) return;
       lastGood = Date.now();
       const p = pathState.get(host);
       pathState.set(host, { ok: true, ms: p?.ms ?? null, lastOk: lastGood });
@@ -231,6 +285,13 @@ async function tick() {
       if (health) learn(health);
       set({ host, status: "ok", state: data.state, history: data.history });
     };
+    if (current !== session) return;
+    if (!current && live().length) {
+      const host = live()[0];
+      void learn(healths.get(host)!);
+      set({ host, status: "searching" });
+      return;
+    }
     const askable = live().filter((h) => !polling.has(h)); // a path with a request still hanging is skipped
     const ask = askable.slice(0, 2).map((h) => [h, pollOf(h)] as const);
     if (ask.length) {
@@ -340,16 +401,23 @@ function start() {
   if (started) return;
   started = true;
   Promise.all([
+    SecureStore.getItemAsync(SESSION).catch(() => null),
     AsyncStorage.getItem(TYPED_KEY).catch(() => null),
     AsyncStorage.getItem(LEARNED_KEY).catch(() => null),
-  ]).then(([typed, learnedRaw]) => {
+  ]).then(([saved, typed, learnedRaw]) => {
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed?.server_id && parsed?.token) session = parsed;
+      } catch { /* Sign in again if the saved session is unreadable. */ }
+    }
     let learned: Learned = {};
     try {
       learned = learnedRaw ? (JSON.parse(learnedRaw) as Learned) : {};
     } catch {
       learned = {};
     }
-    set({ typed: typed ?? "", learned, status: "searching" });
+    set({ signedIn: !!session, typed: typed ?? "", learned, status: "searching" });
     tick();
   });
   AppState.addEventListener("change", (s) => {

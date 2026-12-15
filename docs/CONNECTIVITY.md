@@ -3,6 +3,26 @@
 Written 2026-12-03. The system itself needs no network: camera, models, Arduino and the
 state server all run on the Mac. Only the link from a phone or browser to the server does.
 
+## Local sign-in
+
+The Mac generates a random password on first server startup. Run `open ~/.awaero/password.txt`
+on the Mac. Sign in once on each browser and in the updated iPhone app. The existing control
+PIN still applies. Old app builds need updating before they can read live data.
+
+- The phone discovers the Mac before sign-in. Only discovery and dashboard/presentation assets
+  are public. The password goes to the selected host only when you press Sign in.
+- The browser uses an HttpOnly cookie tied to the hostname. Stick to the same hostname to stay
+  signed in. The phone stores its session in SecureStore and can change paths automatically.
+  Sessions last 90 days and survive restarts. Sign out in Settings on the phone or in the
+  dashboard. Signing out offline forgets the phone session locally.
+- To change the password, replace the file contents with a unique password of 12 or more
+  characters and restart the server. Keep the folder private. Local test scripts read
+  `~/.awaero/automation.key`. Neither file belongs in the repository.
+- Use only trusted private Wi-Fi or USB. HTTP traffic is unencrypted. Discovery identifies
+  the Mac by a public ID and cannot prove its identity against impersonation.
+- Sign in at `http://localhost:8000/` before using the local presentation on that hostname.
+  The public presentation uses the saved results.
+
 ## What can and cannot be guaranteed
 
 No software can make a phone reach a Mac when the network blocks devices from seeing each
@@ -110,11 +130,8 @@ does not do that, on purpose:
 
 - The thesis scope (Chapter 3) is a controlled tabletop prototype, one node in one room, not a
   production release.
-- Privacy is part of the design. The video never leaves the Mac, which is why the apps say
-  "No cloud". Remote access would send data out of the room.
-- The server has no login, so anyone who can reach it can see the state and the camera frame.
-  It must never be opened to the internet by forwarding a port on a router. Authentication and
-  encryption have to come first.
+- Privacy is part of the design. Signed-in devices can view camera frames over the local network.
+- The server uses local authentication over HTTP. Never forward its port to the internet.
 
 How remote access could work later:
 

@@ -8,7 +8,7 @@ import ReplayBanner from "@/components/ReplayBanner";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
-import { baseUrl, getJson, useSystem } from "@/lib/useSystem";
+import { authHeaders, baseUrl, getJson, useSystem } from "@/lib/useSystem";
 
 const ROWS: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   light: { label: "Light", icon: "bulb-outline" },
@@ -47,7 +47,7 @@ async function sendOverride(appliance: keyof Appliances | "auto", on?: boolean) 
     // not sendJson: the server's own error text ("The room is empty") is needed here
     const r = await fetch(baseUrl() + "/override", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify({ appliance, on, pin }),
       signal: ctl.signal,
     });

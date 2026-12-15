@@ -81,6 +81,7 @@ if [ "$LAUNCHED" != 1 ]; then say "FAIL: could not launch the app. Unlock the ph
 say "app launched, waiting for it to connect over the cable..."
 
 WATCH='
+from scripts.local_access import script_headers
 import json, sys, time, urllib.request
 cable = sys.argv[1]
 need = {"/health", "/state", "/logs"}
@@ -88,7 +89,7 @@ c = {}
 for _ in range(60):
     time.sleep(1)
     try:
-        c = json.load(urllib.request.urlopen("http://%s:8000/clients" % cable, timeout=2))
+        c = json.load(urllib.request.urlopen(urllib.request.Request("http://%s:8000/clients" % cable, headers=script_headers()), timeout=2))
     except Exception:
         continue
     hit = [ip for ip, v in c.items() if ip.startswith("169.254.") and need <= set(v["paths"])]

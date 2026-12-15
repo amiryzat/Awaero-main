@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
-import { baseUrl, getJson, useSystem } from "@/lib/useSystem";
+import { authHeaders, baseUrl, getJson, useSystem } from "@/lib/useSystem";
 
 // Start / Stop for live_system.py on the Mac (state_server.py /live, PIN protected).
 const PIN_KEY = "live_pin";
@@ -36,7 +36,7 @@ export default function LiveSwitch() {
       // not sendJson: the server's own error text ("wrong PIN") is needed here
       const r = await fetch(baseUrl() + "/live", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ action: running ? "stop" : "start", pin }),
         signal: ctl.signal,
       });

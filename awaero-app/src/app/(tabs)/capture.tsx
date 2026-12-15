@@ -6,7 +6,7 @@ import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
-import { baseUrl, getJson, sendJson, useSystem } from "@/lib/useSystem";
+import { authHeaders, baseUrl, getJson, sendJson, useSystem } from "@/lib/useSystem";
 
 // Capture: build the VLM evaluation set from the phone. The server saves the
 // current clean camera frame under the tapped label (eval_frames/). Mirrors the
@@ -57,7 +57,7 @@ export default function Capture() {
       let misses = 0;
       const id = setInterval(async () => {
         const next = `${baseUrl(host)}/frame.jpg?t=${Date.now()}`;
-        const ok = await Image.prefetch(next).catch(() => false);
+        const ok = await Image.getSizeWithHeaders(next, authHeaders(host)).catch(() => null);
         if (!alive) return;
         if (ok) {
           misses = 0;
@@ -112,7 +112,7 @@ export default function Capture() {
 
       <View style={styles.preview}>
         {uri ? (
-          <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />
+          <Image source={{ uri, headers: authHeaders(host) }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />
         ) : (
           <View style={styles.offline}>
             <Text style={styles.offlineTitle}>Camera feed offline</Text>
@@ -181,7 +181,7 @@ export default function Capture() {
                   {files.map((file) => (
                     <View key={file} style={styles.thumbWrap}>
                       <Image
-                        source={{ uri: `${baseUrl(host)}/eval/${encodeURIComponent(file)}` }}
+                        source={{ headers: authHeaders(host), uri: `${baseUrl(host)}/eval/${encodeURIComponent(file)}` }}
                         style={styles.thumb}
                       />
                       <Pressable style={styles.del} onPress={() => del(file)} accessibilityLabel="delete frame">

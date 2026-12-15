@@ -5,7 +5,7 @@ globalThis.__mem = new Map();
 globalThis.__mem.set("mac_learned", JSON.stringify({ lan_ip: "10.194.83.210", ips: ["10.194.83.210"], local_name: "Amirv-Mac.local" })); // old network
 globalThis.__ip = "192.168.0.58"; globalThis.__net = { isConnected: true, type: "WIFI" };
 const NEW = "192.168.0.99"; let macAt = NEW; const asked = new Set();
-const body = (p) => p === "/health" ? { ok: true, source: "live", rows: 5, log_path: "x", lan_ip: macAt, ips: [macAt], local_name: "Amirv-Mac.local" }
+const body = (p) => p === "/health" ? { ok: true, server_id: "mac", source: "live", lan_ip: macAt, ips: [macAt], local_name: "Amirv-Mac.local" }
   : p === "/state" ? { online: true, stale_seconds: 1, source: "live", current: { at: "t", mode: "PASSIVE", profile: "A", appliances: {} }, gate_active: false }
   : p.startsWith("/history") ? [] : {};
 globalThis.fetch = async (url) => { const u = new URL(url); asked.add(u.hostname); if (u.hostname !== macAt) { await new Promise((r) => setTimeout(r, 300)); throw new Error("Network request failed"); } return { ok: true, json: async () => body(u.pathname) }; };
