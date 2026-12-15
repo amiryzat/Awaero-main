@@ -3,6 +3,7 @@
 Read first: `docs/CONTEXT.md` ("Handover 2026-12-09"), `docs/LINKS.md`, then `git log -8` and
 `git status`. The phone app has its own `awaero-app/AGENTS.md`.
 
+- For the original six-tab iPhone app with the login gate, see [the recovery checkpoint](CLAUDE.md#recovery-checkpoint).
 - Amir is a final-year student. Be direct, one next step at a time, no em dashes.
 - Before editing, create a separate branch from up-to-date `main` for each new feature
   (`feature/<name>`) or bug fix (`fix/<name>`). Continue related work on that branch.
