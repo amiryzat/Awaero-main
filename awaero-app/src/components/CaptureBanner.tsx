@@ -1,6 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { trialLabel } from "@/lib/state";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
 import { cancel, useTrials } from "@/lib/trials";
@@ -10,18 +9,14 @@ const GOOD = "#15803d";
 const BAD = "#e46a46";
 
 // The trial countdown, then its result, floating above the tab bar on EVERY tab.
-// That is the point: arm on Trials, switch to Live, still see the count.
 export default function CaptureBanner() {
-  const insets = useSafeAreaInsets();
   const { pending, flash } = useTrials();
   const { current: cur } = useSystem();
   if (!pending && !flash) return null;
 
-  const wrap = [styles.wrap, { bottom: insets.bottom + 84 }];
-
   if (pending) {
     return (
-      <View style={wrap} pointerEvents="box-none">
+      <View style={styles.wrap} pointerEvents="box-none">
         <View style={styles.card}>
           <Text style={styles.count}>{pending.left}s</Text>
           <View style={{ flex: 1 }}>
@@ -38,7 +33,7 @@ export default function CaptureBanner() {
 
   if ("error" in flash!) {
     return (
-      <View style={wrap} pointerEvents="none">
+      <View style={styles.wrap} pointerEvents="none">
         <View style={[styles.card, { borderLeftWidth: 6, borderLeftColor: BAD }]}>
           <Ionicons name="alert-circle" size={28} color={BAD} />
           <Text style={[styles.head, { flex: 1, color: BAD }]}>{flash.error}</Text>
@@ -51,7 +46,7 @@ export default function CaptureBanner() {
   const ok = r.correct === "True";
   const tint = ok ? GOOD : BAD;
   return (
-    <View style={wrap} pointerEvents="none">
+    <View style={styles.wrap} pointerEvents="none">
       <View style={[styles.card, { borderLeftWidth: 6, borderLeftColor: tint }]}>
         <Ionicons name={ok ? "checkmark-circle" : "close-circle"} size={28} color={tint} />
         <View style={{ flex: 1 }}>
@@ -72,7 +67,7 @@ export default function CaptureBanner() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: 16, right: 16, alignItems: "center" },
+  wrap: { alignItems: "center" },
   card: {
     width: "100%",
     maxWidth: 488,
