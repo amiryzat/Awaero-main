@@ -1,12 +1,12 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { Activity, useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Capture from "@/components/Capture";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
 import { isProfile, TRIAL_PATHS, TRIAL_TARGET, trialLabel, type Summ, type TrialsReport } from "@/lib/state";
-import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
 import { arm, DELAYS, setDelay, undoLast, useTrials } from "@/lib/trials";
 import { getJson, useSystem } from "@/lib/useSystem";
@@ -61,6 +61,43 @@ function RecordButton({
 
 export default function Trials() {
   const insets = useSafeAreaInsets();
+  const [panel, setPanel] = useState<"Trials" | "Capture">("Trials");
+
+  return (
+    <Reveal>
+      <View style={styles.screen}>
+        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{panel}</Text>
+            {panel === "Trials" && <Text style={styles.caption}>RO3 instrument</Text>}
+          </View>
+          <View style={styles.segmented}>
+            {(["Trials", "Capture"] as const).map((label) => (
+              <Pressable
+                key={label}
+                accessibilityRole="button"
+                accessibilityState={{ selected: panel === label }}
+                style={[styles.segment, panel === label && styles.segmentOn]}
+                onPress={() => setPanel(label)}
+              >
+                <Text style={[styles.segmentText, panel === label && styles.segmentTextOn]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        {/* Keep each scroll position and stop the hidden panel's effects. */}
+        <Activity mode={panel === "Trials" ? "visible" : "hidden"}>
+          <TrialRecorder />
+        </Activity>
+        <Activity mode={panel === "Capture" ? "visible" : "hidden"}>
+          <Capture />
+        </Activity>
+      </View>
+    </Reveal>
+  );
+}
+
+function TrialRecorder() {
   const { state, status, host, problem, current: cur } = useSystem();
   const { delay, pending, version } = useTrials();
   const [report, setReport] = useState<TrialsReport | null>(null);
@@ -123,16 +160,7 @@ export default function Trials() {
   };
 
   return (
-    <Reveal>
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
-      {...shrinkOnScroll}
-    >
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>Trials</Text>
-        <Text style={styles.caption}>RO3 instrument</Text>
-      </View>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ReplayBanner state={state} />
 
       <View style={[styles.card, styles.now]}>
@@ -239,12 +267,12 @@ export default function Trials() {
         </>
       )}
     </ScrollView>
-    </Reveal>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
+  header: { paddingHorizontal: 16, gap: 14, width: "100%", maxWidth: 520, alignSelf: "center" },
   // Extra bottom room: the capture banner floats above the tab bar.
   content: { padding: 16, paddingBottom: 190, gap: 14, width: "100%", maxWidth: 520, alignSelf: "center" },
   dim: { opacity: 0.45 },
