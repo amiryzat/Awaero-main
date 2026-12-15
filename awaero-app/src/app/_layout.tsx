@@ -12,7 +12,6 @@ export default function RootLayout() {
   return <>
     {signedIn ? <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ title: "Settings", presentation: "modal" }} />
       <Stack.Screen name="logs" options={{ title: "Saved logs", presentation: "modal" }} />
     </Stack> : status !== "loading" && <SignIn />}
     <LaunchLogo />

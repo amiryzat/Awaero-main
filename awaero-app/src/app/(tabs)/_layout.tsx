@@ -13,6 +13,7 @@ export default function TabLayout() {
         <Tabs.Screen name="trials" options={{ title: "Trials" }} />
         <Tabs.Screen name="capture" options={{ title: "Capture" }} />
         <Tabs.Screen name="controls" options={{ title: "Controls" }} />
+        <Tabs.Screen name="settings" options={{ title: "Settings" }} />
       </Tabs>
       {/* Above every tab, so a countdown armed on Trials survives a tab switch. */}
       <CaptureBanner />

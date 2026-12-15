@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reveal from "@/components/Reveal";
 import { COLORS } from "@/lib/theme";
 import { router } from "expo-router";
 import { checkWifiPath, diagnose, reconnect, signOut, setHost, useSystem, type Diag } from "@/lib/useSystem";
@@ -7,6 +9,7 @@ import { checkWifiPath, diagnose, reconnect, signOut, setHost, useSystem, type D
 type Wifi = { ip: string | null; ok: boolean } | "checking" | null;
 
 export default function Settings() {
+  const insets = useSafeAreaInsets();
   const { host, typed, status, state, candidates, paths } = useSystem();
   const [draft, setDraft] = useState(typed);
   const [wifi, setWifi] = useState<Wifi>(null);
@@ -31,15 +34,15 @@ export default function Settings() {
         : "Looking for the Mac...";
 
   return (
-    // "automatic" keeps the content below the modal header, which floats on iOS 26.
+    <Reveal>
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       keyboardDismissMode="interactive"
     >
+      <Text style={styles.title}>Settings</Text>
       <Text style={[styles.status, status === "ok" && { color: "#15803d" }]}>{line}</Text>
 
       <Text style={styles.label}>Connections</Text>
@@ -144,12 +147,14 @@ export default function Settings() {
         <Text style={styles.saveText}>Sign out</Text>
       </Pressable>
     </ScrollView>
+    </Reveal>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
-  content: { padding: 16, gap: 12, paddingBottom: 40 },
+  content: { padding: 16, gap: 12, paddingBottom: 110 },
+  title: { fontSize: 28, fontWeight: "800", color: COLORS.ink },
   label: { fontSize: 13, fontWeight: "700", color: COLORS.muted, marginLeft: 4, marginTop: 6 },
   card: { backgroundColor: COLORS.card, borderRadius: 14, padding: 16, gap: 8 },
   cardText: { fontSize: 15, color: COLORS.ink, lineHeight: 21 },
