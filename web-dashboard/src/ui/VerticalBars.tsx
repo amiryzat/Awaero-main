@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useSeen } from "../lib/useSeen";
 
 // Vertical bar chart for percentages (0 to 100): faint grid, dashed 100% line,
 // bars that fade toward the baseline, and a tooltip on the selected bar. Bars
-// grow with scaleY from the bottom, the same ease as AnimatedBar. Hover (or focus, or tap) a bar to
+// grow with scaleY from the bottom when scrolled into view, the same ease as AnimatedBar. Hover (or focus, or tap) a bar to
 // select it; the tallest is selected when nothing is hovered. Mirrors awaero-app's VerticalBars.
 const LOAD_MS = 950;
 const H = 200;
@@ -11,18 +12,13 @@ const TICKS = [100, 75, 50, 25, 0];
 export type Bar = { id: string; label: string; pct: number | null; note: string; color: string };
 
 export default function VerticalBars({ bars }: { bars: Bar[] }) {
-  const [grown, setGrown] = useState(false);
+  const [seenRef, grown] = useSeen<HTMLDivElement>();
   const [picked, setPicked] = useState<string | null>(null);
-  // Defer to the next frame so the scaleY(0) start paints before it animates.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setGrown(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
   const top = useMemo(() => bars.reduce((b, x, i) => ((x.pct ?? -1) > (bars[b].pct ?? -1) ? i : b), 0), [bars]);
   const sel = bars.some((b) => b.id === picked) ? picked : bars[top]?.id;
 
   return (
-    <div style={{ display: "flex", marginTop: 44 }}>
+    <div ref={seenRef} style={{ display: "flex", marginTop: 44 }}>
       <div style={{ position: "relative", width: 34, height: H, flexShrink: 0 }}>
         {TICKS.map((t) => (
           <span key={t} className="muted" style={{ position: "absolute", right: 8, top: (1 - t / 100) * H - 8, fontSize: 12 }}>

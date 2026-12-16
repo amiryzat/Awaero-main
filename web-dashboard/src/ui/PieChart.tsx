@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
+import { useSeen } from "../lib/useSeen";
 import AnimatedNumber from "./AnimatedNumber";
 
 // Share of a whole as a ring. It sweeps in clockwise when first seen, then slices slide to new
@@ -15,20 +16,8 @@ const GAP = (3 / (2 * Math.PI * R)) * 100; // 3 px between slices, in percent of
 export type Slice = { id: string; label: string; value: number; pct: number; note: string; color: string };
 
 export default function PieChart({ slices, name }: { slices: Slice[]; name: string }) {
-  const [swept, setSwept] = useState(false);
+  const [seenRef, swept] = useSeen<HTMLDivElement>(0.5);
   const [picked, setPicked] = useState<string | null>(null);
-  const ring = useRef<HTMLDivElement>(null);
-  // The card is far down the page: play when it is scrolled into view, not on load.
-  useEffect(() => {
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      setSwept(true);
-      seen.disconnect();
-    }, { threshold: 0.5 });
-    if (ring.current) seen.observe(ring.current);
-    return () => seen.disconnect();
-  }, []);
-
   // Sizes come from the raw values: the printed percentages are rounded and can miss 100.
   const total = slices.reduce((a, s) => a + s.value, 0) || 1;
   let end = 0;
@@ -53,7 +42,7 @@ export default function PieChart({ slices, name }: { slices: Slice[]; name: stri
 
   return (
     <div className="pie" onMouseLeave={() => setPicked(null)}>
-      <div className="pie-ring" ref={ring}>
+      <div className="pie-ring" ref={seenRef}>
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"

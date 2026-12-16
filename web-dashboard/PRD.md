@@ -610,3 +610,11 @@ The phone app's design in the web's Ventriloc shapes; the two stay separate page
 - Scoring, the countdown and the server are unchanged. Checked in headless Chrome on a full copy at
   laptop and phone widths with real clicks: record, undo, capture, page, remove, each with Cancel
   and OK. The running state was simulated in the page; not checked with the live system.
+
+## 16. Stats animations play on scroll (2026-12-16)
+
+Every chart entrance on Stats (bars, columns, lines, the session strip, the ring and the big numbers)
+starts when it is scrolled into view, through one shared hook, `src/lib/useSeen.ts`. Before, all but the
+ring played on page load, so anything further down had finished before it was seen. Use the hook for new
+charts. Checked in headless Chrome by scrolling the real page slowly at laptop and phone widths: none of
+the 22 chart animations had started while off screen, and all of them finished.

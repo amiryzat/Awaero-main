@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useSeen } from "../lib/useSeen";
 
-// Shared number scramble: on mount it flickers random values for LOAD_MS, then
-// lands on the real number. After it settles, live refreshes update it without
-// re-scrambling. Used by the Stats headlines and the Trials accuracy figure.
-// Respects reduced motion (shows the value immediately).
+// Shared number scramble: the first time it is scrolled into view it flickers random
+// values for LOAD_MS, then lands on the real number. Before that, and for live refreshes
+// after it, it simply shows the real one. Used by the Stats headlines and the ring chart.
+// Respects reduced motion (never scrambles).
 const LOAD_MS = 950;
 
 function reduceMotion(): boolean {
@@ -23,16 +24,16 @@ export default function AnimatedNumber({
   suffix?: string;
   decimals?: number;
 }) {
-  const [display, setDisplay] = useState<number>(() => (reduceMotion() ? value : Math.random() * 100));
-  const settled = useRef(reduceMotion());
+  const [seenRef, seen] = useSeen<HTMLSpanElement>(0);
+  const [display, setDisplay] = useState(value);
+  const settled = useRef(true);
   const valueRef = useRef(value);
   valueRef.current = value;
 
   useEffect(() => {
-    if (reduceMotion()) {
-      setDisplay(valueRef.current);
-      return;
-    }
+    if (!seen || reduceMotion()) return;
+    settled.current = false;
+    setDisplay(Math.random() * 100);
     const start = performance.now();
     const id = setInterval(() => {
       if (performance.now() - start >= LOAD_MS) {
@@ -44,16 +45,16 @@ export default function AnimatedNumber({
       }
     }, 55);
     return () => clearInterval(id);
-  }, []); // mount only: the scramble plays once per tab open
+  }, [seen]); // the scramble plays once per tab open
 
   useEffect(() => {
     if (settled.current) setDisplay(value); // live refreshes after settle, no re-scramble
   }, [value]);
 
   return (
-    <>
+    <span ref={seenRef}>
       {display.toFixed(decimals)}
       {suffix}
-    </>
+    </span>
   );
 }

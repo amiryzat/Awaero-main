@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { APPLIANCE_LABELS } from "../lib/types";
 import type { Appliances, Metrics, Profile, Stat } from "../lib/types";
 import type { MetricsWindow } from "../lib/useSystem";
+import { useSeen } from "../lib/useSeen";
 import RubberSegment from "./RubberSegment";
 import AnimatedNumber from "./AnimatedNumber";
 import VerticalBars from "./VerticalBars";
@@ -11,14 +12,6 @@ import InfoTip, { CardTitle } from "./InfoTip";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
 const LOAD_MS = 950;
-
-function reduceMotion(): boolean {
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-}
 
 // Stats: the RO3 report (PRD 7.3). Ordered to mirror RO3's clauses: accuracy,
 // response latency, Simulated Appliance Activation Reduction, profile
@@ -86,17 +79,12 @@ export default function Stats({
 }
 
 // Session timeline: one block per decision, width proportional to how long that
-// profile held, colored by the locked profile palette. Reveals left-to-right on
-// mount (every tab open), like a playback of the session. All from real rows.
+// profile held, colored by the locked profile palette. Reveals left-to-right when
+// scrolled into view, like a playback of the session. All from real rows.
 function TimelineCard({ metrics }: { metrics: Metrics }) {
   const items = metrics.timeline.filter((t) => t.seconds > 0);
   const total = items.reduce((s, t) => s + t.seconds, 0);
-  const [revealed, setRevealed] = useState(reduceMotion());
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setRevealed(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const [seenRef, revealed] = useSeen<HTMLDivElement>();
 
   const color = (p: string) => (p in PROFILE_META ? PROFILE_META[p as Profile].accent : "var(--a)");
   const name = (p: string) => (p in PROFILE_META ? PROFILE_META[p as Profile].label : p);
@@ -112,6 +100,7 @@ function TimelineCard({ metrics }: { metrics: Metrics }) {
         <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
       ) : (
         <>
+          <div ref={seenRef}>
           <div
             style={{
               marginTop: 14,
@@ -130,6 +119,7 @@ function TimelineCard({ metrics }: { metrics: Metrics }) {
                 style={{ width: `${(t.seconds / total) * 100}%`, background: color(t.profile), minWidth: 1 }}
               />
             ))}
+          </div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
             <span className="muted" style={{ fontSize: 11 }}>{items[0].at.slice(11, 16)}</span>
@@ -532,20 +522,14 @@ function DistributionCard({ metrics }: { metrics: Metrics }) {
   );
 }
 
-// A meter that fills from zero on mount (every tab open). The percentage shows
+// A meter that fills from zero when it is scrolled into view. The percentage shows
 // its real value straight away; only the headline number scrambles, so the page
 // is not a wall of flickering digits.
 function AnimatedBar({ label, pct, suffix, color }: { label: string; pct: number; suffix: string; color: string }) {
-  const [frac, setFrac] = useState(0);
-  // Defer the target to the next frame so the scaleX(0) start actually paints
-  // before it animates. Bars that mount from an async fetch (Accuracy by response
-  // path loads /trials after Stats) would otherwise jump straight to full.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setFrac(Math.max(0, Math.min(1, pct / 100))));
-    return () => cancelAnimationFrame(id);
-  }, [pct]);
+  const [seenRef, seen] = useSeen<HTMLDivElement>(0.9); // not 1: rounding can stop just short of it
+  const frac = seen ? Math.max(0, Math.min(1, pct / 100)) : 0;
   return (
-    <div style={{ marginBottom: 12 }}>
+    <div ref={seenRef} style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
         <span style={{ fontWeight: 600, textTransform: "capitalize" }}>{label}</span>
         <span className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>

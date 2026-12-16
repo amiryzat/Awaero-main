@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useSeen } from "../lib/useSeen";
 
 // Line chart for a few series on one axis: hairline grid, muted tick labels, a
 // soft fade under each line, and a square marker where each line ends. Lines
-// draw in left to right over LOAD_MS with the same ease as the bars. Mirrors
+// draw in left to right over LOAD_MS when scrolled into view, with the same ease as the bars. Mirrors
 // awaero-app's LineChart. A series may `start` part-way along, which leaves a gap
 // between periods; `labels` names the x positions and dots each point.
 const LOAD_MS = 950;
@@ -16,7 +17,7 @@ function niceStep(max: number) {
 
 export default function LineChart({ series, unit, xLabel, labels }: { series: Series[]; unit: string; xLabel: string; labels?: string[] }) {
   const id = useId().replace(/:/g, "");
-  const [grown, setGrown] = useState(false);
+  const [seenRef, grown] = useSeen<HTMLDivElement>();
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(0);
   useEffect(() => {
@@ -26,10 +27,6 @@ export default function LineChart({ series, unit, xLabel, labels }: { series: Se
     ro.observe(el);
     setW(el.clientWidth);
     return () => ro.disconnect();
-  }, []);
-  useEffect(() => {
-    const f = requestAnimationFrame(() => setGrown(true));
-    return () => cancelAnimationFrame(f);
   }, []);
   const n = Math.max(...series.map((s) => (s.start ?? 0) + s.values.length));
   const max = Math.max(...series.flatMap((s) => s.values), 1);
@@ -43,6 +40,7 @@ export default function LineChart({ series, unit, xLabel, labels }: { series: Se
   const ease = `${LOAD_MS}ms var(--ease-out)`;
 
   return (
+    <div ref={seenRef} style={{ minHeight: H }}>
     <div ref={box} style={{ width: "100%" }}>
     {W > 0 && <svg width={W} height={H} role="img" aria-label={`${series.map((s) => s.label).join(" and ")} ${unit} per ${xLabel}`}>
       <defs>
@@ -88,6 +86,7 @@ export default function LineChart({ series, unit, xLabel, labels }: { series: Se
         );
       })}
     </svg>}
+    </div>
     </div>
   );
 }
