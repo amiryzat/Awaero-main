@@ -10,6 +10,9 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 // starting the system morphs one into the other and stopping it plays back.
 
 const MODE_LABELS: Record<Mode, string> = { PASSIVE: "Passive mode", ACTIVE: "Gesture mode", MANUAL: "Manual mode" };
+// Away from Home there is no Start button, so say where it is.
+export const startHint = (problem: string | null) => (problem === "System not running" ? "System not running. Press Start on Home." : problem);
+
 const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 const SIZE = 48;
 

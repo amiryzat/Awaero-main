@@ -11,7 +11,8 @@ saved descriptions: 284 change, all with more than one person in them. Firmware 
 flash, 1,017 B RAM) and all self-tests pass; the board was not retested in this session.
 
 **2026-12-16 (evening):** iPhone Trials tab redesigned: ring tiles with the count or a tick inside,
-less text, one accuracy figure. Recording and scoring unchanged. See `awaero-app/PROGRESS.md`.
+less text, one accuracy figure. Recording and scoring unchanged. Capture matches Home and asks before
+deleting a frame. See `awaero-app/PROGRESS.md`.
 
 **2026-12-16 (later):** iPhone Home redesigned: the current state and the camera picture share one
 card whose video icon morphs into the detected state on start (with a loading ring, and no more

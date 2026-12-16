@@ -6,6 +6,21 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
+## 2026-12-16 Capture redesign
+
+- The black preview box became the Home room card: status line, then the camera with its loading
+  ring and fades (`RoomStatus.tsx`, `CameraFeed.tsx`). The two text paragraphs are gone, and
+  "Saved" appears beside the "Capture a frame" title so nothing moves.
+- **Removing a frame now asks first.** The red X deleted the file from the Mac on one tap, and
+  `eval_frames/` is not in git. Tap a picture to see it large, swipe through that label
+  (`FrameViewer.tsx`), then Remove frame, then confirm. The viewer keeps the list it opened with,
+  so Remove always means the picture on screen.
+- Capturing is blocked as soon as the system goes offline; before, the last frame could still be
+  saved for about 5 s after a stop.
+- Checked with made-up frames on a stand-in server (iPhone 17, and the main states on the SE): live,
+  stopped, save, open, page to another frame, the question, remove. No real frame was touched. The web
+  Capture page is unchanged.
+
 ## 2026-12-16 Trials redesign
 
 - **Tiles** (`ProgressTile.tsx`, used by Trials and Capture): a ring with the name beside it. The
@@ -126,6 +141,7 @@ src/lib/useLive.ts             Is the system running, and the Start/Stop press (
 src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline
 src/components/Capture.tsx     Frame capture and label review
+src/components/FrameViewer.tsx  Captured frames, large, with Remove behind a question
 src/components/ProgressTile.tsx  Ring tile to record a trial or capture a frame
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab
 src/lib/state.ts               The server's JSON shapes + labels

@@ -7,7 +7,7 @@ import Capture from "@/components/Capture";
 import ProgressTile from "@/components/ProgressTile";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
-import RoomStatus from "@/components/RoomStatus";
+import RoomStatus, { startHint } from "@/components/RoomStatus";
 import { TRIAL_PATHS, TRIAL_TARGET, trialLabel, type TrialsReport } from "@/lib/state";
 import { CARD_SHADOW, COLORS, pathColor } from "@/lib/theme";
 import { arm, DELAYS, setDelay, undoLast, useTrials } from "@/lib/trials";
@@ -121,7 +121,7 @@ function TrialRecorder() {
       <View style={styles.card}>
         <RoomStatus
           current={cur}
-          problem={problem === "System not running" ? "System not running. Press Start on Home." : problem}
+          problem={startHint(problem)}
           idleIcon="scan-outline"
           idleName="Not ready to record"
         />
