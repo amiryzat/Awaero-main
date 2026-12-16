@@ -1,10 +1,18 @@
 # Progress: awaero-app
 
-Read with `CONTEXT.md`. Last updated: 2026-12-03.
+Read with `CONTEXT.md`. Last updated 2026-12-16.
 
 ## Status
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
+
+## 2026-12-15 iPhone navigation and sign-in
+
+- **Home** has Start/Stop, the decision, five PIN-protected appliance switches, Back to automatic, the camera and pipeline, and Recent decisions. The Home camera polls only while Home is focused.
+- **Stats** still has Session, Today and All. **Trials** has a Trials / Capture switcher. The countdown and result appear above the bar across all tabs. **Settings** now has its own tab, and Saved logs still opens a modal.
+- The iPhone uses Expo Router's native tab bar. The flicker fix in `a7f8724` stops the screen from fading from transparent on every tab switch. Mac discovery and polling run independently of the transition.
+- The sign-in gate for iPhone and web and the iPhone's animated splash were added in `5b99371`. That commit is also the [six-tab recovery checkpoint](../CLAUDE.md#recovery-checkpoint).
+- The redesign passed simulator checks on the iPhone SE and 17 Pro Max using test data. The release build with the flicker fix installed and launched on Amir's iPhone 17. The final touch check was left to Amir. An upward swipe starting on the Fan switch toggled it in the SE simulator. Physical behavior for that gesture is unverified.
 
 ## 2026-12-03: connection, saved data, new screens
 - **Two or more connections at once.** `src/lib/useSystem.ts` probes every address all the time (USB
@@ -54,16 +62,16 @@ The app was brought up to the data the web dashboard already shows.
 
 ## Structure
 ```
-src/app/_layout.tsx            Root stack (tabs + Settings modal)
-src/app/(tabs)/_layout.tsx     Five tabs + the floating CaptureBanner
-src/app/(tabs)/index.tsx       Home: profile, 5 appliance tiles, recent decisions
-src/app/(tabs)/live.tsx        Live: camera frame + decision pipeline
+src/app/_layout.tsx            Sign-in gate, launch logo, tabs and Saved logs modal
+src/app/(tabs)/_layout.tsx     Four native tabs and the shared CaptureBanner
+src/app/(tabs)/index.tsx       Home: Start/Stop, decision, controls, pipeline and history
 src/app/(tabs)/stats.tsx       Stats: the RO3 report
-src/app/(tabs)/trials.tsx      Trials: the RO3 recorder
-src/app/(tabs)/controls.tsx    Controls: appliance switches and Back to automatic (PIN)
-src/app/settings.tsx           Connection status, Wireless check, manual address
+src/app/(tabs)/trials.tsx      Trials and Capture switcher
+src/app/(tabs)/settings.tsx    Connections, diagnostics, address, Saved logs and sign-out
+src/components/ApplianceControls.tsx  Appliance switches and Back to automatic
+src/components/Pipeline.tsx    Camera feed and decision pipeline
+src/components/Capture.tsx     Frame capture and label review
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab
-src/components/PillTabBar.tsx  Floating glass tab bar
 src/lib/state.ts               The server's JSON shapes + labels
 src/lib/useSystem.ts           The one poller + Mac auto-discovery
 src/lib/trials.ts              Trial countdown store (survives tab switches)
@@ -101,7 +109,7 @@ never mixing Debug and Release avoids the prebuilt-pods flavor trap that hit
 app-monitor. `npm install` needs `--legacy-peer-deps`.
 
 Navigate the simulator without tapping: `xcrun simctl openurl <udid> awaero:///trials`
-(also `live`, `stats`, `controls`).
+(also `stats` and `settings`).
 
 ## How it was verified (2026-11-16)
 - Simulator: all five tabs rendered against a 5-appliance log, camera frame shown.

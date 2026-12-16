@@ -1,6 +1,7 @@
 # Awaero
 
 Follow [AGENTS.md](AGENTS.md) and, for phone work, [awaero-app/AGENTS.md](awaero-app/AGENTS.md).
+The [current iPhone handover](awaero-app/PROGRESS.md#2026-12-15-iphone-navigation-and-sign-in) covers the four tabs, flicker fix, and sign-in.
 
 ## Recovery checkpoint
 
