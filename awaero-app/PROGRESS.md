@@ -8,8 +8,8 @@ Built and installed on the iPhone 17 as **Awaero**, next to the old
 
 ## 2026-12-16 Trials redesign
 
-- **Tiles** (`ProgressTile.tsx`, used by Trials and Capture) match the Home appliance tiles. A ring
-  is both the colour key and the progress: the count sits inside and becomes a tick at 10. It
+- **Tiles** (`ProgressTile.tsx`, used by Trials and Capture): a ring with the name beside it. The
+  ring is both the colour key and the progress: the count sits inside and becomes a tick at 10. It
   replaced the colour dots and the "10 recorded, target met" line. "-" means not loaded.
 - Gestures use the same colours as the Stats chart (`pathColor` in `theme.ts`).
 - The top card is the Home status line (`RoomStatus.tsx`). Not running, it says "Not ready to
