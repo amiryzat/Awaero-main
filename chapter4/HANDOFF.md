@@ -4,7 +4,9 @@ Use `chapter4_results_revised.*`. The older `chapter4_results.*` says no gesture
 for the five gesture errors; the log shows that is wrong for three of them.
 
 ## Evidence still needed
-1. Screenshot of the Live page with the system running (placeholder in Section 4.3.1). Take it only
+1. Screenshot of the web Home page with the system running (placeholder in Section 4.3.1). The Live page
+   was merged into Home on 2026-12-16, so one new picture can replace Figure 4.4 and the placeholder;
+   the text around them then needs a small edit. Take it only
    when you are alone in view: the first attempt showed other people and was not used.
 2. Optional: iPhone app screenshot with the 90-trial data (the saved one shows the older 78 trials).
 3. Physical trigger-to-LED timing (film movement and LED together), or leave it stated as open.

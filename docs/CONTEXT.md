@@ -120,7 +120,8 @@ fan and lamp). Figures under "All" on the Evaluation tab come from everyday logs
   few seconds after publishing, Vercel can serve a half-updated page without styles.
 
 ### Still open, in order
-1. Live page screenshot for Chapter 4 section 4.3.1, only when Amir is alone in view.
+1. Screenshot of the running Home page for Chapter 4 section 4.3.1 (Live merged into Home on 2026-12-16),
+   only when Amir is alone in view.
 2. Chapters 1 to 3 alignment (table in `chapter4/HANDOFF.md`).
 3. Hardware and demo: 1000 uF capacitor then fan tuning, finish the model house, the 5 manual
    connectivity tests, retest the app switches, rebuild the phone app before any demo.

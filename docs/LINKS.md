@@ -8,8 +8,7 @@
 | All results, explained (the Evaluation tab) | https://awaero-presentation.vercel.app/#evaluation |
 | Live evaluation on the Mac after signing in at localhost | http://localhost:8000/presentation.html#evaluation |
 | Presentation on the Mac (has your speaker notes) | http://localhost:8000/presentation.html |
-| Dashboard | http://localhost:8000/ |
-| Dashboard, Live page | http://localhost:8000/?tab=live |
+| Dashboard (Home has the camera and the decision steps; there is no Live page now) | http://localhost:8000/ |
 | Dashboard from phone or another laptop (same Wi-Fi) | http://Amirv-Mac.local:8000/ |
 | GitHub (public) | https://github.com/amiryzat/Awaero-main |
 

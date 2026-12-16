@@ -10,6 +10,9 @@ view, someone described "at a desk" now wins over someone on a bed or couch. Rep
 saved descriptions: 284 change, all with more than one person in them. Firmware compiles (15,314 B
 flash, 1,017 B RAM) and all self-tests pass; the board was not retested in this session.
 
+**2026-12-16 (web Home):** the Live page was merged into Home: camera, Start/Stop and switches at the top,
+then the decision steps. See `web-dashboard/PRD.md` Section 17.
+
 **2026-12-16 (web logo):** the mark sits beside a smaller AWAERO in the sidebar and top bar.
 
 **2026-12-16 (web Stats, scroll):** every Stats chart now animates when scrolled into view, not on page

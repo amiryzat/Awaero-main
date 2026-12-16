@@ -621,3 +621,23 @@ the 22 chart animations had started while off screen, and all of them finished.
 
 **Logo (2026-12-16).** The sidebar and the phone-width top bar show the mark beside a smaller AWAERO.
 It is `src/ui/Logo.tsx`, vector paths with no background, shared with the sign-in page.
+
+## 17. Home and Live are one page (2026-12-16)
+
+The Live page is gone; the sidebar is Home, Stats, Trials, Capture. Old `?tab=live` links open Home (the
+presentation and its publish script still use them).
+
+- **Top:** status line and camera in the cut-corner panel, Start/Stop and the appliance switches beside it.
+  On a phone: Start, camera, switches.
+- **How it decided** (`Pipeline.tsx`): People, Pose, VLM, Decision, Turned on. It marks an overridden VLM
+  answer, and shows hand sign, decision and appliances in gesture mode. Dashes while stopped. The local-only
+  statement, the phone flag and the one-person note are one line under it.
+- **Below:** Time in each state and Recent activity.
+- **Switches:** "Set by you" only on a switch set by hand, and "Back to automatic" only then. The
+  "Automatic" labels, the mode chip and the colour dots are gone.
+- `useLive.ts` is the phone app's shared running state for the web: the page follows the Start/Stop button at
+  once, ignores late answers, and never shows the last run's frame after a restart.
+- Names and colours of profiles and gestures live in `src/lib/profiles.ts`.
+- Checked in headless Chrome with real clicks against a simulated Mac with the real delays: start,
+  switch by hand, back to automatic, gesture, override, two people, stop, quick restart, stopped from
+  elsewhere, phone width. Not checked with the live system.

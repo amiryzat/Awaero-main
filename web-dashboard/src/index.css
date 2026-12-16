@@ -299,24 +299,6 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
-.grid-4 {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--chip);
-  color: var(--c-text);
-  font-family: var(--font-head);
-  font-size: 13px;
-  padding: 6px 14px;
-  border-radius: 20px;
-}
-
 /* One page: a single column with the system's 20px element gap. */
 .page {
   display: grid;
@@ -330,29 +312,6 @@ h3 {
   letter-spacing: -0.02em;
   color: var(--navy);
   margin: 16px 0 12px;
-}
-
-/* Home: the room state is the featured panel, Start/Stop sits beside it. */
-.home-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
-@media (min-width: 900px) {
-  .home-top {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-  .home-top > :first-child {
-    order: 2;
-  }
-}
-
-/* Five appliance tiles in two columns would leave a hole: widen the last one. */
-@media (max-width: 560px) {
-  .tiles > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
 /* ---- Web sidebar + desktop layout (>=900px). Phone keeps topbar + tab bar. ---- */
@@ -508,6 +467,169 @@ h3 {
   .pie-list {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* ---- Home ---- */
+/* Phone: Start, camera, switches. Wide: the camera on the left, the other two beside it. */
+.home-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 20px;
+}
+
+@media (max-width: 899px) {
+  .home-camera {
+    order: 1;
+  }
+  .home-top > :last-child {
+    order: 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .home-top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .home-camera {
+    grid-row: 1 / 3;
+  }
+}
+
+.switch-tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.switch-tiles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.switch-tile {
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 200ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.switch-tile .name {
+  font-size: 16px;
+}
+
+.switch-tile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.switch-tile:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.knob {
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--off);
+  flex-shrink: 0;
+  transition: background 160ms var(--ease-out);
+}
+
+.knob > span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms var(--ease-out);
+}
+
+/* The decision, one step per column, an arrow between them. */
+.steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.steps[data-off="true"] {
+  opacity: 0.55;
+}
+
+.step {
+  position: relative;
+  padding: 12px 22px 8px 0;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 42px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--subtle);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+.step-value {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 4px 0 3px;
+  padding-right: 14px;
+}
+
+/* .display sets its spans in body type for units; here they are the value itself. */
+.step-value span {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+@media (max-width: 760px) {
+  .steps {
+    grid-auto-flow: row;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 0;
+  }
+  .step:not(:last-child) {
+    border-bottom: 1px solid var(--hairline);
+  }
+  .step:not(:last-child)::after {
+    content: none;
+  }
+  .step-value {
+    font-size: 18px;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.meter {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left;
+  transition: transform 950ms var(--ease-out);
 }
 
 /* ---- Trials and Capture ---- */

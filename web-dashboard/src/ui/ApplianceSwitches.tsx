@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { decisionMeta } from "../lib/profiles";
 import type { Appliances, SystemState } from "../lib/types";
 
 // Web version of awaero-app/src/components/ApplianceControls.tsx.
@@ -40,12 +41,13 @@ async function sendOverride(appliance: keyof Appliances | "auto", on?: boolean):
   }
 }
 
-export default function ApplianceSwitches({ state, theme }: { state: SystemState | null; theme: Theme }) {
+export default function ApplianceSwitches({ state }: { state: SystemState | null }) {
   const online = state?.online ?? false;
   // /state keeps the last decision after a stop. It is history then, never the state of the room.
   const cur = online ? (state?.current ?? null) : null;
   const replay = state?.source === "replay";
   const canUse = !replay && !!cur;
+  const theme: Theme = decisionMeta(cur) ?? { text: "var(--navy)", tint: "var(--bg)" };
 
   // Which appliances are set by hand. null = unknown, so no label (never guess).
   const [forced, setForced] = useState<string[] | null>(null);
@@ -85,114 +87,37 @@ export default function ApplianceSwitches({ state, theme }: { state: SystemState
       : "A switch you set stays until you change it or the room empties.";
 
   return (
-    <div>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>{hint}</div>
-      <div className="grid-4 tiles">
+    <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+      <div className="section-title" style={{ margin: "4px 0 12px", minHeight: 28, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+        <span>Appliances</span>
+        {/* Only when something is set by hand: otherwise there is nothing to undo. */}
+        {canUse && !!forced?.length && (
+          <button type="button" className="pill ghost" style={{ padding: "3px 10px", fontSize: 14 }} onClick={() => void send("auto")} disabled={off}>Back to automatic</button>
+        )}
+      </div>
+      <div className="switch-tiles">
         {KEYS.map((k) => {
-          const pendingOn = pending?.key === k ? pending.on : undefined;
-          const value = pendingOn ?? !!cur?.appliances[k];
+          const value = (pending?.key === k ? pending.on : undefined) ?? !!cur?.appliances[k];
           return (
-            <SwitchTile
-              key={k}
-              name={LABELS[k]}
-              value={value}
-              known={!!cur}
-              forced={forced?.includes(k)}
-              forcedKnown={forced !== null}
-              disabled={off}
-              theme={theme}
-              onToggle={() => send(k, !value)}
-            />
+            <button
+              key={k} type="button" className="card switch-tile" role="switch" aria-checked={value} aria-label={LABELS[k]}
+              onClick={() => void send(k, !value)} disabled={off} style={{ background: value ? theme.tint : undefined }}
+            >
+              <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <span className="name">{LABELS[k]}</span>
+                <span className="knob" style={{ background: value ? theme.text : undefined }}><span style={{ transform: value ? "translateX(14px)" : undefined }} /></span>
+              </span>
+              {/* "-" with no live decision: never Off, because nobody knows. */}
+              <span className="muted" style={{ display: "block", fontSize: 13, marginTop: 6 }}>
+                {!cur ? "-" : value ? "On" : "Off"}
+                {cur && forced?.includes(k) && <span style={{ color: "#b45309", fontWeight: 600 }}> · Set by you</span>}
+              </span>
+            </button>
           );
         })}
       </div>
-      <button
-        className="pill ghost"
-        onClick={() => send("auto")}
-        disabled={off}
-        style={{ marginTop: 12 }}
-      >
-        Back to automatic
-      </button>
-      {error && (
-        <div role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>{error}</div>
-      )}
+      <p className="muted" style={{ fontSize: 12, lineHeight: 1.45, margin: "10px 0 0" }}>{hint}</p>
+      {error && <div role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 6 }}>{error}</div>}
     </div>
-  );
-}
-
-function SwitchTile({
-  name, value, known, forced, forcedKnown, disabled, theme, onToggle,
-}: {
-  name: string;
-  value: boolean;
-  known: boolean; // false = no live decision, shown as "-" and never as Off
-  forced: boolean | undefined;
-  forcedKnown: boolean;
-  disabled: boolean;
-  theme: Theme;
-  onToggle: () => void;
-}) {
-  // Same visual as the read-only tile in Home.tsx (keep the shared look).
-  return (
-    <button
-      type="button"
-      className="card"
-      onClick={onToggle}
-      disabled={disabled}
-      aria-pressed={value}
-      aria-label={name}
-      style={{
-        padding: 20,
-        opacity: disabled ? 0.6 : 1,
-        background: value ? theme.tint : undefined,
-        textAlign: "left",
-        font: "inherit",
-        cursor: disabled ? "not-allowed" : "pointer",
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span className="name">{name}</span>
-        <span
-          style={{
-            width: 38,
-            height: 22,
-            borderRadius: 999,
-            background: value ? theme.text : "var(--off)",
-            position: "relative",
-            flexShrink: 0,
-            transition: "background 160ms var(--ease-out)",
-          }}
-        >
-          <span
-            style={{
-              position: "absolute",
-              top: 2,
-              left: value ? 18 : 2,
-              width: 18,
-              height: 18,
-              borderRadius: "50%",
-              background: "#fff",
-              transition: "left 160ms cubic-bezier(0.23, 1, 0.32, 1)",
-            }}
-          />
-        </span>
-      </div>
-      <div style={{ fontSize: 13, color: value ? theme.text : "var(--slate)", marginTop: 10, fontWeight: 600 }}>
-        {!known ? "-" : value ? "On" : "Off"}
-      </div>
-      {forcedKnown && (
-        <div
-          style={{
-            fontSize: 12,
-            color: forced ? "#b45309" : "var(--slate)",
-            marginTop: 2,
-            fontWeight: forced ? 600 : 400,
-          }}
-        >
-          {forced ? "Set by you" : "Automatic"}
-        </div>
-      )}
-    </button>
   );
 }
