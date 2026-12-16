@@ -11,7 +11,7 @@
     "1,0,1,1,0\n"       LEDs in order light,fan,tv,lamp,ac (0/1 each). Fewer
                         values is fine. The FAN value also runs the DC motor:
                         fan=1 spins it up slowly then holds a steady speed,
-                        fan=0 stops it.
+                        fan=0 stops it, fan=2 lights the fan LED only.
                         The TV value (index 2) also drives the OLED: tv=1 shows
                         content, tv=0 blanks the screen.
     "top line|bottom\n" LCD: two lines of text; the Mac formats it.
@@ -21,8 +21,16 @@
 */
 
 #include <Wire.h>
+#include <avr/wdt.h>
 #include <LiquidCrystal_I2C.h>
 #include <U8g2lib.h>
+
+// Hardware watchdog (2026-12-09): if the program freezes (the motor's electrical noise
+// froze the I2C bus in the first fan tests, so the Mac's "all off" was never heard), the
+// chip resets itself after 2 s and every output comes back OFF. Checked on this board with
+// a throwaway sketch: freeze at 5.0 s, reboot 2.2 s later, three times, no reset loop.
+void clear_wdt_after_reset(void) __attribute__((naked)) __attribute__((section(".init3")));
+void clear_wdt_after_reset(void) { MCUSR = 0; wdt_disable(); }
 
 // Appliance order: light, fan, tv, lamp, ac
 const int PINS[] = {9, 10, 11, 8, 7};
@@ -60,6 +68,8 @@ unsigned long lastText = 0;
 bool stale = false;
 unsigned long lastRx = 0;           // last complete line of ANY kind from the Mac
 bool idleOff = false;                // outputs already forced off by the watchdog
+bool lcdOff = false;                 // the Mac switched the LCD off: leave it dark
+bool screenRecover = false;          // fan ran: re-init the screens once it stops
 
 void row(uint8_t r, const char* s) {
   if (!hasLcd) return;
@@ -87,8 +97,15 @@ void handleLine() {
   char* sep = strchr(buf, '|');
   if (sep) {                         // LCD text
     *sep++ = 0;
-    row(0, buf);
-    row(1, sep);
+    if (buf[0] == '\0' && sep[0] == '\0') {   // empty "|" = turn LCD off
+      lcdOff = true;
+      if (hasLcd) { lcd.noBacklight(); lcd.clear(); }
+    } else {
+      lcdOff = false;
+      if (hasLcd) lcd.backlight();             // restore after a previous off
+      row(0, buf);
+      row(1, sep);
+    }
     lastText = millis();
     stale = false;
     return;
@@ -99,8 +116,9 @@ void handleLine() {
       int v = atoi(p);
       digitalWrite(PINS[i], v ? HIGH : LOW);
       if (i == FAN_IDX) {            // the fan value also runs the DC motor
-        if (v && !fanOn) { motorStartMs = millis(); motorLastRampMs = motorStartMs; motorDuty = MOTOR_START; }  // each start: kick, then slow ramp
-        fanOn = v;
+        bool spin = (v == 1);        // 2 = yellow LED only, motor off (bench test)
+        if (spin && !fanOn) { motorStartMs = millis(); motorLastRampMs = motorStartMs; motorDuty = MOTOR_START; }  // each start: kick, then slow ramp
+        fanOn = spin;
       }
       if (i == TV_IDX) {
         bool now = v;
@@ -116,9 +134,11 @@ void setup() {
   for (int i = 0; i < NPINS; i++) pinMode(PINS[i], OUTPUT);
   pinMode(MOTOR_PIN, OUTPUT);
   analogWrite(MOTOR_PIN, 0);
+  wdt_enable(WDTO_2S);               // from here a freeze resets the chip, setup included
   Serial.begin(9600);
 
   Wire.begin();
+  Wire.setWireTimeout(3000, true);   // a noisy I2C bus can no longer block forever; reset the bus instead
   Wire.beginTransmission(LCD_ADDR);
   hasLcd = (Wire.endTransmission() == 0);
   if (hasLcd) {
@@ -127,6 +147,7 @@ void setup() {
     row(0, "Smart Power FYP");
     row(1, "waiting for Mac");
   }
+  wdt_reset();
   // OLED on software I2C (pins 12/13), begin() always succeeds
   oled.begin();
   hasOled = true;
@@ -135,6 +156,7 @@ void setup() {
 }
 
 void loop() {
+  wdt_reset();                       // proves the loop is still running
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\n') {
@@ -153,6 +175,7 @@ void loop() {
     tvChanged = false;
     oled.firstPage();
     do {
+      wdt_reset();                   // the page loop is slow: keep the watchdog fed
       if (tvOn) {
         oled.setFont(u8g2_font_ncenB14_tr);
         oled.drawStr(30, 30, "AWAERO");
@@ -177,9 +200,33 @@ void loop() {
     idleOff = true;
   }
 
-  if (hasLcd && !stale && millis() - lastText > TIMEOUT_MS) {
+  if (hasLcd && !lcdOff && !stale && millis() - lastText > TIMEOUT_MS) {
     row(0, "NO SIGNAL");
     row(1, "Mac not sending");
     stale = true;
+  }
+
+  // Motor noise can scramble the screens or leave the I2C bus stuck. Recover once,
+  // after the fan stops: 9 SCL clocks free SDA, then re-init both screens.
+  // ponytail: nothing recovers while the fan spins; a flyback diode is the real fix.
+  if (fanOn) screenRecover = true;
+  else if (screenRecover && !lcdOff) {
+    screenRecover = false;
+    if (hasLcd) {
+      TWCR = 0;                          // disable the TWI hardware
+      pinMode(A4, INPUT_PULLUP);         // release SDA
+      pinMode(A5, OUTPUT);               // drive SCL
+      for (uint8_t i = 0; i < 9; i++) {
+        digitalWrite(A5, LOW);  delayMicroseconds(5);
+        digitalWrite(A5, HIGH); delayMicroseconds(5);
+      }
+      Wire.begin();
+      Wire.setWireTimeout(3000, true);
+      lcd.init();                        // blocks about 1 s
+      lcd.backlight();
+    }
+    wdt_reset();
+    oled.begin();
+    tvChanged = true;
   }
 }

@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-16 (web appliance switches; Codex's sign-in gate and four-tab phone noted)
 
+**2026-12-16 (hardware and desk rule, committed):** firmware gained a 2 s hardware watchdog, an I2C
+timeout, one screen recovery after the fan stops, fan value 2 (yellow LED without the motor) and an
+LCD off command, which `display_node.py` sends on exit (`docs/WIRING.md`). Bench tests:
+`scripts/hardware_test.py` and `scripts/led_test.py`. `scene_activity.py`: with several people in
+view, someone described "at a desk" now wins over someone on a bed or couch. Replayed over 8,080
+saved descriptions: 284 change, all with more than one person in them. Firmware compiles (15,314 B
+flash, 1,017 B RAM) and all self-tests pass; the board was not retested in this session.
+
 **2026-12-16 (later):** iPhone Home redesigned: the current state and the camera picture share one
 card whose video icon morphs into the detected state on start (with a loading ring, and no more
 frozen picture after Stop), the appliances are two-column tiles with smaller switches, the pipeline is below. "Automatic"

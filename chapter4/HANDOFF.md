@@ -30,6 +30,11 @@ then show the earlier layout.
 **Web dashboard restyled 2026-12-08:** new fonts, shapes and Home layout (same figures and features).
 Earlier web screenshots show the old look; retake any that Chapter 4 uses.
 
+**Desk rule and firmware changed after the trials and the scored run** (committed 2026-12-16): with
+several people in view, a person at the desk now wins over one on the bed, and the firmware gained
+fan and screen protection. Not part of the evaluated build. No one-person description in the saved
+log reads differently.
+
 **iPhone Home redesigned 2026-12-16** (state and camera in one card, appliance tiles). App screenshots of Home taken
 before then show the old layout.
 

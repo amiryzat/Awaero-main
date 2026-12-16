@@ -63,7 +63,7 @@ NOTE (2026-12-07): The OLED page-buffer redraw (`do/while nextPage()`) probably 
 long enough to overflow the 64-byte AVR serial input buffer when the Mac sends
 rapid LED and LCD commands. The firmware now drains serial between pages.
 
-## DC fan (the physical fan, 2026-12-07)
+## DC fan (the physical fan, updated 2026-12-09)
 A plain DC motor driven through an IRF520 MOSFET module. The Arduino sends PWM on
 pin 3 to the module's signal input. The fan value (index 1 of the serial line) runs
 the motor: on = a short kick, then a slow ramp to a steady speed (about 4 s); off =
@@ -71,7 +71,22 @@ stopped. The yellow fan LED on pin 10 still follows the same value. The old 28BY
 stepper (pins 2-5) is gone: it was too slow (about 10-15 rpm).
 Speed is tuned in the firmware constants `MOTOR_KICK`, `MOTOR_START`, `MOTOR_STEADY`
 (0-255). The IRF520 is not fully on at 5 V, so the motor never gets full power.
-Status: waiting on a 1000 uF capacitor before the motor wiring is finished.
+
+Power: an 18650 battery in a holder. Red wire to VIN, black wire to GND on the
+module's lower screw terminal. The motor connects to V+ and V- on the upper screws.
+A 1000 uF 25V electrolytic capacitor is screwed into VIN/GND (long leg to VIN) to
+smooth the supply. No flyback diode yet (1N4007 recommended across the motor
+terminals, cathode to V+).
+
+IRF520 module header wiring:
+  SIG -> Arduino pin 3 (PWM)
+  VCC -> red (+) rail (5 V)
+  GND -> blue (-) rail
+
+Known issue: motor electrical noise can corrupt the hardware I2C bus (A4/A5),
+freezing the LCD. The firmware mitigates this with a hardware watchdog (2 s),
+an I2C timeout (3 s), and one screen recovery after the fan stops (9 SCL
+clocks, then LCD and OLED re-init). A flyback diode across the motor is the proper hardware fix.
 
 ## Pin map (updated 2026-12-07)
 | Pin | Use |
@@ -89,7 +104,16 @@ Status: waiting on a 1000 uF capacitor before the motor wiring is finished.
 | A4 | LCD SDA (hardware I2C) |
 | A5 | LCD SCL (hardware I2C) |
 
+## Firmware features (updated 2026-12-09)
+- Hardware watchdog (WDTO_2S): resets the MCU if the main loop freezes.
+- I2C timeout (3 s): prevents blocking on a corrupted bus.
+- Screen recovery once after the fan stops: 9 SCL clocks to unstick SDA, then
+  LCD and OLED re-init. Skipped while the LCD is switched off.
+- Fan value 2 lights the yellow LED without running the motor (bench test only).
+- LCD off command: sending "|\n" (empty top and bottom) turns off the backlight
+  and clears the screen. Any normal text re-enables the backlight.
+- Serial idle watchdog (10 s): turns all outputs off if the Mac stops sending.
+
 ## Still to do
-- DHT22 temperature/humidity sensor on pin 6
-- 1000 uF capacitor for the DC motor circuit (on order), then retune the motor speed
+- Flyback diode (1N4007) across the motor terminals to suppress noise at the source
 - optional: relay module for a higher-current appliance demo

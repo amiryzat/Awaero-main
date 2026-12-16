@@ -32,6 +32,8 @@ cd ~/fyp-prototype
 | Start (or use Start on the dashboard Home page; PIN is in `live_pin.txt`) | `venv/bin/python live_system.py` |
 | Stop (or press `q` in the camera window) | `pkill -INT -f live_system.py` |
 | Check which camera is which | `venv/bin/python camera.py probe` |
+| Test the LEDs, screens and fan (live system stopped) | `venv/bin/python scripts/hardware_test.py` |
+| Test the LEDs only, no motor | `venv/bin/python scripts/led_test.py` |
 
 ### Dashboard server (starts by itself when you log in)
 

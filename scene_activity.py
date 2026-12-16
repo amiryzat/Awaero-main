@@ -31,6 +31,8 @@ DESK = ("desk", "laptop", "computer", "keyboard", "monitor", "working", "studyin
 # objects appear elsewhere in the description (Moondream lists room inventory).
 ON_BED = ("on a bed", "on the bed", "on a couch", "on the couch", "on a sofa",
           "on the sofa", "on a mattress", "on the mattress", "in bed")
+AT_DESK = ("at a desk", "at the desk", "at his desk", "at her desk",
+           "at their desk", "at the table")
 # Whole words only (below): "laying" must NOT fire inside "playing a video game",
 # and "lie" must not fire inside "believe" - a substring match got both wrong.
 LIE = ("lying", "laying", "lie", "lies", "reclining", "reclined", "asleep", "sleeping")
@@ -77,7 +79,7 @@ def interpret(description):
         return "UNOCCUPIED", {"present": False, "at_desk": False, "posture": "none"}
 
     on_bed = _has(t, ON_BED)
-    at_desk = _has(t, DESK) and not on_bed   # desk items as room inventory don't count
+    at_desk = (_has(t, DESK) and not on_bed) or _has(t, AT_DESK)  # explicit "at a desk" wins
     sitting = _has(t, SIT)
 
     # Lying beats the rest, but only when the person is not clearly sitting
@@ -85,7 +87,7 @@ def interpret(description):
     # A person sitting ON a bed/couch who is not at the desk is RESTING, not STUDYING.
     if _has(t, LIE) or (_has(t, BED) and not sitting and not at_desk and not _has(t, STAND)):
         return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
-    if on_bed and not _has(t, STAND):      # a STANDING person near a bed is not resting
+    if on_bed and not _has(t, STAND) and not _has(t, AT_DESK):  # desk person wins over bed
         return "RESTING", {"present": True, "at_desk": False, "posture": "lie"}
     if _has(t, STAND) and not sitting:
         return "TRANSITIONAL", {"present": True, "at_desk": at_desk, "posture": "stand"}
@@ -153,6 +155,13 @@ def _selftest():
         ("A man sitting at a desk in a room, working on his laptop. The room "
          "appears to be a bedroom, as there is a bed in the background.",
          "STUDYING", True),
+        # two people: one at desk, one on couch/bed -- desk person wins
+        ("In the image, there are two people sitting at a desk in a room. "
+         "One person is sitting on a chair, while the other person is "
+         "sitting on a bed.", "STUDYING", True),
+        ("In the image, there are two people sitting at a desk in a room. "
+         "One person is sitting on a chair, while the other person is "
+         "sitting on a couch.", "STUDYING", True),
     ]
     for desc, want_act, want_desk in cases:
         act, detail = interpret(desc)

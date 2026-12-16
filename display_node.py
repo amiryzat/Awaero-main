@@ -96,6 +96,7 @@ class LcdDisplay:
                 return
             except Exception as e:
                 print(f"[lcd] write failed: {e}")
+                self._last = None      # Arduino may have reset; force resend next call
         if changed:
             print(f"[lcd mock] {line1!r} / {line2!r}")
 
@@ -103,6 +104,9 @@ class LcdDisplay:
         if self.ser:
             try:
                 self.show(bye, "")
+                time.sleep(0.3)
+                self.ser.write(b"|\n")     # firmware: empty "|" = backlight off + clear
+                self.ser.flush()
                 if self._owned:     # never close a port we only borrowed
                     self.ser.close()
             except Exception:
