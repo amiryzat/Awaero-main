@@ -1,6 +1,7 @@
 # Context for Claude Code: awaero-app
 
 Read this first, then `PROGRESS.md`. Keep replies short and practical.
+See [the iPhone handover](PROGRESS.md#2026-12-15-iphone-navigation-and-sign-in) for the four tabs and flicker fix.
 
 ## What this app is
 **Awaero**, the phone app for the FYP (vision-based smart power management).
@@ -23,7 +24,8 @@ for the Expo rules.
 ## The data it shows
 Everything comes from `state_server.py` over the local network, port 8000:
 `/health`, `/state`, `/history`, `/metrics`, `/frame.jpg`, `/trials`.
-No cloud, no account. `src/lib/state.ts` mirrors the server's JSON; the web
+Sign in with the Mac's [local password](../docs/CONNECTIVITY.md#local-sign-in).
+`src/lib/state.ts` mirrors the server's JSON. The web
 dashboard's `src/lib/types.ts` is the same contract. Change all three together.
 
 `PRD.md` is the original spec (copied from app-monitor). It predates the
