@@ -586,3 +586,6 @@ server value).
   `src/ui/Home.tsx`. Server, phone app and firmware unchanged.
 - **Capture asks before deleting (2026-12-16).** The X on a captured frame deleted it from the Mac at
   once. It now asks first (`window.confirm` in `src/ui/Capture.tsx`).
+- **Fixed: appliances shown as on while stopped (2026-12-16).** Since the tiles became switches, Home
+  kept the last decision after a stop, for example Fan On. With no live decision each tile now shows
+  "-" and off, as before the switches. Checked in headless Chrome on a copy, stopped and running.

@@ -41,10 +41,11 @@ async function sendOverride(appliance: keyof Appliances | "auto", on?: boolean):
 }
 
 export default function ApplianceSwitches({ state, theme }: { state: SystemState | null; theme: Theme }) {
-  const cur = state?.current ?? null;
   const online = state?.online ?? false;
+  // /state keeps the last decision after a stop. It is history then, never the state of the room.
+  const cur = online ? (state?.current ?? null) : null;
   const replay = state?.source === "replay";
-  const canUse = online && !replay && !!cur;
+  const canUse = !replay && !!cur;
 
   // Which appliances are set by hand. null = unknown, so no label (never guess).
   const [forced, setForced] = useState<string[] | null>(null);
@@ -95,6 +96,7 @@ export default function ApplianceSwitches({ state, theme }: { state: SystemState
               key={k}
               name={LABELS[k]}
               value={value}
+              known={!!cur}
               forced={forced?.includes(k)}
               forcedKnown={forced !== null}
               disabled={off}
@@ -120,10 +122,11 @@ export default function ApplianceSwitches({ state, theme }: { state: SystemState
 }
 
 function SwitchTile({
-  name, value, forced, forcedKnown, disabled, theme, onToggle,
+  name, value, known, forced, forcedKnown, disabled, theme, onToggle,
 }: {
   name: string;
   value: boolean;
+  known: boolean; // false = no live decision, shown as "-" and never as Off
   forced: boolean | undefined;
   forcedKnown: boolean;
   disabled: boolean;
@@ -176,7 +179,7 @@ function SwitchTile({
         </span>
       </div>
       <div style={{ fontSize: 13, color: value ? theme.text : "var(--slate)", marginTop: 10, fontWeight: 600 }}>
-        {value ? "On" : "Off"}
+        {!known ? "-" : value ? "On" : "Off"}
       </div>
       {forcedKnown && (
         <div

@@ -10,6 +10,9 @@ view, someone described "at a desk" now wins over someone on a bed or couch. Rep
 saved descriptions: 284 change, all with more than one person in them. Firmware compiles (15,314 B
 flash, 1,017 B RAM) and all self-tests pass; the board was not retested in this session.
 
+**2026-12-16 (web fix):** the web Home tiles showed the last decision as current after a stop (Fan
+On with the system off). They now show "-". Introduced the same day with the web switches.
+
 **2026-12-16 (evening):** iPhone Trials tab redesigned: ring tiles with the count or a tick inside,
 less text, one accuracy figure. Recording and scoring unchanged. Capture matches Home and asks before
 deleting a frame, and so does the web Capture page (clicked in headless Chrome on a copy: Cancel keeps
