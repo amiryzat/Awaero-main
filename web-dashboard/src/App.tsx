@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Login from "./ui/Login";
+import Logo from "./ui/Logo";
 import Home from "./ui/Home";
 import Live from "./ui/Live";
 import Stats from "./ui/Stats";
@@ -135,16 +136,19 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       <aside className="sidebar">
         {/* Compact TechText logo: hover reveals the dashed outline. Labels, letter
             dragging, click-kick and the idle sweep are off: too busy, and a
-            permanent animation loop, for a 52px nav logo on every screen. */}
+            permanent animation loop, for a small nav logo on every screen. */}
         <div
           role="img"
           aria-label="Awaero"
-          style={{ width: "100%", height: 52, position: "relative", color: "var(--navy)", marginBottom: 14 }}
+          // The mark sits over the nav icons and the word over their labels.
+          style={{ display: "flex", alignItems: "center", gap: 2, height: 40, padding: "0 0 0 15px", color: "var(--navy)", marginBottom: 18 }}
         >
+          <Logo width={26} />
+          <div style={{ flex: 1, minWidth: 0, height: "100%", position: "relative" }}>
           <TechText
             text="AWAERO"
             fontWeight={700}
-            fontSize={36}
+            fontSize={22}
             letterSpacing={0.02}
             align="left"
             reveal="letter"
@@ -161,6 +165,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
             accentColor="#8fc63f"
             intro="none"
           />
+          </div>
         </div>
         {/* The dark active pill is the sliding RubberSegment thumb: it stretches
             down or up to the next item and settles, like the mobile tab bar. */}
@@ -191,7 +196,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
 
       {/* Phone: topbar + bottom tab bar (unchanged). */}
       <div className="topbar">
-        <span className="brand">AWAERO</span>
+        <span className="brand"><Logo width={24} />AWAERO</span>
         <button className="pill ghost" onClick={onSignOut}>Sign out</button>
       </div>
 

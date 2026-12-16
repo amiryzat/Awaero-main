@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { signIn } from "../lib/session";
+import Logo from "./Logo";
 import "./Login.css";
 
 export default function Login({ onSignIn }: { onSignIn: () => void }) {
@@ -46,10 +47,7 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
 
   return (
     <main className="dashboard-login">
-      <svg className="login-mark" viewBox="0 0 462 410" fill="currentColor" aria-hidden="true">
-        <path d="M0 410L253 0H335Q364 0 364 31V185H350V84C350 74 338 71 333 80L130 410Z" />
-        <path transform="translate(254 214)" d="M104 0C108 52 151 96 208 98C151 100 108 144 104 196C100 144 57 100 0 98C57 96 100 52 104 0Z" />
-      </svg>
+      <Logo className="login-mark" />
       <h1>Sign in to Awaero</h1>
       <p className="login-host" data-connected={Boolean(mac)} role="status">
         {mac === null ? "Looking for your Mac…" : mac || "Could not reach the Mac"}

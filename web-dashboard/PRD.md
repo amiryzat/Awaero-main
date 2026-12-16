@@ -618,3 +618,6 @@ starts when it is scrolled into view, through one shared hook, `src/lib/useSeen.
 ring played on page load, so anything further down had finished before it was seen. Use the hook for new
 charts. Checked in headless Chrome by scrolling the real page slowly at laptop and phone widths: none of
 the 22 chart animations had started while off screen, and all of them finished.
+
+**Logo (2026-12-16).** The sidebar and the phone-width top bar show the mark beside a smaller AWAERO.
+It is `src/ui/Logo.tsx`, vector paths with no background, shared with the sign-in page.
