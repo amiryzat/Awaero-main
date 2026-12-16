@@ -91,83 +91,78 @@ export default function ApplianceControls() {
   }
   const off = !cur || pending !== null;
 
+  // "Back to automatic" only does something when a switch is set by hand.
+  const anyForced = !!cur && !!forced?.length;
+
   return (
     <>
-      <Text style={styles.subtitle}>
-        {cur
-          ? "A switch you set stays until you change it or the room empties."
-          : "Start the live system to use the switches."}
-      </Text>
-
-      <View style={[styles.tiles, !cur && styles.dim]}>
-        {APPLIANCE_KEYS.map((k) => {
+      <View style={[styles.card, !cur && styles.dim]}>
+        {APPLIANCE_KEYS.map((k, i) => {
           // Every decision row logs the full appliance vector (gesture rows
           // too, since the fused live_system.py), so the value shown is the
-          // logged one. Unknown only when there is no trustworthy decision.
-          const unknown = !cur;
-          const on = !unknown && !!cur.appliances[k];
+          // logged one. Off and disabled when there is no trustworthy decision.
+          const on = !!cur?.appliances[k];
           return (
-            <View key={k} style={[styles.tile, on && { backgroundColor: theme.tint }]}>
-              <View style={styles.tileControls}>
+            <View key={k} style={styles.row}>
+              <View style={[styles.badge, on && { backgroundColor: theme.tint }]}>
                 <Ionicons
                   name={on ? APPLIANCE_UI[k].icon : (`${APPLIANCE_UI[k].icon}-outline` as keyof typeof Ionicons.glyphMap)}
-                  size={26}
-                  color={on ? theme.text : COLORS.subtle}
+                  size={20}
+                  color={on ? theme.text : COLORS.muted}
                 />
+              </View>
+              <View style={[styles.rowBody, i > 0 && styles.divider]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>{APPLIANCE_UI[k].label}</Text>
+                  {cur && forced?.includes(k) && <Text style={styles.byYou}>Set by you</Text>}
+                </View>
                 <Switch
                   accessibilityLabel={APPLIANCE_UI[k].label}
                   value={(pending?.key === k ? pending.on : cur?.appliances[k]) ?? false}
                   onValueChange={(on) => send(k, on)}
                   disabled={off}
-                  trackColor={{ true: "#86efac" }}
+                  trackColor={{ true: theme.dot }}
+                  style={styles.switch}
                 />
               </View>
-              <Text style={styles.tileLabel}>{APPLIANCE_UI[k].label}</Text>
-              <Text style={[styles.tileState, on && { color: theme.text }]}>
-                {unknown ? "-" : on ? "On" : "Off"}
-              </Text>
-              {cur && forced && (
-                <Text style={[styles.source, forced.includes(k) && styles.byYou]}>
-                  {forced.includes(k) ? "Set by you" : "Automatic"}
-                </Text>
-              )}
             </View>
           );
         })}
+
+        {anyForced && (
+          <Pressable
+            onPress={() => send("auto")}
+            disabled={off}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.auto, (off || pressed) && { opacity: 0.5 }]}
+          >
+            <Text style={styles.autoText}>Back to automatic</Text>
+          </Pressable>
+        )}
       </View>
 
-      <Pressable
-        onPress={() => send("auto")}
-        disabled={off}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.auto, (off || pressed) && { opacity: 0.5 }]}
-      >
-        <Text style={styles.autoText}>Back to automatic</Text>
-      </Pressable>
+      <Text style={styles.hint}>
+        {cur
+          ? "A switch you set stays until you change it or the room empties."
+          : "Start the live system to use the switches."}
+      </Text>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  subtitle: { fontSize: 15, color: COLORS.muted },
   dim: { opacity: 0.5 },
-  tileControls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  // Five tiles: a row of three, then a row of two.
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: "28%",
-    backgroundColor: COLORS.card,
-    borderRadius: 18,
-    padding: 10,
-    gap: 4,
-    ...CARD_SHADOW,
-  },
-  tileLabel: { fontSize: 15, fontWeight: "600", color: COLORS.ink, marginTop: 6 },
-  tileState: { fontSize: 13, color: COLORS.subtle },
-
-  source: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
-  byYou: { color: "#b45309", fontWeight: "600" },
-  auto: { backgroundColor: COLORS.ink, paddingVertical: 14, borderRadius: 999, alignItems: "center" },
-  autoText: { color: "#fafafa", fontSize: 15, fontWeight: "700" },
+  card: { backgroundColor: COLORS.card, borderRadius: 18, paddingHorizontal: 16, ...CARD_SHADOW },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  badge: { width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.bg, alignItems: "center", justifyContent: "center" },
+  // The divider sits on the row body, so it starts under the name, not the icon.
+  rowBody: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.hairline },
+  label: { fontSize: 16, fontWeight: "600", color: COLORS.ink },
+  byYou: { fontSize: 12, fontWeight: "600", color: "#b45309", marginTop: 2 },
+  // The native switch has no size prop. Scaling keeps its layout box, so pull it back to the edge.
+  switch: { alignSelf: "center", transform: [{ scale: 0.8 }], marginRight: -6 },
+  auto: { minHeight: 48, alignItems: "center", justifyContent: "center", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.hairline },
+  autoText: { fontSize: 15, fontWeight: "700", color: COLORS.ink },
+  hint: { fontSize: 12, lineHeight: 17, color: COLORS.muted, marginHorizontal: 4, marginTop: -6 },
 });

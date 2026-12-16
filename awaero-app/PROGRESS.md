@@ -6,6 +6,15 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
+## 2026-12-16 Appliances card redesign
+
+The five tiles on Home became one card with a row per appliance: round icon, name and a smaller
+switch (the native switch scaled to 0.8). The "Automatic" and "On / Off" lines are gone. A row
+shows "Set by you" only when it was set by hand, and "Back to automatic" appears inside the card
+only then. The switch logic and the server calls are unchanged. Checked in the iPhone 17 simulator
+against a stand-in server (live, set by hand, stopped). Not checked: a real switch press.
+The web dashboard still has the tile layout.
+
 ## 2026-12-16 sign-in screen
 
 The dashboard now follows the iPhone sign-in layout. Both screens removed the
