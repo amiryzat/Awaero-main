@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import type { SystemState } from "../lib/types";
+import CameraBox, { CameraIcon } from "./CameraBox";
+import FrameViewer from "./FrameViewer";
+import RingTile from "./RingTile";
+import StatusLine from "./StatusLine";
 
 // Capture: build the VLM A/B evaluation set from the phone. The mounted camera
 // (what production sees) streams here; you get into a position, tap the matching
@@ -22,12 +27,11 @@ type Info = {
   labels: string[];
 };
 
-export default function Capture() {
+export default function Capture({ state }: { state: SystemState | null }) {
   const [info, setInfo] = useState<Info | null>(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
-  const [tick, setTick] = useState(0);
-  const [frameOk, setFrameOk] = useState(false);
+  const [open, setOpen] = useState<{ label: string; files: string[]; at: number } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -43,19 +47,9 @@ export default function Capture() {
     return () => clearInterval(id);
   }, [refresh]);
 
-  const live = info?.live ?? false;
-
-  // Poll the camera preview ~twice a second; pause while the tab is hidden.
-  useEffect(() => {
-    if (!live) {
-      setFrameOk(false);
-      return;
-    }
-    const run = () => { if (!document.hidden) setTick((t) => t + 1); };
-    const id = setInterval(run, 500);
-    document.addEventListener("visibilitychange", run);
-    return () => { clearInterval(id); document.removeEventListener("visibilitychange", run); };
-  }, [live]);
+  const online = !!state?.online && state.source === "live";
+  // Not only info.live: the last frame stays fresh on the Mac for 5 s after a stop.
+  const live = online && (info?.live ?? false);
 
   const capture = useCallback(async (label: string) => {
     setBusy(true);
@@ -67,26 +61,27 @@ export default function Capture() {
       });
       const res = await r.json();
       if (r.ok) {
-        setFlash({ ok: true, text: `Saved: ${label}` });
+        setFlash({ ok: true, text: "Saved" });
         setInfo((i) => (i ? { ...i, counts: res.counts } : i));
+        void refresh(); // bring the new picture into its row now, not at the next poll
       } else {
-        setFlash({ ok: false, text: res.error || "failed" });
+        setFlash({ ok: false, text: "Not saved. Try again." });
       }
     } catch {
-      setFlash({ ok: false, text: "server unreachable" });
+      setFlash({ ok: false, text: "Not saved. The Mac did not answer." });
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [refresh]);
 
-  // The Mac deletes the file for good, so one stray click must not be enough.
-  const del = useCallback(async (file: string, label: string) => {
-    if (!window.confirm(`Remove this frame from ${label}? It is deleted from the Mac for good.`)) return;
+  // True when the Mac removed it. The question is asked in FrameViewer.
+  const del = useCallback(async (file: string) => {
     try {
       const r = await fetch(`/capture?file=${encodeURIComponent(file)}`, { method: "DELETE" });
       if (r.ok) await refresh();
+      return r.ok;
     } catch {
-      /* ignore: the 3s poll re-syncs */
+      return false;
     }
   }, [refresh]);
 
@@ -100,125 +95,61 @@ export default function Capture() {
 
   return (
     <div className="page">
-      <div>
-        <div className="muted" style={{ fontSize: 14 }}>VLM evaluation set</div>
-        <h1>Capture</h1>
-      </div>
+      <h1>Capture</h1>
 
-      <section className="card" style={{ padding: 0, overflow: "hidden", background: "#11161c",
-        display: "grid", placeItems: "center", aspectRatio: frameOk ? undefined : "4 / 3" }}>
-        {live && <img
-          src={`/frame.jpg?t=${tick}`}
-          onLoad={() => setFrameOk(true)}
-          onError={() => setFrameOk(false)}
-          alt="Live camera"
-          style={{ width: "100%", height: "auto", display: frameOk ? "block" : "none", maxWidth: 480 }}
-        />}
-        {!frameOk && (
-          <div style={{ textAlign: "center", color: "#8a94a6", padding: 24 }}>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>Camera feed offline</div>
-            <div style={{ fontSize: 12, marginTop: 4 }}>start live_system.py on the Mac</div>
+      <div className="split">
+        <section className="card featured" style={{ display: "grid", gap: 20 }}>
+          <StatusLine state={state} idleTitle="Not ready to capture" icon={<CameraIcon />} />
+          <CameraBox on={online} />
+        </section>
+
+        {/* The tiles share the camera panel's height on a wide screen. */}
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div className="section-title" style={{ marginTop: 0, display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
+            <span>Capture a frame</span>
+            {flash && <span role="alert" style={{ fontSize: 14, color: flash.ok ? "var(--green)" : "var(--red)" }}>{flash.text}</span>}
           </div>
-        )}
-      </section>
-
-      <p className="muted" style={{ fontSize: 13, margin: 0 }}>
-        Get into the position, then tap the matching activity. The server saves the
-        <b> current frame</b> under that label. Aim for <b>{TARGET}</b> of each.
-      </p>
-
-      <div className="grid-4">
-        {ACTIVITIES.map((a) => {
-          const n = info?.counts[a.id];
-          const done = n !== undefined && n >= TARGET;
-          return (
-            <button
-              key={a.id}
-              className="card"
-              onClick={() => capture(a.id)}
-              disabled={busy || !live}
-              style={{
-                padding: 14, textAlign: "left", font: "inherit",
-                cursor: busy || !live ? "not-allowed" : "pointer",
-                opacity: busy || !live ? 0.5 : 1,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ width: 10, height: 10, borderRadius: "50%", background: a.accent,
-                  display: "inline-block", flexShrink: 0 }} />
-                <span className="name">{a.label}</span>
-              </div>
-              <div className="muted" style={{ fontSize: 12 }}>{a.sub}</div>
-              <div style={{ fontSize: 12, marginTop: 8, fontWeight: 600,
-                color: done ? "var(--green)" : "var(--slate)" }}>
-                {n === undefined ? "Not yet measured" : done ? `✓ ${n}` : `${n}/${TARGET}`}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="muted" style={{ fontSize: 13 }}>
-        {info ? `${total} frame${total === 1 ? "" : "s"} captured` : "Not yet measured"} ·{" "}
-        {live ? "camera live" : "camera offline. Start live_system.py to capture frames."}
-      </div>
-
-      {flash && (
-        <div className="card" style={{ padding: "12px 16px", fontWeight: 600,
-          color: flash.ok ? "var(--green)" : "var(--red)" }}>
-          {flash.ok ? "✓ " : "✗ "}{flash.text}
+          <div className="ring-tiles" style={{ flex: 1, gridAutoRows: "1fr" }}>
+            {ACTIVITIES.map((a) => (
+              <RingTile
+                key={a.id} name={a.label} sub={a.sub} color={a.accent} target={TARGET} disabled={busy || !live}
+                count={info ? info.counts[a.id] ?? 0 : null}
+                action={`Capture a frame: ${a.label}`} onClick={() => void capture(a.id)}
+              />
+            ))}
+          </div>
         </div>
-      )}
+      </div>
 
-      {/* Review: eyeball every captured frame and delete any that is mislabelled
-          or caught mid-move, so the eval set's ground truth is actually correct. */}
       {total > 0 && (
         <div>
-          <div className="section-title">Review &amp; fix labels</div>
-          <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
-            Check each one matches its label. Tap ✕ to remove a bad frame.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
+          <div className="section-title">Captured frames</div>
+          <div className="card" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22 }}>
             {ACTIVITIES.map((a) => {
               const files = info?.files[a.id] ?? [];
               if (files.length === 0) return null;
               return (
                 <div key={a.id}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: "50%", background: a.accent }} />
-                    <span style={{ fontWeight: 700, fontSize: 14 }}>{a.label}</span>
-                    <span className="muted" style={{ fontSize: 12 }}>{files.length}</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                    <span className="name">{a.label}</span>
+                    <span className="muted" style={{ fontSize: 13 }}>{files.length}</span>
                   </div>
-                  <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>
-                    {files.map((file) => (
-                      <div key={file} style={{ position: "relative", flexShrink: 0 }}>
-                        <img
-                          src={`/eval/${encodeURIComponent(file)}`}
-                          alt={file}
-                          loading="lazy"
-                          style={{ width: 96, height: 72, objectFit: "cover", borderRadius: 8, background: "#11161c" }}
-                        />
-                        <button
-                          onClick={() => del(file, a.label)}
-                          aria-label="delete frame"
-                          style={{
-                            position: "absolute", top: -6, right: -6, width: 22, height: 22,
-                            borderRadius: "50%", border: "none", background: "var(--red)",
-                            color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
-                            lineHeight: 1,
-                          }}
-                        >
-                          ✕
-                        </button>
-                      </div>
+                  <div className="strip">
+                    {files.map((file, i) => (
+                      <button key={file} type="button" aria-label={`${a.label} frame ${i + 1}. Open to check or remove it`} onClick={() => setOpen({ label: a.label, files, at: i })}>
+                        <img src={`/eval/${encodeURIComponent(file)}`} alt="" loading="lazy" />
+                      </button>
                     ))}
                   </div>
                 </div>
               );
             })}
           </div>
+          <p className="muted" style={{ fontSize: 13, margin: "10px 0 0" }}>Click a picture to check it or remove it.</p>
         </div>
       )}
+
+      {open && <FrameViewer label={open.label} files={open.files} start={open.at} onRemove={del} onClose={() => setOpen(null)} />}
     </div>
   );
 }

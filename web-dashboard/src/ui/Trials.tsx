@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import RingTile from "./RingTile";
 import RubberSegment from "./RubberSegment";
+import StatusLine from "./StatusLine";
 import type { SystemState } from "../lib/types";
 
 // Trials: the RO3 live-accuracy recorder. You declare the GROUND TRUTH (what the
@@ -33,6 +35,8 @@ const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke
 const Check = () => (<svg {...icon} aria-label="correct"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
 const Cross = () => (<svg {...icon} aria-label="missed"><path d="M6 6l12 12M18 6L6 18" /></svg>);
 
+const ScanIcon = () => (<svg {...icon} width={24} height={24} aria-hidden><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /></svg>);
+
 export const LABELS: Record<string, string> = {
   A: "Active", T: "Transitional", B: "Resting", C: "Unoccupied",
   open_palm: "Open palm", peace: "Peace", point: "Point", rock: "Rock", fist: "Fist",
@@ -65,7 +69,10 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
     return () => clearInterval(id);
   }, [refresh]);
 
+  const last = report?.rows[0];
   const undo = useCallback(async () => {
+    // This deletes a row of the RO3 dataset, so it has to be asked for twice.
+    if (!last || !window.confirm(`Remove the last trial? Expected ${LABELS[last.expected] ?? last.expected}, system read ${LABELS[last.got] ?? (last.got || "-")}. This deletes it from trials.csv on the Mac.`)) return;
     setBusy(true);
     try {
       await fetch("/trials/last", { method: "DELETE" });
@@ -73,7 +80,7 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
     } finally {
       setBusy(false);
     }
-  }, [refresh]);
+  }, [refresh, last]);
 
   const cur = state?.current ?? null;
   const online = state?.online ?? false;
@@ -82,137 +89,76 @@ export default function Trials({ state, delay, setDelay, pending, onArm }: {
 
   return (
     <div className="page">
-      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-        <h1>Trials</h1>
-        <span className="muted" style={{ fontSize: 14 }}>RO3 instrument</span>
-      </div>
+      <h1>Trials</h1>
 
-      {/* Live now: what the system reads this instant */}
-      <section className="card featured" style={{ textAlign: "center", padding: 32 }}>
-        <div className="muted" style={{ fontSize: 13 }}>System reads now</div>
-        <div className="display" style={{ fontSize: 40, marginTop: 2, color: online ? "var(--navy)" : "var(--slate)" }}>
-          {liveProfile ? (LABELS[liveProfile] ?? liveProfile) : online ? "..." : "offline"}
-        </div>
-        <div className="muted" style={{ fontSize: 13 }}>
-          {state?.source === "replay" ? "Recording requires the live system." :
-            online && cur ? `${cur.mode} mode` : "Start live_system.py to record trials."}
-        </div>
-        <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>
-          Tap what it should be, then move into that state before the countdown ends.
-          The trial is scored at zero, not when you tap. You can switch tabs while it counts.
-        </p>
-      </section>
+      <div className="split">
+        <section className="card featured" style={{ padding: "32px clamp(20px, 4vw, 40px)", display: "grid", alignItems: "center" }}>
+          <StatusLine state={state} idleTitle="Not ready to record" icon={<ScanIcon />} />
+          {state?.source === "replay" && (
+            <p className="muted" style={{ fontSize: 13, margin: "14px 0 0" }}>Trials are only recorded against the live system.</p>
+          )}
+        </section>
 
-      {/* Capture delay: C needs ~20s to clear EMPTY_SECONDS; A/T a few seconds */}
-      <div>
-        <div className="section-title">Capture delay</div>
-        <RubberSegment
-          options={DELAY_OPTS}
-          value={String(delay) as (typeof DELAY_OPTS)[number]}
-          onChange={(v) => setDelay(Number(v))}
-          label={(v) => `${v}s`}
-          itemStyle={{ flex: 1, padding: "10px 0", fontSize: 15 }}
-          containerStyle={{ display: "flex", width: "100%", background: "var(--chip)", borderRadius: 200, padding: 4 }}
-        />
-        <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
-          Use 20s for Unoccupied: the room needs time to read empty.
-        </p>
-      </div>
-
-      <div>
-        <div className="section-title">Record a posture trial</div>
-        <div className="grid-4" style={{ gap: 12 }}>
-          {POSTURES.map((p) => (
-            <RecordButton key={p.id} id={p.id} label={p.label} sub={p.sub} accent={p.accent}
-              count={report ? report.per_path[p.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="section-title">Record a gesture trial</div>
-        <div className="grid-4" style={{ gap: 12 }}>
-          {GESTURES.map((g) => (
-            <RecordButton key={g.id} id={g.id} label={g.label} sub={g.sub} accent={g.accent}
-              count={report ? report.per_path[g.id]?.n ?? 0 : null} disabled={blocked} onClick={onArm} />
-          ))}
-        </div>
-      </div>
-
-      {report && report.rows.length > 0 && (
-        <div>
-          <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>Recent</span>
-            <button className="pill ghost" style={{ padding: "4px 12px", fontSize: 14 }} onClick={undo} disabled={busy}>
-              Undo last
-            </button>
-          </div>
-          <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-            {report.rows.slice(0, 8).map((r, i) => {
-              const ok = r.correct === "True";
-              return (
-                <div key={i} style={{
-                  display: "flex", justifyContent: "space-between", alignItems: "center",
-                  padding: "12px 16px", borderTop: i === 0 ? "none" : "1px solid var(--hairline)",
-                }}>
-                  <span style={{ fontWeight: 600, fontSize: 14 }}>
-                    {LABELS[r.expected] ?? r.expected}
-                    <span className="muted" style={{ fontWeight: 400 }}> → {LABELS[r.got] ?? (r.got || "-")}</span>
-                  </span>
-                  <span style={{ color: ok ? "var(--green)" : "var(--red)", display: "inline-flex" }}>
-                    {ok ? <Check /> : <Cross />}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <LogsCard />
-    </div>
-  );
-}
-
-function RecordButton({ id, label, sub, accent, count, disabled, onClick }: {
-  id: string; label: string; sub: string; accent: string; count: number | null;
-  disabled: boolean; onClick: (id: string) => void;
-}) {
-  const n = count ?? 0;
-  const done = n >= TARGET;
-  return (
-    <button
-      className="card"
-      onClick={() => onClick(id)}
-      disabled={disabled}
-      style={{
-        padding: 16, textAlign: "left", cursor: disabled ? "not-allowed" : "pointer",
-        opacity: disabled ? 0.5 : 1, font: "inherit",
-      }}
-    >
-      <div className="name">{label}</div>
-      <div className="muted" style={{ fontSize: 12 }}>{sub}</div>
-      {/* The signature: ten ticks, one per trial RO3 asks for, filling in the path's colour. */}
-      <div style={{ display: "flex", gap: 3, marginTop: 12 }} aria-hidden>
-        {Array.from({ length: TARGET }, (_, k) => (
-          <span
-            key={k}
-            style={{
-              flex: 1, height: 12, borderRadius: 2,
-              background: k < n ? accent : "var(--hairline)",
-              transition: "background-color 200ms var(--ease-out)",
-            }}
+        {/* C needs ~20s to clear EMPTY_SECONDS; A/T a few seconds */}
+        <section className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 12 }}>
+          <div className="name">Capture delay</div>
+          <RubberSegment
+            options={DELAY_OPTS}
+            value={String(delay) as (typeof DELAY_OPTS)[number]}
+            onChange={(v) => setDelay(Number(v))}
+            label={(v) => `${v}s`}
+            itemStyle={{ flex: 1, padding: "9px 0", fontSize: 15, textTransform: "none" }}
+            containerStyle={{ display: "flex", width: "100%", background: "var(--chip)", borderRadius: 200, padding: 4 }}
           />
-        ))}
+          <div className="muted" style={{ fontSize: 13 }}>Use 20s for Unoccupied.</div>
+        </section>
       </div>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 4, marginTop: 8, fontSize: 12, fontWeight: 600,
-        color: done ? "var(--green)" : "var(--slate)",
-      }}>
-        {done && <Check />}
-        {count === null ? "-" : done ? `${n} trials` : `${n}/${TARGET}`}
+
+      {([["Record a posture", POSTURES], ["Record a gesture", GESTURES]] as const).map(([title, paths]) => (
+        <div key={title}>
+          <div className="section-title">{title}</div>
+          <div className="ring-tiles">
+            {paths.map((p) => (
+              <RingTile
+                key={p.id} name={p.label} sub={p.sub} color={p.accent} target={TARGET} disabled={blocked}
+                count={report ? report.per_path[p.id]?.n ?? 0 : null}
+                action={`Record a trial: ${p.label}`} onClick={() => onArm(p.id)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="split-even">
+        {report && report.rows.length > 0 && (
+          <div>
+            <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34 }}>
+              <span>Recent</span>
+              <button className="pill ghost" style={{ padding: "4px 12px", fontSize: 14 }} onClick={undo} disabled={busy || !!pending}>
+                Undo last
+              </button>
+            </div>
+            <div className="card" style={{ padding: "4px 20px" }}>
+              {report.rows.slice(0, 8).map((r, i) => {
+                const ok = r.correct === "True";
+                return (
+                  <div key={i} className="list-row" style={{ borderTop: i ? undefined : "none" }}>
+                    <span style={{ fontWeight: 600, fontSize: 14 }}>
+                      {LABELS[r.expected] ?? r.expected}
+                      <span className="muted" style={{ fontWeight: 400 }}> read as {LABELS[r.got] ?? (r.got || "-")}</span>
+                    </span>
+                    <span style={{ color: ok ? "var(--green)" : "var(--red)", display: "inline-flex" }}>
+                      {ok ? <Check /> : <Cross />}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <Logs />
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -220,7 +166,7 @@ type LogFile = { name: string; bytes: number; modified: string };
 const kb = (n: number) => (n < 1024 ? `${n} B` : n < 1_048_576 ? `${Math.round(n / 1024)} KB` : `${(n / 1_048_576).toFixed(1)} MB`);
 
 // Every CSV the Mac keeps, downloadable from any browser that can reach this page.
-function LogsCard() {
+function Logs() {
   const [files, setFiles] = useState<LogFile[] | null | undefined>(undefined);
   useEffect(() => {
     let alive = true;
@@ -231,27 +177,26 @@ function LogsCard() {
     return () => { alive = false; };
   }, []);
   return (
-    <section className="card" style={{ gridColumn: "1 / -1" }}>
-      <div className="section-title" style={{ margin: 0 }}>Logs</div>
-      <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Every record the system saves. Download a file to keep a copy.</p>
-      {files === undefined ? (
-        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Loading...</div>
-      ) : !files ? (
-        <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>Not yet measured.</div>
-      ) : (
-        <div style={{ marginTop: 8 }}>
-          {files.slice(0, 8).map((f, i) => (
-            <div key={f.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
-                <div className="muted" style={{ fontSize: 12 }}>{kb(f.bytes)} · {new Date(f.modified).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
-              </div>
-              <a className="pill ghost" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ padding: "6px 14px", fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Download</a>
+    <div>
+      <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34 }}>
+        <span>Logs</span>
+        {files && files.length > 8 && <span className="muted" style={{ fontFamily: "var(--font-body)", fontSize: 13, letterSpacing: 0 }}>Newest 8 of {files.length}</span>}
+      </div>
+      <div className="card" style={{ padding: "4px 20px" }}>
+        {!files ? (
+          <div className="muted" style={{ fontSize: 14, padding: "12px 0" }}>{files === undefined ? "Loading..." : "Could not load the logs."}</div>
+        ) : (
+          files.slice(0, 8).map((f, i) => (
+            <div key={f.name} className="list-row" style={{ borderTop: i ? undefined : "none" }}>
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={f.name}>
+                <span style={{ fontWeight: 600, fontSize: 14 }}>{f.name.split("/").pop()}</span>
+                <span className="muted" style={{ fontSize: 13 }}> {kb(f.bytes)}</span>
+              </span>
+              <a className="accent-link" href={`/logs/${encodeURI(f.name)}`} download={f.name.split("/").pop()} style={{ fontSize: 14, flexShrink: 0 }}>Download</a>
             </div>
-          ))}
-          {files.length > 8 && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Showing the newest 8 of {files.length}. The rest are in the phone app and in the archive folder.</div>}
-        </div>
-      )}
-    </section>
+          ))
+        )}
+      </div>
+    </div>
   );
 }

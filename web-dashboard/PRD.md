@@ -593,3 +593,20 @@ server value).
   package. It sweeps in when scrolled into view, slices slide when the window changes, and hover,
   focus or tap singles one out. Sizes come from the seconds; the list beside it prints the server's
   own percentages. The phone app still shows bars.
+
+## 15. Trials and Capture redesign (2026-12-16)
+
+The phone app's design in the web's Ventriloc shapes; the two stay separate pages.
+
+- **Ring tiles** (`RingTile.tsx`): the ring is the colour key and the progress, with the count inside and
+  a tick at 10. Replaced the ten ticks, the colour dots and the counts in words.
+- **Status line** (`StatusLine.tsx`) in the cut-corner panel on both pages. It morphs on start and stop and
+  says once why nothing can be recorded. The instruction paragraphs and "RO3 instrument" are gone.
+- **Trials:** Capture delay sits beside the status; Recent and Logs share a row on a wide screen.
+  **Undo last now asks first**; it deleted a row of `trials.csv` on one click.
+- **Capture:** the camera (`CameraBox.tsx`) has loading, picture and no-picture faces and leaves as soon as
+  the system stops. Click a captured frame to see it large (`FrameViewer.tsx`: Previous, Next, arrow
+  keys, Esc), and remove it there after a question. This replaced the X on each picture.
+- Scoring, the countdown and the server are unchanged. Checked in headless Chrome on a full copy at
+  laptop and phone widths with real clicks: record, undo, capture, page, remove, each with Cancel
+  and OK. The running state was simulated in the page; not checked with the live system.

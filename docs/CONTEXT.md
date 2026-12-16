@@ -42,7 +42,8 @@ firmware and phone app unchanged. Source: `web-dashboard/src/ui/ApplianceSwitche
 ### iPhone Home layout (2026-12-16)
 One card with the current state and the camera picture, then two-column appliance tiles with smaller switches, then the pipeline. Details in
 [`awaero-app/PROGRESS.md`](../awaero-app/PROGRESS.md). The web dashboard keeps its layout.
-Trials (ring tiles) and Capture (Home card, frame viewer) were redesigned the same day. Deleting a
+Trials (ring tiles) and Capture (status and camera card, frame viewer) were redesigned the same day on
+both the phone and the web. Deleting a
 captured frame now asks first on both. `eval_frames/` is in git since 2026-12-16.
 
 ## Handover 2026-12-09

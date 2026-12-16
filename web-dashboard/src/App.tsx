@@ -123,7 +123,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         {tab === "trials" && (
           <Trials state={state} delay={delay} setDelay={setDelay} pending={pending} onArm={arm} />
         )}
-        {tab === "capture" && <Capture />}
+        {tab === "capture" && <Capture state={state} />}
       </div>
     </>
   );

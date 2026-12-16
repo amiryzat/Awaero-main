@@ -10,6 +10,9 @@ view, someone described "at a desk" now wins over someone on a bed or couch. Rep
 saved descriptions: 284 change, all with more than one person in them. Firmware compiles (15,314 B
 flash, 1,017 B RAM) and all self-tests pass; the board was not retested in this session.
 
+**2026-12-16 (web Trials and Capture):** redesigned to match the phone in the web's own style. Undo last
+and removing a frame both ask first. See `web-dashboard/PRD.md` Section 15.
+
 **2026-12-16 (web Stats):** Profile distribution is an animated ring chart instead of bars, same numbers.
 See `web-dashboard/PRD.md`.
 

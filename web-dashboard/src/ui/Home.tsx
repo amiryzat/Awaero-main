@@ -5,7 +5,7 @@ import LiveSwitch from "./LiveSwitch";
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
 // Every value traces to a fixture row. Nothing invented.
 
-const PROFILE_META: Record<string, { label: string; accent: string; text: string; tint: string }> = {
+export const PROFILE_META: Record<string, { label: string; accent: string; text: string; tint: string }> = {
   A: { label: "Active", accent: "var(--a)", text: "var(--a-text)", tint: "var(--a-tint)" },
   T: { label: "Transitional", accent: "var(--t)", text: "var(--t-text)", tint: "var(--t-tint)" },
   B: { label: "Resting", accent: "var(--b)", text: "var(--b-text)", tint: "var(--b-tint)" },

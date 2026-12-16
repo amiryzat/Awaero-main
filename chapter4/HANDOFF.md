@@ -30,6 +30,9 @@ then show the earlier layout.
 **Web dashboard restyled 2026-12-08:** new fonts, shapes and Home layout (same figures and features).
 Earlier web screenshots show the old look; retake any that Chapter 4 uses.
 
+**Web Trials page redesigned 2026-12-16:** Figure 4.5 shows the old layout. Retake it, or say it shows
+the version used for the trials.
+
 **Web Stats changed 2026-12-16:** Profile distribution is a ring chart. Figure 4.6 shows the accuracy
 part of that page, so check whether its screenshot includes this card.
 
