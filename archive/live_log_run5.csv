@@ -1,0 +1,8 @@
+time,mode,people,pose,vlm,phone,vlm_latency_s,profile,light,fan,tv
+16:06:32,PASSIVE,1,A,,,,A,1,1,1
+16:06:50,VLM,,,A,no,19.7,,,,
+16:07:05,VLM,,,A,no,11.5,,,,
+16:07:20,VLM,,,A,no,12.2,,,,
+16:07:35,VLM,,,A,no,12.3,,,,
+16:07:51,VLM,,,A,no,12.4,,,,
+16:08:06,VLM,,,A,no,12.4,,,,

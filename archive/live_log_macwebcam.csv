@@ -1,0 +1,4 @@
+time,mode,people,pose,vlm,phone,vlm_latency_s,profile,light,fan,tv
+14:39:44,PASSIVE,1,A,,,,A,1,1,1
+14:39:52,PASSIVE,0,C,,,,C,0,0,0
+14:39:56,VLM,,,T,no,12.4,,,,
