@@ -9,13 +9,19 @@ import ReplayBanner from "@/components/ReplayBanner";
 import RoomStatus from "@/components/RoomStatus";
 import { ago, decisionLabel } from "@/lib/state";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
+import { useLive } from "@/lib/useLive";
 import { useSystem } from "@/lib/useSystem";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { state, history, problem, current: cur } = useSystem();
+  const { state, history, status, problem, current: cur } = useSystem();
+  const live = useLive();
+  // The button hears about a start or stop before the next status does, so the room
+  // card follows the button. Replay has no live system to stop.
+  const stopped = status === "ok" && live.running === false && state?.source !== "replay";
+  const starting = status === "ok" && live.running === true && !cur;
 
   return (
     <Reveal>
@@ -27,17 +33,17 @@ export default function Home() {
 
       <ReplayBanner state={state} />
 
-      <LiveSwitch />
+      <LiveSwitch live={live} />
 
       {/* What the system reads, and the picture it reads it from. */}
       <View style={styles.room}>
-        <RoomStatus current={cur} problem={problem} />
+        <RoomStatus current={stopped ? null : cur} problem={starting ? "Starting" : stopped ? "System not running" : problem} />
         {cur && state?.override?.active && (
           <Text style={styles.override}>
             Manual override active. Automatic control resumes in {mmss(state.override.expires_in_s)}.
           </Text>
         )}
-        <CameraFeed />
+        <CameraFeed on={status === "ok" && (live.running ?? !!state?.online)} stoppedAt={live.stoppedAt} />
       </View>
 
       <ApplianceControls />

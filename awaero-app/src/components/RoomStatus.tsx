@@ -1,8 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import { ago, decisionLabel, type Decision, type Mode } from "@/lib/state";
 import { COLORS, themeFor } from "@/lib/theme";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 
 // Top line of the room card. With no decision it is a video icon and the reason;
 // with one it is the profile ring and the state. Both sit on the same circle, so
@@ -20,12 +21,7 @@ export default function RoomStatus({ current, problem }: { current: Decision | n
   const [reason, setReason] = useState(problem);
   if (problem && problem !== reason) setReason(problem);
 
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduced).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
-    return () => sub.remove();
-  }, []);
+  const reduced = useReduceMotion();
 
   // 0 = video icon, 1 = detection status. Transform and opacity only, on the native driver.
   const [p] = useState(() => new Animated.Value(live ? 1 : 0));

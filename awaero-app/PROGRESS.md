@@ -17,6 +17,14 @@ Built and installed on the iPhone 17 as **Awaero**, next to the old
   turns into the other in 0.38 s and back again on stop. Core `Animated` on the native driver,
   opacity and transform only, no new package. Reduce Motion gets a plain fade. Keep the transforms
   attached under Reduce Motion: removing them froze the letter at 70% size.
+- **Camera box** (`CameraFeed.tsx`): a turning ring and "Loading video" while the system starts, the
+  picture fades in when it arrives and out on stop. After 30 s with no picture it says "No camera
+  picture" and keeps trying.
+- **Fixed: frozen picture after Stop.** `state_server.py` goes on serving the last frame for 5 s and
+  the app then waited for three misses, about 6.5 s in all. `useLive.ts` now holds one running
+  state for the button, the status line and the camera, so the picture leaves about 0.2 s after
+  Stop. It also ignores the "still running" answers while the process closes, waits out the old
+  frame on a quick restart, and treats online then offline as a stop (Mac or web).
 - Point and Rock now read "Point (desk lamp)" and "Rock (AC)" instead of the raw log word.
 - **Appliances** are tiles in two columns, with AC across the last row: icon, small switch (native
   switch scaled to 0.8), name, On or Off. "Set by you" shows only on a switch set by hand, and
@@ -100,6 +108,7 @@ src/app/(tabs)/settings.tsx    Connections, diagnostics, address, Saved logs and
 src/components/ApplianceControls.tsx  Appliance switches and Back to automatic
 src/components/RoomStatus.tsx  Top line of the room card, with the start/stop morph
 src/components/CameraFeed.tsx  Live camera picture inside the room card
+src/lib/useLive.ts             Is the system running, and the Start/Stop press (one copy for Home)
 src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline
 src/components/Capture.tsx     Frame capture and label review
