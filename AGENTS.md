@@ -9,6 +9,7 @@ Read first: `docs/CONTEXT.md` ("Handover 2026-12-09"), `docs/LINKS.md`, then `gi
   (`feature/<name>`) or bug fix (`fix/<name>`). Continue related work on that branch.
   Keep unrelated local changes separate. Test the branch and get Amir's approval
   before merging into or pushing to `main`.
+- Before any bug fix or feature improvement, read `Fable SKill.md` and follow its method.
 - Verify by running and looking. Say what is NOT verified.
 - Never invent or alter results. Do not edit `trials.csv`.
 - Do not change `live_system.py`, the firmware or `state_server.py` unless Amir asks.
