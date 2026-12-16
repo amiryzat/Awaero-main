@@ -38,5 +38,3 @@
 }
 .dashboard-login button { font-weight: 600; }
 .dashboard-login [role="alert"] { color: #b91c1c; }
-.login-note { color: #525252; font-size: 14px; line-height: 1.5; margin: 0; }
-.login-note code { font: inherit; }

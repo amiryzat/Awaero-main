@@ -42,7 +42,6 @@ export default function SignIn() {
           accessibilityRole="button" disabled={!host || !password || pending} onPress={submit}>
           <Text style={styles.action}>{pending ? "Signing in…" : "Sign in"}</Text>
         </Pressable>
-        <Text style={styles.note}>On your Mac, open ~/.awaero/password.txt in Finder. This device stays signed in for 90 days.</Text>
         {address !== null && <TextInput style={styles.field} accessibilityLabel="Mac address"
           autoCapitalize="none" autoCorrect={false} placeholder="Leave blank for automatic discovery"
           value={address} onChangeText={setAddress} />}
@@ -64,5 +63,4 @@ const styles = StyleSheet.create({
   field: { backgroundColor: COLORS.card, color: COLORS.ink, borderRadius: 14, padding: 16, fontSize: 17 },
   button: { backgroundColor: COLORS.ink, alignItems: "center", borderRadius: 14, padding: 16 },
   action: { color: "#fff", fontSize: 17, fontWeight: "600" },
-  note: { color: "#525252", fontSize: 14, lineHeight: 21 },
 });

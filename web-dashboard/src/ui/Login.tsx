@@ -60,10 +60,6 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
         {error && <span role="alert">{error}</span>}
         <button className="pill" type="submit" disabled={busy || !hasPassword}>{busy ? "Signing in…" : "Sign in"}</button>
       </form>
-      <p className="login-note">
-        On your Mac, open <code>~/.awaero/password.txt</code> in Finder.
-        This browser stays signed in for 90 days.
-      </p>
     </main>
   );
 }
