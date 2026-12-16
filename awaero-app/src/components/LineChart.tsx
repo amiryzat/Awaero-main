@@ -1,13 +1,13 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useEffect, useState } from "react";
 import { Animated, View } from "react-native";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { EASE_OUT } from "@/components/Reveal";
 import { COLORS } from "@/lib/theme";
+import { useSeen } from "@/lib/useSeen";
 
 // Line chart for a few series: hairline grid, muted tick labels, a soft fade
 // under each line, and a square marker where each line ends. Lines draw in left
-// to right over LOAD_MS (same ease as the bars), replayed when the tab opens.
+// to right over LOAD_MS (same ease as the bars) when scrolled into view.
 // Mirrors the web dashboard's LineChart. A series may `start` part-way along, which
 // leaves a gap between periods; `labels` names the x positions and dots each point.
 const LOAD_MS = 950;
@@ -25,12 +25,14 @@ function niceStep(max: number) {
 export default function LineChart({ series, labels }: { series: Series[]; labels?: string[] }) {
   const [w, setW] = useState(0);
   const [p] = useState(() => new Animated.Value(0));
-  useFocusEffect(
-    useCallback(() => {
-      p.setValue(0);
-      Animated.timing(p, { toValue: 1, duration: LOAD_MS, easing: EASE_OUT, useNativeDriver: false }).start();
-    }, [p]),
-  );
+  const [ref, seen] = useSeen();
+  useEffect(() => {
+    p.setValue(0);
+    if (!seen) return;
+    const run = Animated.timing(p, { toValue: 1, duration: LOAD_MS, easing: EASE_OUT, useNativeDriver: false });
+    run.start();
+    return () => run.stop();
+  }, [seen, p]);
   const n = Math.max(...series.map((s) => (s.start ?? 0) + s.values.length));
   const max = Math.max(...series.flatMap((s) => s.values), 1);
   const step = niceStep(max);
@@ -44,7 +46,7 @@ export default function LineChart({ series, labels }: { series: Series[]; labels
   const markerFade = p.interpolate({ inputRange: [0, 0.9, 1], outputRange: [0, 0, 1] });
 
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+    <View ref={ref} collapsable={false} style={{ minHeight: H }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && (
         <Svg width={w} height={H}>
           <Defs>

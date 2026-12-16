@@ -6,6 +6,18 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
+## 2026-12-16 Stats: ring chart, and charts that play on scroll
+
+- **Profile distribution** is the web's ring chart (`PieChart.tsx`, react-native-svg, no new package). It
+  sweeps in when scrolled to; tap a slice or its row to single it out, tap again to let go. Sizes come
+  from the seconds, and the list prints the server's own percentages.
+- The strip that was in the same card is now its own **Session timeline** card, as on the web.
+- **Every chart on Stats starts when it is scrolled to**, once per visit to the tab (`useSeen.ts`): the ring,
+  the accuracy columns, the line charts and the big numbers. Before, they played when the tab
+  opened. Use the hook for new charts.
+- Checked in the iPhone 17 and SE simulators with a copy of the real numbers: the sweep, two slices
+  picked through the tap code, Session and All. Not checked: a finger on the ring.
+
 ## 2026-12-16 Capture redesign
 
 - The black preview box became the Home room card: status line, then the camera with its loading
@@ -141,6 +153,8 @@ src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline
 src/components/Capture.tsx     Frame capture and label review
 src/components/FrameViewer.tsx  Captured frames, large, with Remove behind a question
+src/components/PieChart.tsx    Ring chart on Stats
+src/lib/useSeen.ts             Has this chart been scrolled to?
 src/components/ProgressTile.tsx  Ring tile to record a trial or capture a frame
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab
 src/lib/state.ts               The server's JSON shapes + labels

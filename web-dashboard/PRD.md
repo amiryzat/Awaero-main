@@ -592,7 +592,7 @@ server value).
 - **Profile distribution is a ring chart (2026-12-16).** `src/ui/PieChart.tsx`, hand-built SVG, no new
   package. It sweeps in when scrolled into view, slices slide when the window changes, and hover,
   focus or tap singles one out. Sizes come from the seconds; the list beside it prints the server's
-  own percentages. The phone app still shows bars.
+  own percentages. The phone app has the same chart (`awaero-app/src/components/PieChart.tsx`).
 
 ## 15. Trials and Capture redesign (2026-12-16)
 

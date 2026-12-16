@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import InfoTip from "@/components/InfoTip";
 import LineChart from "@/components/LineChart";
+import PieChart from "@/components/PieChart";
 import type { InfoId } from "@/lib/info";
 import VerticalBars from "@/components/VerticalBars";
 import Reveal from "@/components/Reveal";
@@ -23,7 +24,6 @@ import {
   type Stat,
   type TrialsReport,
 } from "@/lib/state";
-import { shrinkOnScroll } from "@/lib/tabBarScroll";
 import { CARD_SHADOW, COLORS, pathColor, PROFILE_THEME } from "@/lib/theme";
 import { loadJson } from "@/lib/offline";
 import { useSystem } from "@/lib/useSystem";
@@ -44,7 +44,7 @@ const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
 
 const SHORT: Record<string, string> = { A: "Active", T: "Transit.", B: "Resting", C: "Empty", open_palm: "Palm" };
 
-const PROFILE_ORDER: Profile[] = ["T", "A", "B", "C"];
+const PIE_ORDER: Profile[] = ["A", "T", "B", "C"]; // the web's order
 const INK = COLORS.ink;
 
 function dur(s: number): string {
@@ -184,7 +184,7 @@ export default function Stats() {
   const acc = trials;
   const act = data?.activation;
   const tracked = act ? APPLIANCE_KEYS.filter((k) => act.per_appliance[k]) : [];
-  const passiveSeconds = data ? PROFILE_ORDER.reduce((a, p) => a + data.profile_distribution[p].seconds, 0) : 0;
+  const passiveSeconds = data ? PIE_ORDER.reduce((a, p) => a + data.profile_distribution[p].seconds, 0) : 0;
   const hasOther = data?.timeline.some((t) => t.mode !== "PASSIVE" && t.seconds > 0);
 
   return (
@@ -192,7 +192,6 @@ export default function Stats() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
-      {...shrinkOnScroll}
     >
       <Text style={styles.title}>Stats</Text>
       <ReplayBanner state={state} />
@@ -227,7 +226,7 @@ export default function Stats() {
       >
         {acc?.overall ? (
           <>
-            <Text style={styles.hero}><AnimatedNumber value={acc.overall.pct} suffix="%" /></Text>
+            <AnimatedNumber value={acc.overall.pct} suffix="%" style={styles.hero} />
             <Text style={styles.caption}>
               Trial accuracy (n={acc.overall.n}{acc.overall.ci ? `, 95% CI ${acc.overall.ci[0]} to ${acc.overall.ci[1]}` : ""}): {acc.overall.correct} of {acc.overall.n} live trials correct. The
               operator declares the true state and the server scores its own decision.
@@ -305,7 +304,7 @@ export default function Stats() {
           <NotMeasured why={scenario === undefined ? "Loading." : "Run the scripted session in docs/SCENARIO.md."} />
         ) : (
           <>
-            <Text style={styles.hero}><AnimatedNumber value={scenario.mean} suffix="%" /></Text>
+            <AnimatedNumber value={scenario.mean} suffix="%" style={styles.hero} />
             <Text style={styles.caption}>
               Simulated Appliance Activation Reduction, mean of {scenario.runs.length} run{scenario.runs.length === 1 ? "" : "s"}
               {scenario.sd === null ? "" : `, SD ${scenario.sd}`}, against an always-on baseline over the fixed script.
@@ -356,7 +355,7 @@ export default function Stats() {
           <NotMeasured why={data === undefined ? "Loading." : "Needs at least two logged decisions in this window."} />
         ) : (
           <>
-            <Text style={styles.hero}><AnimatedNumber value={act.reduction_pct} suffix="%" /></Text>
+            <AnimatedNumber value={act.reduction_pct} suffix="%" style={styles.hero} />
             <Text style={styles.caption}>
               Mean of {tracked.map((k) => APPLIANCE_LABELS[k]).join(", ")} over {dur(data.window.seconds)}, against an
               always-on baseline. Simulated: LEDs stand in for the appliances.
@@ -391,9 +390,9 @@ export default function Stats() {
         )}
       </Card>
 
-      <Card title="Profile distribution" info="stats-distribution" source={source}>
-        {!data || passiveSeconds <= 0 ? (
-          <NotMeasured why={data === undefined ? "Loading." : "Needs passive decisions with a measurable duration."} />
+      <Card title="Session timeline" info="stats-timeline" source={source}>
+        {!data || data.timeline.length === 0 ? (
+          <NotMeasured why={data === undefined ? "Loading." : "Needs logged decisions in this window."} />
         ) : (
           <>
             <Lane
@@ -404,30 +403,42 @@ export default function Stats() {
             />
             <View style={styles.axis}>
               <Text style={styles.axisText}>{clock(data.window.from)}</Text>
+              <Text style={styles.axisText}>{clock(data.window.to)}</Text>
+            </View>
+            <View style={[styles.legend, { flexWrap: "wrap", columnGap: 14, rowGap: 6, marginTop: 10 }]}>
+              {PIE_ORDER.map((p) => (
+                <View key={p} style={styles.legend}>
+                  <View style={[styles.swatch, { backgroundColor: PROFILE_THEME[p].dot }]} />
+                  <Text style={styles.axisText}>{PROFILE_LABELS[p]}</Text>
+                </View>
+              ))}
               {hasOther && (
                 <View style={styles.legend}>
                   <View style={[styles.swatch, { backgroundColor: INK }]} />
-                  <Text style={styles.axisText}>gesture or manual</Text>
+                  <Text style={styles.axisText}>Gesture or manual</Text>
                 </View>
               )}
-              <Text style={styles.axisText}>{clock(data.window.to)}</Text>
             </View>
-            {PROFILE_ORDER.map((p) => {
-              const d = data.profile_distribution[p];
-              return (
-                <View key={p} style={styles.distRow}>
-                  <View style={[styles.swatch, { backgroundColor: PROFILE_THEME[p].dot }]} />
-                  <Text style={styles.distLabel}>
-                    {p} {PROFILE_LABELS[p]}
-                  </Text>
-                  <View style={styles.distTrack}>
-                    <View style={[styles.distFill, { width: `${d.pct}%`, backgroundColor: PROFILE_THEME[p].dot }]} />
-                  </View>
-                  <Text style={styles.distValue}>{d.pct}%</Text>
-                  <Text style={styles.distTime}>{dur(d.seconds)}</Text>
-                </View>
-              );
-            })}
+          </>
+        )}
+      </Card>
+
+      <Card title="Profile distribution" info="stats-distribution" source={source}>
+        {!data || passiveSeconds <= 0 ? (
+          <NotMeasured why={data === undefined ? "Loading." : "Needs passive decisions with a measurable duration."} />
+        ) : (
+          <>
+            <PieChart
+              name="Time in each profile"
+              slices={PIE_ORDER.map((p) => ({
+                id: p,
+                label: PROFILE_LABELS[p],
+                value: data.profile_distribution[p].seconds,
+                pct: data.profile_distribution[p].pct,
+                note: dur(data.profile_distribution[p].seconds),
+                color: PROFILE_THEME[p].dot,
+              }))}
+            />
             <Text style={[styles.caption, { marginTop: 12 }]}>Share of passive time, {dur(passiveSeconds)} in total.</Text>
           </>
         )}
@@ -484,10 +495,4 @@ const styles = StyleSheet.create({
   legend: { flexDirection: "row", alignItems: "center", gap: 5 },
   swatch: { width: 10, height: 10, borderRadius: 3 },
 
-  distRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
-  distLabel: { width: 116, fontSize: 13, fontWeight: "600", color: COLORS.ink },
-  distTrack: { flex: 1, height: 8, justifyContent: "center" },
-  distFill: { height: 8, borderRadius: 4, minWidth: 2 },
-  distValue: { width: 60, textAlign: "right", fontSize: 13, fontWeight: "800", color: COLORS.ink },
-  distTime: { width: 50, textAlign: "right", fontSize: 12, color: COLORS.muted },
 });
