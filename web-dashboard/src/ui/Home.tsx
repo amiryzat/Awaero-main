@@ -1,4 +1,5 @@
-import type { Appliances, Decision, Metrics, SystemState } from "../lib/types";
+import type { Decision, Metrics, SystemState } from "../lib/types";
+import ApplianceSwitches from "./ApplianceSwitches";
 import LiveSwitch from "./LiveSwitch";
 
 // Home: the smart-home face (PRD 7.1), mirroring the reference middle panel.
@@ -57,13 +58,7 @@ export default function Home({
 
       <div>
         <div className="section-title">Appliances</div>
-        <div className="grid-4 tiles">
-          <ApplianceTile name="Light" value={applianceState(cur, online, "light")} theme={theme} />
-          <ApplianceTile name="Fan" value={applianceState(cur, online, "fan")} theme={theme} />
-          <ApplianceTile name="TV" value={applianceState(cur, online, "tv")} theme={theme} />
-          <ApplianceTile name="Desk lamp" value={applianceState(cur, online, "lamp")} theme={theme} />
-          <ApplianceTile name="AC" value={applianceState(cur, online, "ac")} theme={theme} />
-        </div>
+        <ApplianceSwitches state={state} theme={theme} />
       </div>
 
       <div>
@@ -143,52 +138,6 @@ function ProfileCard({ profile, active, pct }: { profile: string; active: boolea
       <div style={{ fontSize: 13, marginTop: 10, color: "var(--slate)" }}>
         {pct === null ? "Not yet measured" : `${pct}% dwell`}
       </div>
-    </div>
-  );
-}
-
-type TileState = "on" | "off" | "auto";
-
-// Active mode never sets the fan (PRD 2), so it reads as auto, never a guessed
-// on/off. A tile that lies is forbidden (PRD rule 2).
-function applianceState(cur: Decision | null, online: boolean, key: keyof Appliances): TileState | null {
-  if (!cur || !online) return null;
-  if (cur.mode === "ACTIVE" && key === "fan") return "auto";
-  return cur.appliances[key] ? "on" : "off";
-}
-
-function ApplianceTile({ name, value, theme }: { name: string; value: TileState | null; theme: { text: string; tint: string } }) {
-  const color = value === "on" ? theme.text : "var(--slate)";
-  const label = value === null ? "-" : value === "on" ? "On" : value === "auto" ? "Auto" : "Off";
-  return (
-    <div className="card" style={{ padding: 20, opacity: value === null ? 0.6 : 1, background: value === "on" ? theme.tint : undefined }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span className="name">{name}</span>
-        <span
-          style={{
-            width: 38,
-            height: 22,
-            borderRadius: 999,
-            background: value === "on" ? theme.text : "var(--off)",
-            position: "relative",
-            flexShrink: 0,
-          }}
-        >
-          <span
-            style={{
-              position: "absolute",
-              top: 2,
-              left: value === "on" ? 18 : 2,
-              width: 18,
-              height: 18,
-              borderRadius: "50%",
-              background: "#fff",
-              transition: "left 160ms cubic-bezier(0.23, 1, 0.32, 1)",
-            }}
-          />
-        </span>
-      </div>
-      <div style={{ fontSize: 13, color, marginTop: 10, fontWeight: 600 }}>{label}</div>
     </div>
   );
 }
