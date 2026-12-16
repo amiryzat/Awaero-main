@@ -79,7 +79,9 @@ export default function Capture() {
     }
   }, []);
 
-  const del = useCallback(async (file: string) => {
+  // The Mac deletes the file for good, so one stray click must not be enough.
+  const del = useCallback(async (file: string, label: string) => {
+    if (!window.confirm(`Remove this frame from ${label}? It is deleted from the Mac for good.`)) return;
     try {
       const r = await fetch(`/capture?file=${encodeURIComponent(file)}`, { method: "DELETE" });
       if (r.ok) await refresh();
@@ -197,7 +199,7 @@ export default function Capture() {
                           style={{ width: 96, height: 72, objectFit: "cover", borderRadius: 8, background: "#11161c" }}
                         />
                         <button
-                          onClick={() => del(file)}
+                          onClick={() => del(file, a.label)}
                           aria-label="delete frame"
                           style={{
                             position: "absolute", top: -6, right: -6, width: 22, height: 22,

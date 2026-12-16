@@ -584,3 +584,5 @@ server value).
   override is never hidden behind "Auto". Source:
   `src/ui/ApplianceSwitches.tsx`, replacing the read-only tiles in
   `src/ui/Home.tsx`. Server, phone app and firmware unchanged.
+- **Capture asks before deleting (2026-12-16).** The X on a captured frame deleted it from the Mac at
+  once. It now asks first (`window.confirm` in `src/ui/Capture.tsx`).

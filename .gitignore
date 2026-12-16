@@ -13,12 +13,14 @@ app-monitor/
 # Large local media (demo recordings)
 *.mov
 
-# Large local evidence + runtime artifacts (kept off GitHub; back these up separately)
-archive/
+# Large local evidence + runtime artifacts (kept off GitHub; back these up separately).
+# The archived CSV logs are in git; the archived pictures are not.
+archive/**
+!archive/**/
+!archive/**/*.csv
 snapshots/
 live_frame.jpg
 live_raw.jpg
-eval_frames/
 trials.csv
 
 # Local agent/skill tooling (boardui, emilkowalski skills) - not part of the FYP

@@ -14,6 +14,8 @@ Read first: `docs/CONTEXT.md` ("Handover 2026-12-09"), `docs/LINKS.md`, then `gi
 - Never invent or alter results. Do not edit `trials.csv`.
 - Do not change `live_system.py`, the firmware or `state_server.py` unless Amir asks.
 - This repo is PUBLIC. Never commit `live_pin.txt` or camera images of people.
+  Exception, Amir's decision on 2026-12-16: the 40 `eval_frames/` pictures (only Amir is in them). Look at any
+  new frame before committing it.
 - Dashboard look: `web-dashboard/design/ventriloc.md` for type and shapes, phone app colours.
 - Web: `web-dashboard/` is served from `dist/`, so `npm run build` after every change. Publishing
   the presentation makes it public: `python3 scripts/publish_presentation.py`.

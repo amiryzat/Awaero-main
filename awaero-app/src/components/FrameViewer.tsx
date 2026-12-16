@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "@/lib/theme";
 
 // One label's captured frames, large, swiped sideways. Removing lives here, behind a
-// question: the Mac deletes the file for good and the frames are not in git.
+// question: the Mac deletes the file for good.
 export default function FrameViewer({ label, files, start, source, onRemove, onClose }: {
   label: string;
   files: string[];
