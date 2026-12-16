@@ -6,6 +6,13 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
+## 2026-12-16 sign-in screen
+
+The dashboard now follows the iPhone sign-in layout. Both screens removed the
+password-file and session-duration hint. Those details are in the
+[local sign-in guide](../docs/CONNECTIVITY.md#local-sign-in).
+The web build succeeded and the updated app installed and launched on the iPhone 17.
+
 ## 2026-12-15 iPhone navigation and sign-in
 
 - **Home** has Start/Stop, the decision, five PIN-protected appliance switches, Back to automatic, the camera and pipeline, and Recent decisions. The Home camera polls only while Home is focused.

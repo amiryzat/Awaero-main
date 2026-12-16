@@ -5,6 +5,10 @@ state server all run on the Mac. Only the link from a phone or browser to the se
 
 ## Local sign-in
 
+The web dashboard and iPhone app show the Awaero mark, the Mac connection status,
+and a **Server password** field. The dashboard uses the server at the browser's
+current address. On iPhone, **Change Mac address** lets you enter the address manually.
+
 The Mac generates a random password on first server startup. Run `open ~/.awaero/password.txt`
 on the Mac. Sign in once on each browser and in the updated iPhone app. The existing control
 PIN still applies. Old app builds need updating before they can read live data.
