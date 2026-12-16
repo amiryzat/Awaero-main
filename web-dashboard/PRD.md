@@ -465,9 +465,10 @@ Phases 1 to 5 need no hardware. Verify everything against the replay fixture.
    rounded cards, with the four FYP profile accents kept for the state cards.
 3. **Does this replace the phone app in the viva, or sit beside it?** Changes
    how hard Phase 6 pushes on full-screen presentation.
-4. **Controls in v2?** (Trials was built in v1, see Section 11.) Controls needs the `override.json` path wired
-   into `live_system.py` first (app-monitor PRD 4.3a), which is a change to the
-   FYP Python and currently out of scope here.
+4. ~~Controls in v2?~~ **RESOLVED (2026-12-16): built.** The five Home tiles are now live switches
+   that POST `/override` with the PIN, poll `GET /override` for "Set by you" / "Automatic", and
+   expose a "Back to automatic" button. The `override.json` path was already wired by the
+   2026-12-07 phone work, so no `live_system.py` change was needed. See Section 14.
 
 ---
 
@@ -548,7 +549,7 @@ server value).
   and zero external requests. Simulated server loss and recovery also passed.
   Live camera capture and trial writes were outside this verification.
 
-Controls (`override.json`) remains v2.
+~~Controls (`override.json`) remains v2.~~ Built 2026-12-16, see Section 14.
 
 ## 13. Evaluation cards and plain-language help (2026-12-03)
 
@@ -562,3 +563,24 @@ Controls (`override.json`) remains v2.
   explanation (`src/lib/info.ts`, shared wording with the phone app). Other pages have none, by request.
 - **Server endpoints used:** `/trials` (now with `latency` and confidence intervals), `/models`,
   `/scenario`, `/logs` and `/logs/<name>`. Verified in headless Chrome with no console errors.
+
+## 14. Sign-in gate and web appliance switches (2026-12-15 and 2026-12-16)
+
+- **Real sign-in (2026-12-15, Codex).** Both the dashboard and the iPhone now
+  need the Mac's server password. `state_server.py` writes `~/.awaero/password.txt`
+  on first start. The dashboard sets an HttpOnly cookie, the phone stores its
+  token in SecureStore. The sign-in UI matches the phone's and the password
+  file and session hint were removed from the page. Local sign-in details:
+  `../docs/CONNECTIVITY.md#local-sign-in`.
+- **Web appliance switches (2026-12-16).** The five Home tiles went from
+  display-only to live switches: tap a tile to toggle it, enter the PIN once,
+  and the dashboard posts to `/override` through the decision layer, exactly
+  as the phone's Controls do. GET `/override` is polled every 1.5 s so each
+  tile labels itself "Set by you" or "Automatic". A "Back to automatic" button
+  clears every manual override. Switches disable themselves on replay, offline,
+  or with no current decision. The PIN is stored in `localStorage.awaero_pin`
+  (same key as Start/Stop). The ACTIVE mode "Auto" label on the fan tile was
+  dropped: the tile now reads its logged state, same as the phone, so an
+  override is never hidden behind "Auto". Source:
+  `src/ui/ApplianceSwitches.tsx`, replacing the read-only tiles in
+  `src/ui/Home.tsx`. Server, phone app and firmware unchanged.

@@ -1,7 +1,7 @@
 # FYP Checklist
 
 Vision-Based Smart Power Management. What is built vs what is not.
-Last updated: 2026-12-09.
+Last updated: 2026-12-16.
 
 ### Activity-based redesign (Phase 1, 2026-11-17) - the VLM A/B
 - [x] `scene_activity.py` - description -> activity (STUDYING/RESTING/
@@ -171,7 +171,11 @@ Last updated: 2026-12-09.
 - [ ] Record a trial from the phone on real hardware (only simulator-tested so far)
 - [ ] Decide which tab owns per-path accuracy (it shows on both Stats and Trials)
 - [x] Manual override (Controls -> `/override` -> `manual_override.py` -> system), 2026-12-07
-- [ ] Retest the app switches on the real camera and board after the desk lamp fixes
+- [x] **Web dashboard appliance switches (2026-12-16):** the five Home tiles are now the same
+      PIN-guarded switches as the iPhone (`web-dashboard/src/ui/ApplianceSwitches.tsx`); POST
+      `/override`, poll GET `/override` for "Set by you" / "Automatic", "Back to automatic"
+      button. Server unchanged.
+- [ ] Retest the app switches (phone AND web) on the real camera and board after the desk lamp fixes
 
 ### Fixes from the 2026-11-15 live run - ALL DONE + VALIDATED (2026-11-15 late)
 - [x] **1. Posture debounce.** Root cause was subtler: the 4 s vote window smooths

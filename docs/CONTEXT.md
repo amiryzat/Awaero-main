@@ -19,7 +19,27 @@ the open questions. Evidence for every number is in `EVAL_passive_vlm.md`.
   - Active: hand gestures -> open palm = TV, peace = lights, point = desk lamp,
     rock = AC, fist = all-off.
 
-## Handover 2026-12-09 (read this first)
+## Handover 2026-12-16 (read this first)
+
+### Sign-in gate and four-tab iPhone (Codex, 2026-12-15 to 2026-12-16)
+Codex added a real server-password sign-in on both the dashboard and the iPhone app, and
+reshaped the phone into four native tabs (Home, Stats, Trials, Settings) with the
+appliance switches and pipeline now inside Home. The animated launch logo and the
+tab-switch flicker fix went in on the same days. Details and recovery checkpoint:
+[CLAUDE.md](../CLAUDE.md#recovery-checkpoint), [`awaero-app/PROGRESS.md`](../awaero-app/PROGRESS.md#2026-12-15-iphone-navigation-and-sign-in),
+[CONNECTIVITY.md local sign-in](CONNECTIVITY.md#local-sign-in). Ran: `~/.awaero/password.txt`
+is created on first server start; the control PIN (`live_pin.txt`) still applies.
+
+### Web appliance switches (2026-12-16)
+The five web Home tiles are now live switches that POST `/override`, just like the
+iPhone Controls tab. The PIN uses `localStorage.awaero_pin`, the same key as Start/Stop,
+so you type it once per browser. "Back to automatic" clears every override and the
+tiles label themselves "Set by you" or "Automatic" from GET `/override`. Server,
+firmware and phone app unchanged. Source: `web-dashboard/src/ui/ApplianceSwitches.tsx`,
+`web-dashboard/src/ui/Home.tsx`. Verified `tsc`, `npm run build` and `state_server.py
+--selftest`. Not verified: a real click flipping a real LED (needs a person at the Mac).
+
+## Handover 2026-12-09
 
 ### Dashboard redesign
 - Restyled to `web-dashboard/design/ventriloc.md`: Inter Tight headings and Inter text (bundled, no

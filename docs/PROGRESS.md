@@ -1,6 +1,17 @@
 # FYP Progress - Vision-Based Smart Power Management
 
-Last updated: 2026-12-09 (dashboard redesign, starting-state fix)
+Last updated: 2026-12-16 (web appliance switches; Codex's sign-in gate and four-tab phone noted)
+
+**2026-12-16:** The five web Home tiles are now live switches (same `/override` endpoint as the
+iPhone, PIN from `localStorage.awaero_pin` shared with Start/Stop, "Back to automatic" button,
+"Set by you" / "Automatic" labels from GET `/override`). Source:
+`web-dashboard/src/ui/ApplianceSwitches.tsx`. Server, firmware and phone app unchanged.
+Verified `tsc`, `npm run build`, `state_server.py --selftest`. Not verified: a real click
+against the running system.
+
+**2026-12-15 (Codex):** Four native iPhone tabs (Home, Stats, Trials, Settings), tab-switch
+flicker fix, animated launch logo, and a real server-password sign-in on both the dashboard
+and the phone. See `awaero-app/PROGRESS.md` and `docs/CONNECTIVITY.md#local-sign-in`.
 
 **2026-12-09:** web dashboard restyled (`web-dashboard/design/ventriloc.md` for type and shapes,
 phone app colours). `live_system.py` now logs its starting state, so the dashboard no longer shows
