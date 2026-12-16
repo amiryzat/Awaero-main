@@ -3,7 +3,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { APPLIANCE_KEYS, type Appliances } from "@/lib/state";
-import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
+import DeviceCard from "@/components/DeviceCard";
+import { COLORS, themeFor } from "@/lib/theme";
 import { authHeaders, baseUrl, getJson, useSystem } from "@/lib/useSystem";
 
 const APPLIANCE_UI: Record<keyof Appliances, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
@@ -96,26 +97,41 @@ export default function ApplianceControls() {
 
   return (
     <>
-      <View style={[styles.card, !cur && styles.dim]}>
-        {APPLIANCE_KEYS.map((k, i) => {
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>Appliances</Text>
+        {anyForced && (
+          <Pressable
+            onPress={() => send("auto")}
+            disabled={off}
+            accessibilityRole="button"
+            hitSlop={14}
+            style={({ pressed }) => (off || pressed) && { opacity: 0.5 }}
+          >
+            <Text style={styles.auto}>Back to automatic</Text>
+          </Pressable>
+        )}
+      </View>
+
+      <View style={[styles.tiles, !cur && styles.dim]}>
+        {APPLIANCE_KEYS.map((k) => {
           // Every decision row logs the full appliance vector (gesture rows
           // too, since the fused live_system.py), so the value shown is the
-          // logged one. Off and disabled when there is no trustworthy decision.
+          // logged one. Unknown only when there is no trustworthy decision.
           const on = !!cur?.appliances[k];
           return (
-            <View key={k} style={styles.row}>
-              <View style={[styles.badge, on && { backgroundColor: theme.tint }]}>
-                <Ionicons
-                  name={on ? APPLIANCE_UI[k].icon : (`${APPLIANCE_UI[k].icon}-outline` as keyof typeof Ionicons.glyphMap)}
-                  size={20}
-                  color={on ? theme.text : COLORS.muted}
-                />
-              </View>
-              <View style={[styles.rowBody, i > 0 && styles.divider]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>{APPLIANCE_UI[k].label}</Text>
-                  {cur && forced?.includes(k) && <Text style={styles.byYou}>Set by you</Text>}
-                </View>
+            <DeviceCard
+              key={k}
+              style={styles.tile}
+              icon={on ? APPLIANCE_UI[k].icon : (`${APPLIANCE_UI[k].icon}-outline` as keyof typeof Ionicons.glyphMap)}
+              tint={on ? theme : undefined}
+              name={APPLIANCE_UI[k].label}
+              status={
+                <>
+                  {!cur ? "-" : on ? "On" : "Off"}
+                  {cur && forced?.includes(k) && <Text style={styles.byYou}> · Set by you</Text>}
+                </>
+              }
+              right={
                 <Switch
                   accessibilityLabel={APPLIANCE_UI[k].label}
                   value={(pending?.key === k ? pending.on : cur?.appliances[k]) ?? false}
@@ -124,21 +140,10 @@ export default function ApplianceControls() {
                   trackColor={{ true: theme.dot }}
                   style={styles.switch}
                 />
-              </View>
-            </View>
+              }
+            />
           );
         })}
-
-        {anyForced && (
-          <Pressable
-            onPress={() => send("auto")}
-            disabled={off}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.auto, (off || pressed) && { opacity: 0.5 }]}
-          >
-            <Text style={styles.autoText}>Back to automatic</Text>
-          </Pressable>
-        )}
       </View>
 
       <Text style={styles.hint}>
@@ -152,17 +157,14 @@ export default function ApplianceControls() {
 
 const styles = StyleSheet.create({
   dim: { opacity: 0.5 },
-  card: { backgroundColor: COLORS.card, borderRadius: 18, paddingHorizontal: 16, ...CARD_SHADOW },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  badge: { width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.bg, alignItems: "center", justifyContent: "center" },
-  // The divider sits on the row body, so it starts under the name, not the icon.
-  rowBody: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60 },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.hairline },
-  label: { fontSize: 16, fontWeight: "600", color: COLORS.ink },
-  byYou: { fontSize: 12, fontWeight: "600", color: "#b45309", marginTop: 2 },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2, marginHorizontal: 4 },
+  title: { fontSize: 16, fontWeight: "700", color: "#334155" },
+  auto: { fontSize: 14, fontWeight: "600", color: "#15803d" },
+  // Two columns. The fifth tile grows to fill the last row.
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
+  tile: { flexGrow: 1, flexBasis: "45%" },
+  byYou: { fontWeight: "600", color: "#b45309" },
   // The native switch has no size prop. Scaling keeps its layout box, so pull it back to the edge.
   switch: { alignSelf: "center", transform: [{ scale: 0.8 }], marginRight: -6 },
-  auto: { minHeight: 48, alignItems: "center", justifyContent: "center", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.hairline },
-  autoText: { fontSize: 15, fontWeight: "700", color: COLORS.ink },
   hint: { fontSize: 12, lineHeight: 17, color: COLORS.muted, marginHorizontal: 4, marginTop: -6 },
 });

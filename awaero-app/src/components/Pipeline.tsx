@@ -1,55 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { APPLIANCE_KEYS, APPLIANCE_LABELS, decisionLabel } from "@/lib/state";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
-import { authHeaders, baseUrl, useSystem } from "@/lib/useSystem";
-
-// The Mac's annotated camera view, relayed over the LAN. live_system.py owns
-// the camera and writes its latest frame; the server only serves a frame that
-// is seconds old, so a stale picture can never pass as live.
-// ponytail: polled stills at 2 fps, not a video stream. Each frame lands in the
-// image cache. Move to a real stream if the feed needs to be smoother.
-function CameraFeed({ host, enabled }: { host: string; enabled: boolean }) {
-  const [uri, setUri] = useState<string | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) return;
-      let alive = true;
-      let misses = 0;
-      const id = setInterval(async () => {
-        const next = `${baseUrl(host)}/frame.jpg?t=${Date.now()}`;
-        const ok = await Image.getSizeWithHeaders(next, authHeaders(host)).catch(() => null);
-        if (!alive) return;
-        if (ok) {
-          misses = 0;
-          setUri(next);
-        } else if (++misses >= 3) setUri(null);
-      }, 500);
-      return () => {
-        alive = false;
-        clearInterval(id);
-      };
-    }, [host, enabled]),
-  );
-
-  if (enabled && uri) {
-    return (
-      <View style={styles.feed}>
-        <Image source={{ uri, headers: authHeaders(host) }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />
-      </View>
-    );
-  }
-  return (
-    <View style={styles.feed}>
-      <Ionicons name="videocam-off" size={40} color="#737373" />
-      <Text style={styles.feedText}>Camera feed offline</Text>
-      <Text style={styles.feedSub}>Shows the Mac camera while live_system.py is running.</Text>
-    </View>
-  );
-}
+import { useSystem } from "@/lib/useSystem";
 
 function Stage({ name, value, note, struck }: { name: string; value: string; note?: string; struck?: boolean }) {
   return (
@@ -64,15 +17,13 @@ function Stage({ name, value, note, struck }: { name: string; value: string; not
 }
 
 export default function Pipeline() {
-  const { state, host, status, problem, current: cur } = useSystem();
+  const { state, problem, current: cur } = useSystem();
   const theme = themeFor(cur);
   const passive = cur?.mode === "PASSIVE";
   const show = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "-" : String(v));
 
   return (
     <>
-      <CameraFeed host={host} enabled={status === "ok"} />
-
       <View style={styles.edge}>
         <Ionicons name="lock-closed" size={16} color="#15803d" />
         <Text style={styles.edgeText}>All inference local on this Mac. No cloud. Video stays on this WiFi.</Text>
@@ -159,17 +110,4 @@ const styles = StyleSheet.create({
   chips: { flex: 1, flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 },
   chip: { backgroundColor: COLORS.chip, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   chipText: { fontSize: 13, fontWeight: "700", color: COLORS.muted },
-
-  feed: {
-    aspectRatio: 4 / 3,
-    borderRadius: 20,
-    backgroundColor: "#0a0a0a",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    padding: 24,
-    overflow: "hidden",
-  },
-  feedText: { color: "#e2e8f0", fontSize: 16, fontWeight: "600" },
-  feedSub: { color: "#737373", fontSize: 13, textAlign: "center", maxWidth: 260 },
 });

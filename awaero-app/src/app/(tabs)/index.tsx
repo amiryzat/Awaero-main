@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ApplianceControls from "@/components/ApplianceControls";
+import CameraCard from "@/components/CameraCard";
 import Pipeline from "@/components/Pipeline";
 import LiveSwitch from "@/components/LiveSwitch";
 import Reveal from "@/components/Reveal";
@@ -62,7 +63,8 @@ export default function Home() {
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>Appliances</Text>
+      <CameraCard />
+
       <ApplianceControls />
 
       <Text style={styles.sectionTitle}>Pipeline</Text>

@@ -39,9 +39,9 @@ firmware and phone app unchanged. Source: `web-dashboard/src/ui/ApplianceSwitche
 `web-dashboard/src/ui/Home.tsx`. Verified `tsc`, `npm run build` and `state_server.py
 --selftest`. Not verified: a real click flipping a real LED (needs a person at the Mac).
 
-### iPhone Appliances card (2026-12-16)
-Now one list card with smaller switches and no "Automatic" lines; details in
-[`awaero-app/PROGRESS.md`](../awaero-app/PROGRESS.md). The web dashboard still uses tiles.
+### iPhone Home layout (2026-12-16)
+Camera card, then two-column appliance tiles with smaller switches, then the pipeline. Details in
+[`awaero-app/PROGRESS.md`](../awaero-app/PROGRESS.md). The web dashboard is unchanged.
 
 ## Handover 2026-12-09
 
