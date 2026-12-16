@@ -6,6 +6,20 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
+## 2026-12-16 Trials redesign
+
+- **Tiles** (`ProgressTile.tsx`, used by Trials and Capture) match the Home appliance tiles. A ring
+  is both the colour key and the progress: the count sits inside and becomes a tick at 10. It
+  replaced the colour dots and the "10 recorded, target met" line. "-" means not loaded.
+- Gestures use the same colours as the Stats chart (`pathColor` in `theme.ts`).
+- The top card is the Home status line (`RoomStatus.tsx`). Not running, it says "Not ready to
+  record" and why, once; the instruction paragraph, the "RO3 instrument" caption and the orange
+  warning are gone. Replay still says that trials need the live system.
+- "Accuracy so far" is the overall figure only. Accuracy per path is on Stats.
+- Recording, the countdown, scoring and Undo are unchanged. Checked against a stand-in server in the
+  iPhone 17 and SE simulators: two trials recorded (7 to 8, and 9 to 10 with the tick), stopped,
+  and Capture. No trial was recorded on the real system. The web Trials page is unchanged.
+
 ## 2026-12-16 Home: room card and appliance tiles
 
 - **Order on Home:** Start/Stop, room card, appliances, pipeline, recent decisions.
@@ -112,6 +126,7 @@ src/lib/useLive.ts             Is the system running, and the Start/Stop press (
 src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline
 src/components/Capture.tsx     Frame capture and label review
+src/components/ProgressTile.tsx  Ring tile to record a trial or capture a frame
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab
 src/lib/state.ts               The server's JSON shapes + labels
 src/lib/useSystem.ts           The one poller + Mac auto-discovery

@@ -23,6 +23,14 @@ export const PROFILE_THEME: Record<Profile, Accent> = {
   C: { dot: "#c4ccd8", tint: "#f4f6f9", text: "#475569" },
 };
 
+// One soft hue per gesture, in the same pastel family as the four profile colours.
+const GESTURE_COLOR: Record<string, string> = {
+  open_palm: "#e46a46", peace: "#b79af0", point: "#5fc4b8", rock: "#f08fb0", fist: "#f2994a",
+};
+
+// The colour of a trial path (posture or gesture), the same on Trials and Stats.
+export const pathColor = (id: string) => (isProfile(id) ? PROFILE_THEME[id].dot : (GESTURE_COLOR[id] ?? COLORS.ink));
+
 // Gesture and override rows carry no profile, so they get a neutral ink accent.
 const NEUTRAL: Accent = { dot: "#0a0a0a", tint: "#f6f7f8", text: "#0a0a0a" };
 

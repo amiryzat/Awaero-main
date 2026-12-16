@@ -35,8 +35,8 @@ several people in view, a person at the desk now wins over one on the bed, and t
 fan and screen protection. Not part of the evaluated build. No one-person description in the saved
 log reads differently.
 
-**iPhone Home redesigned 2026-12-16** (state and camera in one card, appliance tiles). App screenshots of Home taken
-before then show the old layout.
+**iPhone Home and Trials redesigned 2026-12-16** (Home: state and camera in one card, appliance
+tiles; Trials: ring tiles). App screenshots taken before then show the old layout.
 
 **`live_system.py` changed 2026-12-09**, after the trials and the scored run: it now logs its
 starting state. Say it was not part of the evaluated build if Chapter 4 mentions it.

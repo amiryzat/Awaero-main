@@ -24,7 +24,7 @@ import {
   type TrialsReport,
 } from "@/lib/state";
 import { shrinkOnScroll } from "@/lib/tabBarScroll";
-import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
+import { CARD_SHADOW, COLORS, pathColor, PROFILE_THEME } from "@/lib/theme";
 import { loadJson } from "@/lib/offline";
 import { useSystem } from "@/lib/useSystem";
 
@@ -43,11 +43,6 @@ type Win = (typeof WINDOWS)[number][0];
 const MODEL_COLORS = ["#8fc63f", "#6a9ef0"];
 
 const SHORT: Record<string, string> = { A: "Active", T: "Transit.", B: "Resting", C: "Empty", open_palm: "Palm" };
-
-// One soft hue per gesture, in the same pastel family as the four profile colours.
-const GESTURE_COLOR: Record<string, string> = {
-  open_palm: "#e46a46", peace: "#b79af0", point: "#5fc4b8", rock: "#f08fb0", fist: "#f2994a",
-};
 
 const PROFILE_ORDER: Profile[] = ["T", "A", "B", "C"];
 const INK = COLORS.ink;
@@ -245,7 +240,7 @@ export default function Stats() {
                   label: SHORT[p.id] ?? p.label,
                   pct: sm ? sm.pct : null,
                   note: sm ? `${sm.correct}/${sm.n}` : "none",
-                  color: isProfile(p.id) ? PROFILE_THEME[p.id].dot : (GESTURE_COLOR[p.id] ?? INK),
+                  color: pathColor(p.id),
                 };
               })}
             />

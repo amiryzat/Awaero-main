@@ -5,7 +5,7 @@ import { ago, decisionLabel, type Decision, type Mode } from "@/lib/state";
 import { COLORS, themeFor } from "@/lib/theme";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
-// Top line of the room card. With no decision it is a video icon and the reason;
+// Top line of the room card, and of Trials. With no decision it is an icon and the reason;
 // with one it is the profile ring and the state. Both sit on the same circle, so
 // starting the system morphs one into the other and stopping it plays back.
 
@@ -13,7 +13,12 @@ const MODE_LABELS: Record<Mode, string> = { PASSIVE: "Passive mode", ACTIVE: "Ge
 const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 const SIZE = 48;
 
-export default function RoomStatus({ current, problem }: { current: Decision | null; problem: string | null }) {
+export default function RoomStatus({ current, problem, idleIcon = "videocam-outline", idleName = "Live video" }: {
+  current: Decision | null;
+  problem: string | null;
+  idleIcon?: keyof typeof Ionicons.glyphMap;
+  idleName?: string;
+}) {
   const live = !!current;
   // The last decision and the last reason stay just long enough to fade out.
   const [shown, setShown] = useState(current);
@@ -49,7 +54,7 @@ export default function RoomStatus({ current, problem }: { current: Decision | n
         <Animated.View style={[styles.layer, styles.fill, { opacity: at(0.2, 0.9, 1, 0) }]} />
         <Animated.View style={[styles.layer, styles.ring, { borderColor: theme.dot, opacity: at(0.2, 0.9, 0, 1) }]} />
         <Animated.View style={[styles.layer, { opacity: idleFade }, scale(0, 0.5, 1, 0.7)]} {...hidden(true)}>
-          <Ionicons name="videocam-outline" size={22} color={COLORS.muted} />
+          <Ionicons name={idleIcon} size={22} color={COLORS.muted} />
         </Animated.View>
         <Animated.View style={[styles.layer, { opacity: liveFade }, scale(0.5, 1, 0.7, 1)]} {...hidden(!live)}>
           <Text allowFontScaling={false} style={[styles.letter, { color: theme.text }]}>{shown?.mode === "PASSIVE" ? shown.profile : "•"}</Text>
@@ -59,7 +64,7 @@ export default function RoomStatus({ current, problem }: { current: Decision | n
       {/* The visible text takes the space; the other lies over it while it fades. */}
       <View style={styles.texts}>
         <Animated.View style={[live && styles.over, { opacity: idleFade }, slide(0, 0.5, 0, -6)]} {...hidden(live)}>
-          <Text style={styles.name}>Live video</Text>
+          <Text style={styles.name}>{idleName}</Text>
           <Text style={styles.sub}>{reason}</Text>
         </Animated.View>
         <Animated.View style={[!live && styles.over, { opacity: liveFade }, slide(0.5, 1, 6, 0)]} {...hidden(!live)}>

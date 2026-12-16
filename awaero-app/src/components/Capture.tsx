@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import ProgressTile from "@/components/ProgressTile";
 import ReplayBanner from "@/components/ReplayBanner";
 import { CARD_SHADOW, COLORS, PROFILE_THEME } from "@/lib/theme";
 import { authHeaders, baseUrl, getJson, sendJson, useSystem } from "@/lib/useSystem";
@@ -121,25 +122,18 @@ export default function Capture() {
 
       <View style={styles.grid}>
         {ACTIVITIES.map((a) => {
-          const n = info?.counts[a.id];
-          const done = n !== undefined && n >= TARGET;
-          const off = busy || !live;
           return (
-            <Pressable
+            <ProgressTile
               key={a.id}
-              style={[styles.tile, off && { opacity: 0.5 }]}
-              disabled={off}
-              onPress={() => capture(a.id)}
-            >
-              <View style={styles.tileHead}>
-                <View style={[styles.dot, { backgroundColor: a.color }]} />
-                <Text style={styles.tileLabel}>{a.label}</Text>
-              </View>
-              <Text style={styles.caption}>{a.sub}</Text>
-              <Text style={[styles.count, done && { color: PROFILE_THEME.A.text }]}>
-                {n === undefined ? "Not yet measured" : done ? `done, ${n}` : `${n}/${TARGET}`}
-              </Text>
-            </Pressable>
+              name={a.label}
+              sub={a.sub}
+              count={info ? (info.counts[a.id] ?? 0) : null}
+              target={TARGET}
+              color={a.color}
+              disabled={busy || !live}
+              action={`Capture a frame: ${a.label}`}
+              onPress={() => void capture(a.id)}
+            />
           );
         })}
       </View>
@@ -166,7 +160,6 @@ export default function Capture() {
             return (
               <View key={a.id} style={{ marginTop: 14 }}>
                 <View style={styles.tileHead}>
-                  <View style={[styles.dot, { backgroundColor: a.color }]} />
                   <Text style={styles.tileLabel}>{a.label}</Text>
                   <Text style={styles.caption}>{files.length}</Text>
                 </View>
@@ -202,12 +195,9 @@ const styles = StyleSheet.create({
   offline: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   offlineTitle: { color: "#8a94a6", fontSize: 15, fontWeight: "600" },
   offlineSub: { color: "#8a94a6", fontSize: 12, marginTop: 4 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { width: "48%", flexGrow: 1, backgroundColor: COLORS.card, borderRadius: 16, padding: 14, ...CARD_SHADOW },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
   tileHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   tileLabel: { fontSize: 15, fontWeight: "700", color: COLORS.ink },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  count: { fontSize: 12, fontWeight: "600", color: COLORS.muted, marginTop: 8 },
   flash: { fontSize: 14, fontWeight: "600" },
   thumbWrap: { marginRight: 10, paddingTop: 6, paddingRight: 6 },
   thumb: { width: 96, height: 72, borderRadius: 8, backgroundColor: "#11161c" },
