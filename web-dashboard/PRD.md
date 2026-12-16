@@ -630,8 +630,10 @@ presentation and its publish script still use them).
 - **Top:** status line and camera in the cut-corner panel, Start/Stop and the appliance switches beside it.
   On a phone: Start, camera, switches.
 - **How it decided** (`Pipeline.tsx`): People, Pose, VLM, Decision, Turned on. It marks an overridden VLM
-  answer, and shows hand sign, decision and appliances in gesture mode. Dashes while stopped. The local-only
-  statement, the phone flag and the one-person note are one line under it.
+  answer, and shows hand sign, decision and appliances in gesture mode. Dashes while stopped. Under it,
+  two cards: VLM latency and Phone flag, both from the row of the shown decision. The log has "yes" or a
+  blank for the phone, so a blank reads "Not mentioned", never "no". With several people in view the People
+  step says "one is read". The local-only statement was removed from this page at Amir's request.
 - **Below:** Time in each state and Recent activity.
 - **Switches:** "Set by you" only on a switch set by hand, and "Back to automatic" only then. The
   "Automatic" labels, the mode chip and the colour dots are gone.
