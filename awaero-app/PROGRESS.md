@@ -9,10 +9,14 @@ Built and installed on the iPhone 17 as **Awaero**, next to the old
 ## 2026-12-16 Home: room card and appliance tiles
 
 - **Order on Home:** Start/Stop, room card, appliances, pipeline, recent decisions.
-- **Room card:** the current state and the camera picture in one card. Top line: the profile ring,
+- **Room card:** the current state and the camera picture in one card. Running: the profile ring,
   the state, then "Passive mode · updated 3s ago" as plain text (this replaced the mode pill beside
-  the "Room" title). Below it the 16:9 picture (`CameraFeed.tsx`), or "No camera picture". When
-  there is no decision the ring is hidden and the title gives the reason. The polling is unchanged.
+  the "Room" title). Not running: a video icon, "Live video", and the reason in small text. Below
+  it the 16:9 picture (`CameraFeed.tsx`), or "No camera picture". The polling is unchanged.
+- **Start and stop morph** (`RoomStatus.tsx`): the icon and the ring share one 48 pt circle, so one
+  turns into the other in 0.38 s and back again on stop. Core `Animated` on the native driver,
+  opacity and transform only, no new package. Reduce Motion gets a plain fade. Keep the transforms
+  attached under Reduce Motion: removing them froze the letter at 70% size.
 - Point and Rock now read "Point (desk lamp)" and "Rock (AC)" instead of the raw log word.
 - **Appliances** are tiles in two columns, with AC across the last row: icon, small switch (native
   switch scaled to 0.8), name, On or Off. "Set by you" shows only on a switch set by hand, and
@@ -94,6 +98,7 @@ src/app/(tabs)/stats.tsx       Stats: the RO3 report
 src/app/(tabs)/trials.tsx      Trials and Capture switcher
 src/app/(tabs)/settings.tsx    Connections, diagnostics, address, Saved logs and sign-out
 src/components/ApplianceControls.tsx  Appliance switches and Back to automatic
+src/components/RoomStatus.tsx  Top line of the room card, with the start/stop morph
 src/components/CameraFeed.tsx  Live camera picture inside the room card
 src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline

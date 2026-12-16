@@ -6,26 +6,16 @@ import Pipeline from "@/components/Pipeline";
 import LiveSwitch from "@/components/LiveSwitch";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
-import { decisionLabel, type Mode } from "@/lib/state";
+import RoomStatus from "@/components/RoomStatus";
+import { ago, decisionLabel } from "@/lib/state";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
 import { useSystem } from "@/lib/useSystem";
 
-function ago(iso: string): string {
-  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m}m ago`;
-  return `${Math.round(m / 60)}h ago`;
-}
-
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-const MODE_LABELS: Record<Mode, string> = { PASSIVE: "Passive mode", ACTIVE: "Gesture mode", MANUAL: "Manual mode" };
 
 export default function Home() {
   const insets = useSafeAreaInsets();
   const { state, history, problem, current: cur } = useSystem();
-  const theme = themeFor(cur);
 
   return (
     <Reveal>
@@ -41,19 +31,7 @@ export default function Home() {
 
       {/* What the system reads, and the picture it reads it from. */}
       <View style={styles.room}>
-        <View style={styles.stateRow}>
-          {cur && (
-            <View style={[styles.ring, { borderColor: theme.dot }]}>
-              <Text style={[styles.letter, { color: theme.text }]}>{cur.mode === "PASSIVE" ? cur.profile : "•"}</Text>
-            </View>
-          )}
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.stateLabel, { color: cur ? theme.text : COLORS.muted }]}>
-              {cur ? decisionLabel(cur) : problem}
-            </Text>
-            {cur && <Text style={styles.updated}>{MODE_LABELS[cur.mode]} · updated {ago(cur.at)}</Text>}
-          </View>
-        </View>
+        <RoomStatus current={cur} problem={problem} />
         {cur && state?.override?.active && (
           <Text style={styles.override}>
             Manual override active. Automatic control resumes in {mmss(state.override.expires_in_s)}.
@@ -95,11 +73,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "800", color: COLORS.ink },
 
   room: { backgroundColor: COLORS.card, borderRadius: 20, padding: 16, gap: 14, ...CARD_SHADOW },
-  stateRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  ring: { width: 48, height: 48, borderRadius: 24, borderWidth: 3, alignItems: "center", justifyContent: "center" },
-  letter: { fontSize: 20, fontWeight: "800" },
-  stateLabel: { fontSize: 22, fontWeight: "800" },
-  updated: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
   override: { fontSize: 13, color: "#b45309", fontWeight: "600" },
 
   sectionTitle: { fontSize: 16, fontWeight: "700", color: "#334155", marginTop: 2, marginLeft: 4 },
