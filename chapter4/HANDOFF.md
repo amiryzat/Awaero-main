@@ -30,6 +30,9 @@ then show the earlier layout.
 **Web dashboard restyled 2026-12-08:** new fonts, shapes and Home layout (same figures and features).
 Earlier web screenshots show the old look; retake any that Chapter 4 uses.
 
+**Web Stats changed 2026-12-16:** Profile distribution is a ring chart. Figure 4.6 shows the accuracy
+part of that page, so check whether its screenshot includes this card.
+
 **Desk rule and firmware changed after the trials and the scored run** (committed 2026-12-16): with
 several people in view, a person at the desk now wins over one on the bed, and the firmware gained
 fan and screen protection. Not part of the evaluated build. No one-person description in the saved

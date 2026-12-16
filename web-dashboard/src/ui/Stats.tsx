@@ -6,6 +6,7 @@ import RubberSegment from "./RubberSegment";
 import AnimatedNumber from "./AnimatedNumber";
 import VerticalBars from "./VerticalBars";
 import LineChart from "./LineChart";
+import PieChart from "./PieChart";
 import InfoTip, { CardTitle } from "./InfoTip";
 
 // How long the meters take to fill, and the scrambling numbers to settle.
@@ -514,23 +515,18 @@ function DistributionCard({ metrics }: { metrics: Metrics }) {
   const d = metrics.profile_distribution;
   const empty = (["A", "T", "B", "C"] as Profile[]).every((p) => d[p].seconds === 0);
   return (
-    <section className="card">
+    <section className="card" style={{ display: "flex", flexDirection: "column" }}>
       <CardTitle title="Profile distribution" id="stats-distribution" />
       <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Dwell time in each passive profile.</p>
       {empty ? (
         <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>Not yet measured</div>
       ) : (
-        <div style={{ marginTop: 14 }}>
-          {(["A", "T", "B", "C"] as Profile[]).map((p) => (
-            <AnimatedBar
-              key={p}
-              label={PROFILE_META[p].label}
-              pct={d[p].pct}
-              suffix={`· ${secs(d[p].seconds)}`}
-              color={PROFILE_META[p].accent}
-            />
-          ))}
-        </div>
+        <PieChart
+          name="Time in each profile"
+          slices={(["A", "T", "B", "C"] as Profile[]).map((p) => ({
+            id: p, label: PROFILE_META[p].label, value: d[p].seconds, pct: d[p].pct, note: secs(d[p].seconds), color: PROFILE_META[p].accent,
+          }))}
+        />
       )}
     </section>
   );

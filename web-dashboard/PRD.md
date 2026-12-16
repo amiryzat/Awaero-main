@@ -589,3 +589,7 @@ server value).
 - **Fixed: appliances shown as on while stopped (2026-12-16).** Since the tiles became switches, Home
   kept the last decision after a stop, for example Fan On. With no live decision each tile now shows
   "-" and off, as before the switches. Checked in headless Chrome on a copy, stopped and running.
+- **Profile distribution is a ring chart (2026-12-16).** `src/ui/PieChart.tsx`, hand-built SVG, no new
+  package. It sweeps in when scrolled into view, slices slide when the window changes, and hover,
+  focus or tap singles one out. Sizes come from the seconds; the list beside it prints the server's
+  own percentages. The phone app still shows bars.

@@ -69,7 +69,7 @@ export const INFO = {
     title: "Profile distribution",
     text: [
       "This shows how the time was shared between the four states while someone was in the room.",
-      "A longer bar means the room spent more time in that state.",
+      "A bigger slice means the room spent more time in that state.",
     ],
   },
 } as const;
