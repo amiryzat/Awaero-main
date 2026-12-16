@@ -3,16 +3,14 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { CARD_SHADOW, COLORS } from "@/lib/theme";
 
-// One thing in the room: round icon, optional control on the right, name, status.
-// The camera card and the appliance tiles share it so they line up.
-export default function DeviceCard({ icon, tint, name, status, right, style, children }: {
+// One appliance tile: round icon, control on the right, name, status.
+export default function DeviceCard({ icon, tint, name, status, right, style }: {
   icon: keyof typeof Ionicons.glyphMap;
   tint?: { tint: string; text: string }; // set when the thing is on
   name: string;
   status: ReactNode;
   right?: ReactNode;
   style?: StyleProp<ViewStyle>;
-  children?: ReactNode;
 }) {
   return (
     <View style={[styles.card, style]}>
@@ -24,7 +22,6 @@ export default function DeviceCard({ icon, tint, name, status, right, style, chi
       </View>
       <Text style={styles.name}>{name}</Text>
       <Text style={styles.status}>{status}</Text>
-      {children}
     </View>
   );
 }

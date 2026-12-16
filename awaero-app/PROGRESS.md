@@ -6,18 +6,22 @@ Read with `CONTEXT.md`. Last updated 2026-12-16.
 Built and installed on the iPhone 17 as **Awaero**, next to the old
 `app-monitor`. Everything on screen comes from `../state_server.py`.
 
-## 2026-12-16 Home: camera card and appliance tiles
+## 2026-12-16 Home: room card and appliance tiles
 
-- **Order on Home:** Start/Stop, decision, camera, appliances, pipeline, recent decisions.
-- **Camera** moved out of the pipeline into its own card (`CameraCard.tsx`): icon, "Room camera",
-  Live or Offline, then the 16:9 picture. It has no on/off switch. The polling is unchanged.
+- **Order on Home:** Start/Stop, room card, appliances, pipeline, recent decisions.
+- **Room card:** the current state and the camera picture in one card. Top line: the profile ring,
+  the state, then "Passive mode · updated 3s ago" as plain text (this replaced the mode pill beside
+  the "Room" title). Below it the 16:9 picture (`CameraFeed.tsx`), or "No camera picture". When
+  there is no decision the ring is hidden and the title gives the reason. The polling is unchanged.
+- Point and Rock now read "Point (desk lamp)" and "Rock (AC)" instead of the raw log word.
 - **Appliances** are tiles in two columns, with AC across the last row: icon, small switch (native
   switch scaled to 0.8), name, On or Off. "Set by you" shows only on a switch set by hand, and
   "Back to automatic" sits beside the Appliances title only then. No "Automatic" labels. This
   replaced the one-card list built earlier the same day. The switch logic is unchanged.
-- Camera card and tiles share `DeviceCard.tsx`.
-- Checked in the iPhone 17 simulator against a stand-in server: live, set by hand, stopped. Not
-  checked: a real switch press, and the real camera picture in the new card.
+- Each tile is a `DeviceCard.tsx`.
+- Checked against a stand-in server in the iPhone 17 and iPhone SE simulators: passive, gesture,
+  manual, override, no camera, stopped, Mac unreachable, and all four tabs. Not checked: a real
+  switch press, and the real camera picture in the new card.
 - The web dashboard still has its older tiles.
 
 ## 2026-12-16 sign-in screen
@@ -90,8 +94,8 @@ src/app/(tabs)/stats.tsx       Stats: the RO3 report
 src/app/(tabs)/trials.tsx      Trials and Capture switcher
 src/app/(tabs)/settings.tsx    Connections, diagnostics, address, Saved logs and sign-out
 src/components/ApplianceControls.tsx  Appliance switches and Back to automatic
-src/components/CameraCard.tsx  Live camera picture in a card
-src/components/DeviceCard.tsx  Shared card look: icon, control, name, status
+src/components/CameraFeed.tsx  Live camera picture inside the room card
+src/components/DeviceCard.tsx  One appliance tile: icon, switch, name, status
 src/components/Pipeline.tsx    Decision pipeline
 src/components/Capture.tsx     Frame capture and label review
 src/components/CaptureBanner.tsx  Trial countdown / result, shown on every tab

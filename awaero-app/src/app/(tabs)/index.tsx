@@ -1,12 +1,12 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ApplianceControls from "@/components/ApplianceControls";
-import CameraCard from "@/components/CameraCard";
+import CameraFeed from "@/components/CameraFeed";
 import Pipeline from "@/components/Pipeline";
 import LiveSwitch from "@/components/LiveSwitch";
 import Reveal from "@/components/Reveal";
 import ReplayBanner from "@/components/ReplayBanner";
-import { decisionLabel } from "@/lib/state";
+import { decisionLabel, type Mode } from "@/lib/state";
 import { CARD_SHADOW, COLORS, themeFor } from "@/lib/theme";
 import { useSystem } from "@/lib/useSystem";
 
@@ -20,6 +20,8 @@ function ago(iso: string): string {
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+const MODE_LABELS: Record<Mode, string> = { PASSIVE: "Passive mode", ACTIVE: "Gesture mode", MANUAL: "Manual mode" };
+
 export default function Home() {
   const insets = useSafeAreaInsets();
   const { state, history, problem, current: cur } = useSystem();
@@ -31,39 +33,34 @@ export default function Home() {
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
     >
-      <View style={styles.header}>
-        <Text style={styles.title}>Room</Text>
-        {cur && (
-          <View style={styles.modePill}>
-            <Text style={styles.modePillText}>{cur.mode}</Text>
-          </View>
-        )}
-      </View>
+      <Text style={styles.title}>Room</Text>
 
       <ReplayBanner state={state} />
 
       <LiveSwitch />
 
-      <View style={[styles.hero, !cur && styles.dim]}>
-        <View style={[styles.ring, { borderColor: theme.dot }]}>
-          <Text style={[styles.letter, { color: theme.text }]}>
-            {cur?.mode === "PASSIVE" ? cur.profile : cur ? "•" : "-"}
-          </Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.heroLabel, { color: theme.text }]}>
-            {cur ? decisionLabel(cur) : problem}
-          </Text>
-          {cur && <Text style={styles.updated}>Updated {ago(cur.at)}</Text>}
-          {cur && state?.override?.active && (
-            <Text style={styles.override}>
-              Manual override active. Automatic control resumes in {mmss(state.override.expires_in_s)}.
-            </Text>
+      {/* What the system reads, and the picture it reads it from. */}
+      <View style={styles.room}>
+        <View style={styles.stateRow}>
+          {cur && (
+            <View style={[styles.ring, { borderColor: theme.dot }]}>
+              <Text style={[styles.letter, { color: theme.text }]}>{cur.mode === "PASSIVE" ? cur.profile : "•"}</Text>
+            </View>
           )}
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.stateLabel, { color: cur ? theme.text : COLORS.muted }]}>
+              {cur ? decisionLabel(cur) : problem}
+            </Text>
+            {cur && <Text style={styles.updated}>{MODE_LABELS[cur.mode]} · updated {ago(cur.at)}</Text>}
+          </View>
         </View>
+        {cur && state?.override?.active && (
+          <Text style={styles.override}>
+            Manual override active. Automatic control resumes in {mmss(state.override.expires_in_s)}.
+          </Text>
+        )}
+        <CameraFeed />
       </View>
-
-      <CameraCard />
 
       <ApplianceControls />
 
@@ -94,27 +91,16 @@ export default function Home() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 110, gap: 14, width: "100%", maxWidth: 520, alignSelf: "center" },
-  dim: { opacity: 0.5 },
 
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { fontSize: 28, fontWeight: "800", color: COLORS.ink },
-  modePill: { backgroundColor: COLORS.chip, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  modePillText: { fontSize: 11, fontWeight: "700", color: "#475569", letterSpacing: 0.5 },
 
-  hero: {
-    backgroundColor: COLORS.card,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 18,
-    padding: 22,
-    ...CARD_SHADOW,
-  },
-  ring: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: "center", justifyContent: "center" },
-  letter: { fontSize: 30, fontWeight: "800" },
-  heroLabel: { fontSize: 24, fontWeight: "800" },
-  updated: { fontSize: 13, color: COLORS.subtle, marginTop: 6 },
-  override: { fontSize: 13, color: "#b45309", marginTop: 6, fontWeight: "600" },
+  room: { backgroundColor: COLORS.card, borderRadius: 20, padding: 16, gap: 14, ...CARD_SHADOW },
+  stateRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  ring: { width: 48, height: 48, borderRadius: 24, borderWidth: 3, alignItems: "center", justifyContent: "center" },
+  letter: { fontSize: 20, fontWeight: "800" },
+  stateLabel: { fontSize: 22, fontWeight: "800" },
+  updated: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
+  override: { fontSize: 13, color: "#b45309", fontWeight: "600" },
 
   sectionTitle: { fontSize: 16, fontWeight: "700", color: "#334155", marginTop: 2, marginLeft: 4 },
   card: { backgroundColor: COLORS.card, borderRadius: 18, paddingHorizontal: 18, ...CARD_SHADOW },

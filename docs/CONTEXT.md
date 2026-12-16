@@ -40,7 +40,7 @@ firmware and phone app unchanged. Source: `web-dashboard/src/ui/ApplianceSwitche
 --selftest`. Not verified: a real click flipping a real LED (needs a person at the Mac).
 
 ### iPhone Home layout (2026-12-16)
-Camera card, then two-column appliance tiles with smaller switches, then the pipeline. Details in
+One card with the current state and the camera picture, then two-column appliance tiles with smaller switches, then the pipeline. Details in
 [`awaero-app/PROGRESS.md`](../awaero-app/PROGRESS.md). The web dashboard is unchanged.
 
 ## Handover 2026-12-09

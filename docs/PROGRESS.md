@@ -2,8 +2,8 @@
 
 Last updated: 2026-12-16 (web appliance switches; Codex's sign-in gate and four-tab phone noted)
 
-**2026-12-16 (later):** iPhone Home redesigned: the camera has its own card above the appliances,
-the appliances are two-column tiles with smaller switches, the pipeline is below. "Automatic"
+**2026-12-16 (later):** iPhone Home redesigned: the current state and the camera picture share one
+card, the appliances are two-column tiles with smaller switches, the pipeline is below. "Automatic"
 labels removed; "Back to automatic" shows only when something is set by hand. Web unchanged. See
 `awaero-app/PROGRESS.md`.
 

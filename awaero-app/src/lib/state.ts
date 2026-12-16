@@ -111,6 +111,8 @@ export const PROFILE_LABELS: Record<Profile, string> = {
 const GESTURE_LABELS: Record<string, string> = {
   open_palm: "Open palm (TV)",
   peace: "Peace (lights)",
+  point: "Point (desk lamp)",
+  rock: "Rock (AC)",
   fist: "Fist (all off)",
 };
 

@@ -30,7 +30,7 @@ then show the earlier layout.
 **Web dashboard restyled 2026-12-08:** new fonts, shapes and Home layout (same figures and features).
 Earlier web screenshots show the old look; retake any that Chapter 4 uses.
 
-**iPhone Home redesigned 2026-12-16** (camera card, appliance tiles). App screenshots of Home taken
+**iPhone Home redesigned 2026-12-16** (state and camera in one card, appliance tiles). App screenshots of Home taken
 before then show the old layout.
 
 **`live_system.py` changed 2026-12-09**, after the trials and the scored run: it now logs its

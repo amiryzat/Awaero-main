@@ -2,8 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
-import DeviceCard from "@/components/DeviceCard";
-import { COLORS, PROFILE_THEME } from "@/lib/theme";
+import { COLORS } from "@/lib/theme";
 import { authHeaders, baseUrl, useSystem } from "@/lib/useSystem";
 
 // The Mac's annotated camera view, relayed over the LAN. live_system.py owns
@@ -11,7 +10,7 @@ import { authHeaders, baseUrl, useSystem } from "@/lib/useSystem";
 // is seconds old, so a stale picture can never pass as live.
 // ponytail: polled stills at 2 fps, not a video stream. Each frame lands in the
 // image cache. Move to a real stream if the feed needs to be smoother.
-export default function CameraCard() {
+export default function CameraFeed() {
   const { host, status } = useSystem();
   const enabled = status === "ok";
   const [uri, setUri] = useState<string | null>(null);
@@ -37,31 +36,23 @@ export default function CameraCard() {
     }, [host, enabled]),
   );
 
-  const live = enabled && !!uri;
   return (
-    <DeviceCard
-      icon={live ? "videocam" : "videocam-outline"}
-      tint={live ? PROFILE_THEME.A : undefined}
-      name="Room camera"
-      status={live ? "Live" : "Offline"}
-    >
-      <View style={styles.feed}>
-        {live ? (
-          <Image
-            source={{ uri, headers: authHeaders(host) }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="contain"
-            fadeDuration={0}
-            accessibilityLabel="Live camera view of the room"
-          />
-        ) : (
-          <>
-            <Ionicons name="videocam-off-outline" size={28} color={COLORS.subtle} />
-            <Text style={styles.offline}>Shows the room while the live system is running.</Text>
-          </>
-        )}
-      </View>
-    </DeviceCard>
+    <View style={styles.feed}>
+      {enabled && uri ? (
+        <Image
+          source={{ uri, headers: authHeaders(host) }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="contain"
+          fadeDuration={0}
+          accessibilityLabel="Live camera view of the room"
+        />
+      ) : (
+        <>
+          <Ionicons name="videocam-off-outline" size={28} color={COLORS.subtle} />
+          <Text style={styles.offline}>No camera picture</Text>
+        </>
+      )}
+    </View>
   );
 }
 
@@ -70,7 +61,6 @@ const styles = StyleSheet.create({
   feed: {
     width: "100%",
     aspectRatio: 16 / 9,
-    marginTop: 14,
     borderRadius: 12,
     backgroundColor: COLORS.bg,
     alignItems: "center",
@@ -78,5 +68,5 @@ const styles = StyleSheet.create({
     gap: 8,
     overflow: "hidden",
   },
-  offline: { fontSize: 13, color: COLORS.muted, textAlign: "center", paddingHorizontal: 24 },
+  offline: { fontSize: 13, color: COLORS.muted },
 });
