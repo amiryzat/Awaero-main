@@ -1,0 +1,42 @@
+.dashboard-login {
+  min-height: 100%;
+  width: min(100%, 32rem);
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 70px) clamp(20px, 6vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.login-mark { width: clamp(54px, 6vw, 68px); height: auto; }
+
+.dashboard-login h1 {
+  margin-top: 14px;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.login-host { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.login-host::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #b45309; }
+.login-host[data-connected="true"]::before { background: var(--a); }
+
+.dashboard-login form { display: grid; gap: 16px; }
+.dashboard-login input, .dashboard-login button {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 16px;
+}
+.dashboard-login input {
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--navy);
+  font-family: inherit;
+}
+.dashboard-login button { font-weight: 600; }
+.dashboard-login [role="alert"] { color: #b91c1c; }
+.login-note { color: #525252; font-size: 14px; line-height: 1.5; margin: 0; }
+.login-note code { font: inherit; }
